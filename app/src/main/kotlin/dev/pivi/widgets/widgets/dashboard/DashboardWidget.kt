@@ -20,6 +20,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -50,6 +51,7 @@ import dev.pivi.widgets.feature.calendar.CalendarSection
 import dev.pivi.widgets.feature.health.HealthRepository
 import dev.pivi.widgets.feature.health.HealthSection
 import dev.pivi.widgets.feature.health.HealthSummary
+import dev.pivi.widgets.feature.smarthome.BulbSwitchKey
 import dev.pivi.widgets.feature.smarthome.LightButton
 import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.feature.smarthome.LightState
@@ -76,6 +78,7 @@ internal data class DashboardState(
   val weather: SectionState<WeatherReport> = SectionState.Loading,
   val health: SectionState<HealthSummary> = SectionState.Loading,
   val light: SectionState<LightState> = SectionState.Loading,
+  val lightSwitching: Boolean = false,
 )
 
 /**
@@ -98,7 +101,8 @@ public class DashboardWidget : GlanceAppWidget() {
       val health by entry.health().state.collectAsState(SectionState.Loading)
       val light by entry.light().state.collectAsState(SectionState.Loading)
       GlanceTheme {
-        DashboardContent(DashboardState(weather, health, light)) {
+        val switching = currentState(BulbSwitchKey) ?: false
+        DashboardContent(DashboardState(weather, health, light, switching)) {
           CalendarSection(entry.calendar(), it)
         }
       }
@@ -145,7 +149,7 @@ internal fun DashboardContent(
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       HealthSection(state.health, GlanceModifier.defaultWeight())
       Spacer(GlanceModifier.width(WidgetTokens.gap))
-      LightButton(state.light)
+      LightButton(state.light, switching = state.lightSwitching)
     }
     Gap()
     calendar(GlanceModifier.fillMaxWidth().defaultWeight())

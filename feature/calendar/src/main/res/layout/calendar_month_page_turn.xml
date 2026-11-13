@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The month grid's container right after a page turn. RemoteViews cannot run animations from code,
+  but a layout animation plays when the launcher lays the container out. Every other render uses
+  calendar_month_page, so a redraw for another reason (the light) does not replay it.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/calendar_month_page_turn"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutAnimation="@anim/calendar_month_layout" />
