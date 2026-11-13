@@ -11,13 +11,16 @@ plugins {
 val homeApisSdk =
   rootProject.file("third_party/home-apis/com/google/android/gms/play-services-home").exists()
 
-android {
-  namespace = "dev.pivi.widgets.feature.smarthome"
-  sourceSets
-    .getByName("main")
-    .kotlin
-    .directories
-    .add(if (homeApisSdk) "src/homeApis/kotlin" else "src/noHomeApis/kotlin")
+android { namespace = "dev.pivi.widgets.feature.smarthome" }
+
+/* The variant API, not sourceSets: KSP (and so Hilt) reads its sources from here. */
+androidComponents.onVariants { variant ->
+  variant.sources.kotlin?.addStaticSourceDirectory(
+    layout.projectDirectory
+      .dir(if (homeApisSdk) "src/homeApis/kotlin" else "src/noHomeApis/kotlin")
+      .asFile
+      .path
+  )
 }
 
 dependencies {
