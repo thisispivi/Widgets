@@ -109,8 +109,9 @@ Google's or Philips' cloud, so a tap switches it at once.
 
 The app finds the bridge through Philips' discovery service and keeps the key
 the bridge issues in its private storage. Away from home the bridge cannot be
-reached: the button switches at once and switches back, marked unavailable,
-after five seconds. If the bridge forgets the app (a reset, or the app removed
+reached: the bulb switches at once and switches back, crossed out, after five
+seconds. A switch from the Hue remote or app shows up within 15 minutes, or
+straight away when you tap the bulb: a tap always reads the light first. If the bridge forgets the app (a reset, or the app removed
 in the Hue app), the Light row asks to connect again.
 
 ## Clock and weather apps
