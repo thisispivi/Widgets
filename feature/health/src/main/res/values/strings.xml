@@ -2,7 +2,6 @@
 <resources>
     <string name="health_error">Couldn\'t read Samsung Health</string>
     <string name="health_kcal">%1$s kcal</string>
-    <string name="health_kcal_total">%1$s kcal total</string>
     <string name="health_minutes">%1$s min</string>
     <string name="health_description">Today: %1$s steps, %2$s active, %3$s. Opens Samsung Health.</string>
 </resources>

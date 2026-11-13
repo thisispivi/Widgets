@@ -19,28 +19,16 @@ class HealthTest {
   private val today = LocalDate.of(2026, 11, 13)
 
   @Test
-  fun `active calories are used when there are any`() {
-    val summary =
-      summarize(
-        today,
-        HealthTotals(6241, Duration.ofMinutes(38), activeKcal = 312.4f, totalKcal = 1900f),
-      )
-    assertEquals(HealthSummary("2026-11-13", 6241, 38, 312, caloriesAreTotal = false), summary)
+  fun `today's totals become the summary`() {
+    val summary = summarize(today, HealthTotals(6241, Duration.ofMinutes(38), activeKcal = 312.4f))
+    assertEquals(HealthSummary("2026-11-13", 6241, 38, 312), summary)
   }
 
   @Test
-  fun `without active calories the total stands in and says so`() {
-    val missing = summarize(today, HealthTotals(10, null, activeKcal = null, totalKcal = 1900f))
-    assertEquals(HealthSummary("2026-11-13", 10, 0, 1900, caloriesAreTotal = true), missing)
-    val zero = summarize(today, HealthTotals(10, null, activeKcal = 0f, totalKcal = 1900f))
-    assertEquals(true, zero.caloriesAreTotal)
-  }
-
-  @Test
-  fun `no data at all is zeros, not total`() {
+  fun `a metric with no data today is zero`() {
     assertEquals(
-      HealthSummary("2026-11-13", 0, 0, 0, false),
-      summarize(today, HealthTotals(null, null, null, null)),
+      HealthSummary("2026-11-13", 0, 0, 0),
+      summarize(today, HealthTotals(null, null, null)),
     )
   }
 
@@ -53,10 +41,8 @@ class HealthTest {
     render(SectionState.Error("Couldn't read Samsung Health")) {
       onNode(hasText("Couldn't read Samsung Health")).assertExists()
     }
-    render(
-      SectionState.Ready(HealthSummary("2026-11-13", 6241, 38, 1900, caloriesAreTotal = true))
-    ) {
-      onNode(hasText("1,900 kcal total")).assertExists()
+    render(SectionState.Ready(HealthSummary("2026-11-13", 6241, 38, 1900))) {
+      onNode(hasText("1,900 kcal")).assertExists()
       onNode(hasText("38 min")).assertExists()
     }
   }

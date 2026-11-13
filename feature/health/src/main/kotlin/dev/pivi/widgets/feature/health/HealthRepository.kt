@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  * Today's activity totals.
  *
  * @property activeMinutes Samsung Health's active time, the same number its app shows.
- * @property caloriesAreTotal no active-calorie data today, so [calories] is total energy burned.
+ * @property calories active calories, as Samsung Health's own widget shows them.
  */
 @Serializable
 public data class HealthSummary(
@@ -30,7 +30,6 @@ public data class HealthSummary(
   val steps: Long,
   val activeMinutes: Long,
   val calories: Long,
-  val caloriesAreTotal: Boolean,
 )
 
 /**
@@ -92,18 +91,11 @@ internal constructor(
   }
 }
 
-/**
- * Builds the summary from Samsung Health's totals. Active calories are preferred; with none
- * recorded today, total calories stand in and are labelled as such.
- */
-internal fun summarize(date: LocalDate, totals: HealthTotals): HealthSummary {
-  val active = totals.activeKcal
-  val useTotal = (active == null || active <= 0f) && totals.totalKcal != null
-  return HealthSummary(
+/** Builds the summary from Samsung Health's totals; a metric with no data today is zero. */
+internal fun summarize(date: LocalDate, totals: HealthTotals): HealthSummary =
+  HealthSummary(
     date = date.toString(),
     steps = totals.steps ?: 0,
     activeMinutes = totals.activeTime?.toMinutes() ?: 0,
-    calories = (if (useTotal) totals.totalKcal else active)?.toLong() ?: 0,
-    caloriesAreTotal = useTotal,
+    calories = totals.activeKcal?.toLong() ?: 0,
   )
-}

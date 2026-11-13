@@ -22,7 +22,6 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.pivi.widgets.core.common.firstResolvable
-import dev.pivi.widgets.core.common.launchIntentFor
 import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.designsystem.WidgetIcon
@@ -137,12 +136,17 @@ private fun WeatherCondition.label(): Int =
     WeatherCondition.Thunderstorm -> R.string.weather_thunderstorm
   }
 
-/* Samsung Weather when installed; otherwise a web forecast for the place. */
+/*
+ * Samsung Weather has no launcher entry (it lives in the widget and the edge panel), so its main
+ * activity is named explicitly; without it, a web forecast for the place.
+ */
 private fun openForecastAction(context: Context, place: String): Action {
   val web = Intent(Intent.ACTION_VIEW, (WEB_FORECAST + Uri.encode("weather $place")).toUri())
-  val intent = context.firstResolvable(context.launchIntentFor(SAMSUNG_WEATHER), web) ?: web
+  val samsung = Intent(Intent.ACTION_MAIN).setClassName(SAMSUNG_WEATHER, SAMSUNG_WEATHER_MAIN)
+  val intent = context.firstResolvable(samsung, web) ?: web
   return actionStartActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 private const val SAMSUNG_WEATHER = "com.sec.android.daemonapp"
+private const val SAMSUNG_WEATHER_MAIN = "com.sec.android.daemonapp.app.MainActivity"
 private const val WEB_FORECAST = "https://www.google.com/search?q="

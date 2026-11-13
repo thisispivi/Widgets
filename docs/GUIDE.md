@@ -91,9 +91,9 @@ a partner it reads only with Samsung Health's developer mode on:
    activity in Samsung Health's own screen.
 
 The release APK from GitHub is built without the SDK, so on it the health row
-says the SDK is missing. Calories are active calories; when there are none for
-today the widget shows total calories and labels them "total". Health data
-never leaves the phone.
+says the SDK is missing. Steps, active time and active calories are the same
+three numbers as Samsung Health's own widget, in its colors. Health data never
+leaves the phone.
 
 ### Light
 
