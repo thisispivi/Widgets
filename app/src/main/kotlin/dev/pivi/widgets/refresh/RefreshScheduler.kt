@@ -11,6 +11,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.feature.calendar.CalendarRepository
+import dev.pivi.widgets.feature.health.HealthAccess
+import dev.pivi.widgets.feature.health.HealthRepository
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -33,13 +35,14 @@ public class RefreshScheduler
 constructor(
   @param:ApplicationContext private val context: Context,
   private val calendar: CalendarRepository,
+  private val health: HealthRepository,
   private val clock: Clock,
 ) {
   private val workManager
     get() = WorkManager.getInstance(context)
 
   /** Schedules every job whose permission is granted. Safe to call again after a grant. */
-  public fun scheduleAll() {
+  public suspend fun scheduleAll() {
     workManager.enqueueUniquePeriodicWork(
       HOURLY,
       ExistingPeriodicWorkPolicy.KEEP,
@@ -49,6 +52,16 @@ constructor(
     )
     if (calendar.hasPermission()) scheduleCalendarTrigger(ExistingWorkPolicy.KEEP)
     scheduleMidnight(ExistingWorkPolicy.KEEP)
+    /* Samsung Health syncs to Health Connect with a delay, so 30 minutes loses nothing. */
+    if (health.access() == HealthAccess.Full) {
+      workManager.enqueueUniquePeriodicWork(
+        HEALTH,
+        ExistingPeriodicWorkPolicy.KEEP,
+        PeriodicWorkRequestBuilder<HealthRefreshWorker>(HEALTH_MINUTES, TimeUnit.MINUTES).build(),
+      )
+    } else {
+      workManager.cancelUniqueWork(HEALTH)
+    }
   }
 
   /** Runs the hourly job once now, for when the owner opens the app or changes a setting. */
@@ -94,6 +107,8 @@ constructor(
     const val NOW = "refresh-now"
     const val CALENDAR = "refresh-calendar"
     const val MIDNIGHT = "refresh-midnight"
+    const val HEALTH = "refresh-health"
+    const val HEALTH_MINUTES = 30L
     val networkConstraint =
       Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
   }

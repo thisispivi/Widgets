@@ -26,9 +26,10 @@ complexity:
   # Compose layout reads top to bottom; split by CODING_GUIDELINES §6, not by line count.
   LongMethod:
     ignoreAnnotated: ["Composable"]
-  # Screens take their state plus one lambda per event; that is the pattern, not a smell.
+  # Screens take their state plus one lambda per event, and Hilt constructors take their
+  # dependencies; both are the pattern, not a smell.
   LongParameterList:
-    ignoreAnnotated: ["Composable"]
+    ignoreAnnotated: ["Composable", "Inject", "AssistedInject"]
 
 style:
   UnusedPrivateMember:

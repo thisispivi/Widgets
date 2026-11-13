@@ -34,8 +34,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: phase 4 of 7. Clock, weather, calendar and alarms work; health and the
-light ask for setup until their phase lands.
+Status: phase 5 of 7. Everything but the light works; the light asks for setup
+until its phase lands.
 
 ### Dashboard widget (6×6, resizable to 4×5)
 

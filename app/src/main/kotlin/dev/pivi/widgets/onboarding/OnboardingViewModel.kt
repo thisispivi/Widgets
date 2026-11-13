@@ -11,6 +11,8 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.alarms.AlarmBlocker
 import dev.pivi.widgets.feature.alarms.AlarmRepository
 import dev.pivi.widgets.feature.calendar.CalendarRepository
+import dev.pivi.widgets.feature.health.HealthAccess
+import dev.pivi.widgets.feature.health.HealthRepository
 import dev.pivi.widgets.refresh.RefreshScheduler
 import dev.pivi.widgets.widgets.WidgetRefresher
 import javax.inject.Inject
@@ -31,6 +33,7 @@ constructor(
   settings: SettingsRepository,
   private val calendar: CalendarRepository,
   private val alarms: AlarmRepository,
+  internal val health: HealthRepository,
   private val scheduler: RefreshScheduler,
   private val refresher: WidgetRefresher,
 ) : ViewModel() {
@@ -64,6 +67,7 @@ constructor(
             )
           },
           alarmRow(),
+          healthRow(health.access()),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -85,6 +89,20 @@ constructor(
     return SetupRow(Section.Alarms, status, string(detail), string(fix))
   }
 
+  private fun healthRow(access: HealthAccess): SetupRow {
+    val (status, detail, fix) =
+      when (access) {
+        HealthAccess.Unavailable ->
+          Triple(SetupStatus.NotSetUp, R.string.setup_health_unavailable, R.string.setup_install)
+        HealthAccess.NotGranted ->
+          Triple(SetupStatus.Missing, R.string.setup_health_missing, R.string.setup_allow)
+        HealthAccess.ForegroundOnly ->
+          Triple(SetupStatus.Missing, R.string.setup_health_foreground, R.string.setup_allow)
+        HealthAccess.Full -> Triple(SetupStatus.Ready, R.string.setup_health_ready, null)
+      }
+    return SetupRow(Section.Health, status, string(detail), fix?.let(::string))
+  }
+
   /** Re-reads permission states. */
   fun recheck() {
     checks.update { it + 1 }
@@ -94,9 +112,13 @@ constructor(
   fun permissionsChanged() {
     recheck()
     alarms.recheck()
-    scheduler.scheduleAll()
+    health.recheck()
     calendar.invalidate()
-    viewModelScope.launch { refresher.refresh() }
+    viewModelScope.launch {
+      scheduler.scheduleAll()
+      health.refresh()
+      refresher.refresh()
+    }
   }
 
   private fun string(id: Int): String = context.getString(id)

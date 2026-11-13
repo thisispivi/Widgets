@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.pivi.widgets.feature.calendar.CalendarRepository
+import dev.pivi.widgets.feature.health.HealthRepository
 import dev.pivi.widgets.feature.weather.WeatherRepository
 import dev.pivi.widgets.widgets.WidgetRefresher
 
@@ -16,8 +17,9 @@ import dev.pivi.widgets.widgets.WidgetRefresher
  */
 
 /**
- * Weather, then the light's state. A failed fetch is not retried: the widget keeps the last
- * snapshot and the next hour tries again.
+ * Weather, then the light's state, then health (a foreground read when the app is open; with
+ * background access the 30-minute job covers the rest). A failed fetch is not retried: the widget
+ * keeps the last snapshot and the next hour tries again.
  */
 @HiltWorker
 internal class HourlyRefreshWorker
@@ -26,10 +28,12 @@ constructor(
   @Assisted context: Context,
   @Assisted params: WorkerParameters,
   private val weather: WeatherRepository,
+  private val health: HealthRepository,
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
     weather.refresh()
+    health.refresh()
     refresher.refresh()
     return Result.success()
   }
@@ -69,6 +73,23 @@ constructor(
     calendar.invalidate()
     refresher.refresh()
     scheduler.scheduleMidnight()
+    return Result.success()
+  }
+}
+
+/** Today's health totals, every 30 minutes while background access is granted. */
+@HiltWorker
+internal class HealthRefreshWorker
+@AssistedInject
+constructor(
+  @Assisted context: Context,
+  @Assisted params: WorkerParameters,
+  private val health: HealthRepository,
+  private val refresher: WidgetRefresher,
+) : CoroutineWorker(context, params) {
+  override suspend fun doWork(): Result {
+    health.refresh()
+    refresher.refresh()
     return Result.success()
   }
 }

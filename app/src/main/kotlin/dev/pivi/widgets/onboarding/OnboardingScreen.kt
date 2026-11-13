@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -32,6 +33,8 @@ import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.alarms.AlarmBlocker
+import dev.pivi.widgets.feature.health.HealthAccess
+import kotlinx.coroutines.launch
 
 /** Whether a section can show data, and if not, how bad it is. */
 internal enum class SetupStatus {
@@ -55,6 +58,7 @@ internal data class SetupActions(
   val onWeather: () -> Unit,
   val onCalendar: () -> Unit,
   val onAlarms: () -> Unit,
+  val onHealth: () -> Unit,
 )
 
 /**
@@ -80,6 +84,11 @@ internal fun OnboardingRoute(
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
       viewModel.permissionsChanged()
     }
+  val healthPermissions =
+    rememberLauncherForActivityResult(viewModel.health.permissionContract()) {
+      viewModel.permissionsChanged()
+    }
+  val scope = rememberCoroutineScope()
   val notificationPermission =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
       viewModel.permissionsChanged()
@@ -107,6 +116,17 @@ internal fun OnboardingRoute(
             AlarmBlocker.ExactAlarms ->
               context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
             null -> onOpenAlarms()
+          }
+        },
+        onHealth = {
+          scope.launch {
+            if (viewModel.health.access() == HealthAccess.Unavailable) {
+              context.startActivity(
+                Intent(Intent.ACTION_VIEW, "market://details?id=$HEALTH_CONNECT".toUri())
+              )
+            } else {
+              healthPermissions.launch(viewModel.health.requestedPermissions())
+            }
           }
         },
       ),
@@ -169,7 +189,7 @@ private fun SetupActions.fix(section: Section): () -> Unit =
     Section.Weather -> onWeather
     Section.Calendar -> onCalendar
     Section.Alarms -> onAlarms
-    Section.Health,
+    Section.Health -> onHealth
     Section.Light -> {
       {}
     }
@@ -196,8 +216,10 @@ private fun OnboardingScreenPreview() {
           SetupRow(Section.Calendar, SetupStatus.Missing, "Calendar access is off", "Allow"),
         ),
       highlighted = Section.Calendar,
-      actions = SetupActions({}, {}, {}),
+      actions = SetupActions({}, {}, {}, {}),
       onOpenSettings = {},
     )
   }
 }
+
+private const val HEALTH_CONNECT = "com.google.android.apps.healthdata"

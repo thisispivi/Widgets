@@ -15,6 +15,11 @@
     <string name="setup_calendar_ready">Every synced account is included</string>
     <string name="setup_calendar_missing">Calendar access is off</string>
     <string name="setup_open">Open</string>
+    <string name="setup_install">Install</string>
+    <string name="setup_health_unavailable">Health Connect is missing or needs an update</string>
+    <string name="setup_health_missing">Health Connect access is off</string>
+    <string name="setup_health_foreground">Refreshes only while the app is open: allow background access</string>
+    <string name="setup_health_ready">Steps, exercise and calories, refreshed every 30 minutes</string>
     <string name="setup_alarms_ready">Alarms can ring over the lock screen</string>
     <string name="setup_alarms_notifications">Alarms can\'t ring: notifications are off</string>
     <string name="setup_alarms_full_screen">Alarms can\'t cover the lock screen: full-screen notifications are off</string>

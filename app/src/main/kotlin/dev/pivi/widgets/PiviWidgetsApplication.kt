@@ -34,8 +34,8 @@ public class PiviWidgetsApplication : Application(), Configuration.Provider {
      * DataStore files are still encrypted; the next start after unlock does this work.
      */
     if (!getSystemService(UserManager::class.java).isUserUnlocked) return
-    scheduler.scheduleAll()
     scope.launch {
+      scheduler.scheduleAll()
       refresher.refresh()
       refresher.publishPreviews()
     }
