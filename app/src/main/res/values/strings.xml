@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pivi Widgets</string>
+    <string name="onboarding_title">Setup</string>
+    <string name="onboarding_empty">Each widget section will list what it needs here: permissions, a location, a calendar, or a device.</string>
+</resources>

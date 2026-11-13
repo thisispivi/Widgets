@@ -1,0 +1,21 @@
+# Overrides on top of detekt's default config (buildUponDefaultConfig = true).
+# Each entry says why it differs from the default.
+
+comments:
+  # CODING_GUIDELINES.md requires a KDoc on every public declaration.
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+  UndocumentedPublicProperty:
+    active: true
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by Compose convention.
+    ignoreAnnotated: ["Composable"]
+
+style:
+  UnusedPrivateMember:
+    # Previews are private and only the IDE calls them.
+    ignoreAnnotated: ["Preview"]
