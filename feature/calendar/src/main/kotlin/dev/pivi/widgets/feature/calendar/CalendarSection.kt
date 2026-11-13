@@ -27,6 +27,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -231,7 +232,7 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
         color =
           when {
             day.isToday -> colors.onPrimary
-            !day.inMonth -> colors.onSurfaceVariant
+            !day.inMonth -> Faded
             else -> weekdayColor(day.date.dayOfWeek) ?: colors.onSurface
           },
         fontSize = WidgetTokens.caption,
@@ -247,7 +248,7 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
     Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
     /* As many chips as a 6x6 week row holds; past that the last line says more are hidden. */
     val shown = if (day.events.size > MAX_EVENTS) day.events.take(MAX_EVENTS - 1) else day.events
-    shown.forEach { EventLine(it) }
+    shown.forEach { EventLine(it, faded = !day.inMonth) }
     if (day.events.size > MAX_EVENTS) {
       Text(
         text =
@@ -267,9 +268,12 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
   }
 }
 
-/* The event's own color as a bar, like the calendar apps, so the title stays readable on glass. */
+/*
+ * The event's own color as a bar, like the calendar apps, so the title stays readable on glass. A
+ * neighbouring month's day is [faded] like its number.
+ */
 @Composable
-private fun EventLine(event: CalendarEvent) {
+private fun EventLine(event: CalendarEvent, faded: Boolean) {
   Row(
     modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -278,12 +282,16 @@ private fun EventLine(event: CalendarEvent) {
       modifier =
         GlanceModifier.width(3.dp)
           .height(13.dp)
-          .background(ColorProvider(Color(event.color)))
+          .background(ColorProvider(Color(event.color).copy(alpha = if (faded) FADED else 1f)))
           .cornerRadius(2.dp)
     ) {}
     Text(
       text = event.title,
-      style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = WidgetTokens.tiny),
+      style =
+        TextStyle(
+          color = if (faded) Faded else GlanceTheme.colors.onSurface,
+          fontSize = WidgetTokens.tiny,
+        ),
       modifier = GlanceModifier.padding(start = 3.dp),
       maxLines = 1,
     )
@@ -291,6 +299,11 @@ private fun EventLine(event: CalendarEvent) {
 }
 
 private const val MAX_EVENTS = 4
+private const val FADED = 0.3f
+
+/* The neighbouring months' days: the text color at low alpha, in both themes. */
+private val Faded =
+  ColorProvider(day = Color.Black.copy(alpha = FADED), night = Color.White.copy(alpha = FADED))
 private const val PAGE_BUTTON = 32
 
 /* One UI's weekend colors: Sundays red, Saturdays blue, whatever the wallpaper. */
