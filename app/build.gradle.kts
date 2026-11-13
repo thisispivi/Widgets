@@ -32,6 +32,14 @@ android {
 tasks.named("preBuild") { dependsOn(":installGitHooks") }
 
 dependencies {
+  implementation(projects.core.common)
+  implementation(projects.core.datastore)
   implementation(projects.core.designsystem)
+  implementation(projects.core.model)
   implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.glance.appwidget)
+  implementation(libs.androidx.hilt.work)
+  implementation(libs.androidx.work.runtime)
+  ksp(libs.androidx.hilt.compiler)
+  testImplementation(projects.core.testing)
 }

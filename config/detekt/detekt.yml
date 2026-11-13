@@ -7,8 +7,10 @@ comments:
     active: true
   UndocumentedPublicFunction:
     active: true
+  # Off: it also demands KDoc on enum entries and on data-class properties whose name says it
+  # all. Non-obvious properties get an @property line in the class KDoc instead (by review).
   UndocumentedPublicProperty:
-    active: true
+    active: false
 
 naming:
   FunctionNaming:

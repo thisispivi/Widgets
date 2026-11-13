@@ -34,8 +34,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: phase 1 of 7 (foundation). The app builds and opens on an empty setup
-screen; the sections below arrive phase by phase.
+Status: phase 2 of 7 (widget skeleton). The dashboard can be placed and shows the
+clock; every other section asks for setup until its phase lands.
 
 ### Dashboard widget (6×6, resizable to 4×5)
 

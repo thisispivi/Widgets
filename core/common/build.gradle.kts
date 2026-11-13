@@ -4,3 +4,5 @@ plugins {
 }
 
 android { namespace = "dev.pivi.widgets.core.common" }
+
+dependencies { testImplementation(projects.core.testing) }

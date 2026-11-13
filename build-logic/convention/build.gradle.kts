@@ -6,6 +6,7 @@ dependencies {
   compileOnly(libs.android.gradlePlugin)
   compileOnly(libs.compose.gradlePlugin)
   compileOnly(libs.kotlin.gradlePlugin)
+  compileOnly(libs.room.gradlePlugin)
   implementation(libs.detekt.gradlePlugin)
   implementation(libs.spotless.gradlePlugin)
 }
@@ -39,6 +40,10 @@ gradlePlugin {
     register("jvmLibrary") {
       id = "pivi.jvm.library"
       implementationClass = "JvmLibraryConventionPlugin"
+    }
+    register("room") {
+      id = "pivi.room"
+      implementationClass = "RoomConventionPlugin"
     }
     register("spotless") {
       id = "pivi.spotless"

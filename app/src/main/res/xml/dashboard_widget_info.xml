@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 6x6 by default on the 6x7 grid, resizable down to 4x5. WorkManager owns refresh. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/dashboard_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="250dp"
+    android:minHeight="320dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="320dp"
+    android:previewLayout="@layout/widget_dashboard_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="6"
+    android:targetCellHeight="6"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

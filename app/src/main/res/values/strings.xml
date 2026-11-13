@@ -3,4 +3,11 @@
     <string name="app_name">Pivi Widgets</string>
     <string name="onboarding_title">Setup</string>
     <string name="onboarding_empty">Each widget section will list what it needs here: permissions, a location, a calendar, or a device.</string>
+
+    <string name="dashboard_label">Dashboard</string>
+    <string name="dashboard_description">Clock, weather, light, calendar, alarms and today\'s activity.</string>
+    <string name="dashboard_preview_date">Fri 13 November</string>
+    <string name="dashboard_preview_time">08:52</string>
+    <string name="dashboard_preview_body">☀ 14° · 💡 · calendar · ⏰ alarms · 👟 steps</string>
+    <string name="dashboard_open_clock">Open the clock</string>
 </resources>

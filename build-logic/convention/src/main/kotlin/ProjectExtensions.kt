@@ -21,6 +21,18 @@ internal fun Project.configureAndroid(extension: CommonExtension) {
     defaultConfig.minSdk = 33
     compileOptions.sourceCompatibility = JavaVersion.VERSION_21
     compileOptions.targetCompatibility = JavaVersion.VERSION_21
+    /* Robolectric tests render sections that read string resources. */
+    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions.unitTests.all {
+      /* Robolectric's SDK 36 runtime reaches into this JDK package; the JDK closes it by default. */
+      it.jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+      /*
+       * Hilt generates unit-test sources in every module it is applied to, so a module without
+       * tests of its own would fail Gradle's "no tests discovered" guard for a reason that is not a
+       * misconfiguration.
+       */
+      it.failOnNoDiscoveredTests.set(false)
+    }
     lint.warningsAsErrors = true
     lint.abortOnError = true
     /*
