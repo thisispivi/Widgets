@@ -1,5 +1,11 @@
 package dev.pivi.widgets.feature.smarthome
 
+import android.content.Context
+import android.content.pm.PackageManager
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.os.Build
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.core.common.IoDispatcher
 import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.core.model.HueBridge
@@ -7,9 +13,12 @@ import dev.pivi.widgets.core.model.LightDevice
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -22,8 +31,9 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * A Philips Hue Bridge through its local API, on the home network: no cloud, so a switch takes a
- * fraction of a second. The bridge is found through Philips' discovery service and paired by its
- * link button; the address and the key it issues are kept in settings.
+ * fraction of a second. The bridge is found on the home network through mDNS, with Philips'
+ * discovery service as a fallback, and paired by its link button; the address and the key it issues
+ * are kept in settings.
  *
  * The local API is plain HTTP (the bridge's HTTPS certificate does not match its address), which
  * the network security config allows; it never leaves the home network.
@@ -31,16 +41,25 @@ import kotlinx.serialization.json.jsonPrimitive
 internal class HueBridgeControl
 @Inject
 constructor(
+  @param:ApplicationContext private val context: Context,
   private val settings: SettingsRepository,
   @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : LightControl {
+  /* Found once per process: pairing retries every second, and Philips rate-limits discovery. */
+  private var found: String? = null
+
   override suspend fun access(): BridgeAccess =
-    if (settings.settings.first().hueBridge != null) BridgeAccess.Paired else BridgeAccess.NotPaired
+    when {
+      !localNetworkAllowed(context) -> BridgeAccess.NoLocalNetwork
+      settings.settings.first().hueBridge != null -> BridgeAccess.Paired
+      else -> BridgeAccess.NotPaired
+    }
 
   override suspend fun pair(): Boolean {
     val address =
       settings.settings.first().hueBridge?.address
-        ?: discoveredAddress(request("GET", DISCOVERY))
+        ?: found
+        ?: (onNetwork() ?: discoveredAddress(request("GET", DISCOVERY)))?.also { found = it }
         ?: error("No Hue Bridge on this network")
     val key = pairingKey(request("POST", "http://$address/api", """{"devicetype":"$DEVICE"}"""))
     if (key != null) settings.setHueBridge(HueBridge(address, key))
@@ -65,6 +84,46 @@ constructor(
     val path = if (kind == GROUPS) "groups/$number/action" else "lights/$number/state"
     failure(api("PUT", path, """{"on":$on}"""))?.let { error(it) }
   }
+
+  /* The bridge announces itself as `_hue._tcp` over mDNS; no internet needed. */
+  private suspend fun onNetwork(): String? =
+    withTimeoutOrNull(MDNS_TIMEOUT_MS) {
+      suspendCancellableCoroutine { continuation ->
+        val nsd = context.getSystemService(NsdManager::class.java)
+        val listener =
+          object : NsdManager.DiscoveryListener {
+            override fun onServiceFound(service: NsdServiceInfo) {
+              @Suppress("DEPRECATION") /* registerServiceInfoCallback is API 34; minSdk is 33. */
+              nsd.resolveService(
+                service,
+                object : NsdManager.ResolveListener {
+                  override fun onServiceResolved(resolved: NsdServiceInfo) {
+                    @Suppress("DEPRECATION") /* hostAddresses is API 34 too. */
+                    val address = resolved.host?.hostAddress
+                    if (address != null && continuation.isActive) continuation.resume(address)
+                  }
+
+                  override fun onResolveFailed(service: NsdServiceInfo, errorCode: Int) = Unit
+                },
+              )
+            }
+
+            override fun onStartDiscoveryFailed(type: String, errorCode: Int) {
+              if (continuation.isActive) continuation.resume(null)
+            }
+
+            override fun onDiscoveryStarted(type: String) = Unit
+
+            override fun onServiceLost(service: NsdServiceInfo) = Unit
+
+            override fun onDiscoveryStopped(type: String) = Unit
+
+            override fun onStopDiscoveryFailed(type: String, errorCode: Int) = Unit
+          }
+        nsd.discoverServices(MDNS_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        continuation.invokeOnCancellation { runCatching { nsd.stopServiceDiscovery(listener) } }
+      }
+    }
 
   private suspend fun api(method: String, path: String, body: String? = null): JsonElement {
     val bridge = settings.settings.first().hueBridge ?: error("Not paired with a Hue Bridge")
@@ -95,6 +154,17 @@ constructor(
 }
 
 private const val DISCOVERY = "https://discovery.meethue.com"
+
+/** The permission Android 17+ needs before an app may reach the Hue Bridge on the home network. */
+public const val LOCAL_NETWORK_PERMISSION: String = "android.permission.ACCESS_LOCAL_NETWORK"
+
+/* Before Android 17 every app may reach the home network. */
+private fun localNetworkAllowed(context: Context): Boolean =
+  Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+    context.checkSelfPermission(LOCAL_NETWORK_PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+private const val MDNS_TYPE = "_hue._tcp"
+private const val MDNS_TIMEOUT_MS = 5_000L
 private const val DEVICE = "pivi_widgets#android"
 private const val LIGHTS = "lights"
 private const val GROUPS = "groups"
