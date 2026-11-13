@@ -12,6 +12,14 @@ dependencyResolutionManagement {
   repositories {
     google()
     mavenCentral()
+    /* The Google Home APIs SDK is a manual download (docs/SETUP-HOME-APIS.md); empty otherwise. */
+    maven {
+      url = uri("third_party/home-apis")
+      content {
+        includeModule("com.google.android.gms", "play-services-home")
+        includeModule("com.google.android.gms", "play-services-home-types")
+      }
+    }
   }
 }
 

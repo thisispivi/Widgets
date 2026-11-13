@@ -13,6 +13,8 @@ import dev.pivi.widgets.feature.alarms.AlarmRepository
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.health.HealthRepository
+import dev.pivi.widgets.feature.smarthome.HomeAccess
+import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.refresh.RefreshScheduler
 import dev.pivi.widgets.widgets.WidgetRefresher
 import javax.inject.Inject
@@ -34,6 +36,7 @@ constructor(
   private val calendar: CalendarRepository,
   private val alarms: AlarmRepository,
   internal val health: HealthRepository,
+  internal val light: LightRepository,
   private val scheduler: RefreshScheduler,
   private val refresher: WidgetRefresher,
 ) : ViewModel() {
@@ -68,6 +71,7 @@ constructor(
           },
           alarmRow(),
           healthRow(health.access()),
+          lightRow(light.access(), settings.light?.name),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -103,6 +107,24 @@ constructor(
     return SetupRow(Section.Health, status, string(detail), fix?.let(::string))
   }
 
+  private fun lightRow(access: HomeAccess, chosen: String?): SetupRow {
+    val (status, detail, fix) =
+      when {
+        access == HomeAccess.SdkMissing ->
+          Triple(SetupStatus.NotSetUp, string(R.string.setup_light_sdk_missing), null)
+        access == HomeAccess.NotGranted ->
+          Triple(
+            SetupStatus.Missing,
+            string(R.string.setup_light_not_granted),
+            R.string.setup_allow,
+          )
+        chosen == null ->
+          Triple(SetupStatus.NotSetUp, string(R.string.setup_light_choose), R.string.setup_choose)
+        else -> Triple(SetupStatus.Ready, chosen, R.string.setup_change)
+      }
+    return SetupRow(Section.Light, status, detail, fix?.let(::string))
+  }
+
   /** Re-reads permission states. */
   fun recheck() {
     checks.update { it + 1 }
@@ -113,6 +135,7 @@ constructor(
     recheck()
     alarms.recheck()
     health.recheck()
+    light.recheck()
     calendar.invalidate()
     viewModelScope.launch {
       scheduler.scheduleAll()

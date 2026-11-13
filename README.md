@@ -34,8 +34,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: phase 5 of 7. Everything but the light works; the light asks for setup
-until its phase lands.
+Status: phase 6 of 7. Every section is in; the light needs the Home APIs SDK
+(see docs/SETUP-HOME-APIS.md).
 
 ### Dashboard widget (6×6, resizable to 4×5)
 

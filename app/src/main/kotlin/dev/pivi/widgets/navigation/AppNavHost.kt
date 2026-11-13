@@ -11,6 +11,7 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.alarms.AlarmEditorRoute as AlarmEditorScreen
 import dev.pivi.widgets.feature.alarms.AlarmListRoute
 import dev.pivi.widgets.feature.calendar.CalendarPickerRoute
+import dev.pivi.widgets.feature.smarthome.LightPickerRoute as LightPickerScreen
 import dev.pivi.widgets.feature.weather.WeatherLocationRoute
 import dev.pivi.widgets.onboarding.OnboardingRoute as OnboardingScreenRoute
 import dev.pivi.widgets.settings.SettingsRoute as SettingsScreenRoute
@@ -27,6 +28,9 @@ import kotlinx.serialization.Serializable
 
 /** The calendars setting. */
 @Serializable internal data object CalendarPickerRoute
+
+/** The light setting. */
+@Serializable internal data object LightPickerRoute
 
 /** The alarm list. */
 @Serializable internal data object AlarmsRoute
@@ -51,6 +55,7 @@ internal fun AppNavHost(navController: NavHostController) {
         onOpenSettings = { navController.navigate(SettingsRoute) },
         onOpenWeatherLocation = { navController.navigate(WeatherLocationRoute) },
         onOpenAlarms = { navController.navigate(AlarmsRoute) },
+        onOpenLightPicker = { navController.navigate(LightPickerRoute) },
       )
     }
     composable<SettingsRoute> {
@@ -58,10 +63,12 @@ internal fun AppNavHost(navController: NavHostController) {
         onBack = back,
         onOpenWeatherLocation = { navController.navigate(WeatherLocationRoute) },
         onOpenCalendars = { navController.navigate(CalendarPickerRoute) },
+        onOpenLight = { navController.navigate(LightPickerRoute) },
       )
     }
     composable<WeatherLocationRoute> { WeatherLocationRoute(onBack = back) }
     composable<CalendarPickerRoute> { CalendarPickerRoute(onBack = back) }
+    composable<LightPickerRoute> { LightPickerScreen(onBack = back) }
     composable<AlarmsRoute>(deepLinks = listOf(navDeepLink { uriPattern = DeepLinks.ALARMS })) {
       AlarmListRoute(onEdit = { navController.navigate(AlarmEditorRoute(it)) }, onBack = back)
     }

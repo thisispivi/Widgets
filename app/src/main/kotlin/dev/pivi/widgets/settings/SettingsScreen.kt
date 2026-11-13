@@ -31,6 +31,7 @@ internal fun SettingsRoute(
   onBack: () -> Unit,
   onOpenWeatherLocation: () -> Unit,
   onOpenCalendars: () -> Unit,
+  onOpenLight: () -> Unit,
 ) {
   val viewModel: SettingsViewModel = hiltViewModel()
   val settings by viewModel.state.collectAsStateWithLifecycle()
@@ -60,6 +61,15 @@ internal fun SettingsRoute(
             )
           },
           modifier = Modifier.clickable(onClick = onOpenCalendars),
+        )
+      }
+      item {
+        ListItem(
+          headlineContent = { Text(stringResource(R.string.settings_light)) },
+          supportingContent = {
+            Text(settings.light?.name ?: stringResource(R.string.settings_not_set))
+          },
+          modifier = Modifier.clickable(onClick = onOpenLight),
         )
       }
       item {

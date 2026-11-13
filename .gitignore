@@ -14,3 +14,6 @@ captures/
 *.iml
 .vscode/
 .DS_Store
+
+# The Google Home APIs SDK (docs/SETUP-HOME-APIS.md); its terms may not allow redistribution.
+third_party/home-apis/

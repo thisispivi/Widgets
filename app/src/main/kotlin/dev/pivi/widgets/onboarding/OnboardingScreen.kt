@@ -34,6 +34,7 @@ import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.alarms.AlarmBlocker
 import dev.pivi.widgets.feature.health.HealthAccess
+import dev.pivi.widgets.feature.smarthome.HomeAccess
 import kotlinx.coroutines.launch
 
 /** Whether a section can show data, and if not, how bad it is. */
@@ -59,6 +60,7 @@ internal data class SetupActions(
   val onCalendar: () -> Unit,
   val onAlarms: () -> Unit,
   val onHealth: () -> Unit,
+  val onLight: () -> Unit,
 )
 
 /**
@@ -71,6 +73,7 @@ internal fun OnboardingRoute(
   onOpenSettings: () -> Unit,
   onOpenWeatherLocation: () -> Unit,
   onOpenAlarms: () -> Unit,
+  onOpenLightPicker: () -> Unit,
 ) {
   val context = LocalContext.current
   val viewModel: OnboardingViewModel = hiltViewModel()
@@ -126,6 +129,18 @@ internal fun OnboardingRoute(
               )
             } else {
               healthPermissions.launch(viewModel.health.requestedPermissions())
+            }
+          }
+        },
+        onLight = {
+          scope.launch {
+            when (viewModel.light.access()) {
+              HomeAccess.NotGranted -> {
+                viewModel.light.requestPermissions()
+                viewModel.permissionsChanged()
+              }
+              HomeAccess.Granted -> onOpenLightPicker()
+              HomeAccess.SdkMissing -> Unit
             }
           }
         },
@@ -190,9 +205,7 @@ private fun SetupActions.fix(section: Section): () -> Unit =
     Section.Calendar -> onCalendar
     Section.Alarms -> onAlarms
     Section.Health -> onHealth
-    Section.Light -> {
-      {}
-    }
+    Section.Light -> onLight
   }
 
 private fun Section.title(): Int =
@@ -216,7 +229,7 @@ private fun OnboardingScreenPreview() {
           SetupRow(Section.Calendar, SetupStatus.Missing, "Calendar access is off", "Allow"),
         ),
       highlighted = Section.Calendar,
-      actions = SetupActions({}, {}, {}, {}),
+      actions = SetupActions({}, {}, {}, {}, {}),
       onOpenSettings = {},
     )
   }

@@ -8,6 +8,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthRepository
+import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.feature.weather.WeatherRepository
 import dev.pivi.widgets.widgets.WidgetRefresher
 
@@ -29,10 +30,12 @@ constructor(
   @Assisted params: WorkerParameters,
   private val weather: WeatherRepository,
   private val health: HealthRepository,
+  private val light: LightRepository,
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
     weather.refresh()
+    light.refresh()
     health.refresh()
     refresher.refresh()
     return Result.success()

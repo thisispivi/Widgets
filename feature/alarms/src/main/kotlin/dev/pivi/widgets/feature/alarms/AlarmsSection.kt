@@ -112,8 +112,8 @@ public class ToggleAlarmAction : ActionCallback {
   ) {
     val id = parameters[AlarmId] ?: return
     val entry = EntryPointAccessors.fromApplication<AlarmsEntryPoint>(context)
-    val alarm = entry.repository().get(id) ?: return
-    entry.repository().setEnabled(id, !alarm.enabled)
+    val alarm = entry.alarmRepository().get(id) ?: return
+    entry.alarmRepository().setEnabled(id, !alarm.enabled)
     entry.refreshWidgets().refresh()
   }
 }
@@ -122,7 +122,7 @@ public class ToggleAlarmAction : ActionCallback {
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 internal interface AlarmsEntryPoint {
-  fun repository(): AlarmRepository
+  fun alarmRepository(): AlarmRepository
 
   fun refreshWidgets(): RefreshWidgets
 }
