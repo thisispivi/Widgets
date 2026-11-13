@@ -67,7 +67,7 @@ You need Android Studio (or JDK 21 and the Android SDK) and a phone running
 Android 13 or later.
 
 ```bash
-git clone <repository-url> pivi-widgets
+git clone https://github.com/thisispivi/Widgets.git pivi-widgets
 cd pivi-widgets
 ./gradlew installDebug
 ```
