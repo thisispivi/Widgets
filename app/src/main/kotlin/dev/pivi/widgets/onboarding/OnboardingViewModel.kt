@@ -75,13 +75,13 @@ constructor(
   private fun healthRow(access: HealthAccess): SetupRow {
     val (status, detail, fix) =
       when (access) {
+        HealthAccess.SdkMissing ->
+          Triple(SetupStatus.NotSetUp, R.string.setup_health_sdk_missing, null)
         HealthAccess.Unavailable ->
-          Triple(SetupStatus.NotSetUp, R.string.setup_health_unavailable, R.string.setup_install)
+          Triple(SetupStatus.NotSetUp, R.string.setup_health_unavailable, R.string.setup_fix)
         HealthAccess.NotGranted ->
           Triple(SetupStatus.Missing, R.string.setup_health_missing, R.string.setup_allow)
-        HealthAccess.ForegroundOnly ->
-          Triple(SetupStatus.Missing, R.string.setup_health_foreground, R.string.setup_allow)
-        HealthAccess.Full -> Triple(SetupStatus.Ready, R.string.setup_health_ready, null)
+        HealthAccess.Granted -> Triple(SetupStatus.Ready, R.string.setup_health_ready, null)
       }
     return SetupRow(Section.Health, status, string(detail), fix?.let(::string))
   }

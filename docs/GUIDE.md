@@ -48,7 +48,7 @@ Nothing is requested in the background.
 | ---------- | ------- | --- |
 | Approximate location, all the time | Weather | Only when you tap "Follow my location": the hourly refresh moves the forecast to where the phone is. Picking a place by name needs nothing. |
 | Calendar | Calendar | Reads event titles and colors for the month grid. Nothing about the events leaves the phone. |
-| Health Connect: steps, calories, exercise, read in background | Health | Today's totals, refreshed while the app is closed. |
+| Samsung Health: steps and activity summary, read only | Health | Today's totals, refreshed while the app is closed. |
 | Google Home | Light | Turns the chosen light on and off. |
 
 ## Set up each section
@@ -74,21 +74,26 @@ if several Google accounts subscribe to their own copy.
 
 ### Health
 
-Samsung Health writes to Health Connect, and the widget reads from it:
+The widget reads Samsung Health directly, through the Samsung Health Data SDK,
+so its numbers are the ones the Samsung Health app shows, active time
+included. The SDK is a manual download, and until Samsung approves the app as
+a partner it reads only with Samsung Health's developer mode on:
 
-1. In **Samsung Health → Settings → Health Connect**, turn syncing on for steps,
-   exercise and calories.
-2. In Pivi Widgets, grant the Health Connect permissions, including reading in
-   the background.
+1. On the computer, download the Samsung Health Data SDK from
+   [developer.samsung.com/health/data](https://developer.samsung.com/health/data)
+   (it needs a Samsung account) and copy its
+   `samsung-health-data-api-<version>.aar` into `third_party/samsung-health/`.
+   The folder is git-ignored; build and install from this checkout.
+2. On the phone, open **Samsung Health → Settings → About Samsung Health**,
+   tap the version until the developer options appear, and turn on
+   **Developer mode (Samsung Health Data SDK)**.
+3. In Pivi Widgets, tap **Allow** on the Health row and grant steps and
+   activity in Samsung Health's own screen.
 
-Health Connect gets Samsung Health's data with a delay, so the widget can lag
-the Samsung Health app by a few minutes. **Active time** here is the sum of
-today's exercise sessions; Samsung's own "active time" is not shared through
-Health Connect, so the two numbers can differ. Getting Samsung's exact number
-would need the Samsung Health Data SDK, which the app does not use.
-
-Calories are active calories; when there are none for today the widget shows
-total calories and labels them "total". Health data never leaves the phone.
+The release APK from GitHub is built without the SDK, so on it the health row
+says the SDK is missing. Calories are active calories; when there are none for
+today the widget shows total calories and labels them "total". Health data
+never leaves the phone.
 
 ### Light
 

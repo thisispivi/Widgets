@@ -15,7 +15,7 @@ flowchart TD
   subgraph feature
     weather["weather<br/>Open-Meteo"]
     calendar["calendar<br/>CalendarContract"]
-    health["health<br/>Health Connect"]
+    health["health<br/>Samsung Health Data SDK"]
     smarthome["smarthome<br/>Google Home APIs"]
   end
 
@@ -74,11 +74,20 @@ flowchart TD
 | Refresh now | WorkManager, once, network | the hourly job when the app opens |
 | Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
 | Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |
-| Health | WorkManager, every 30 min, only with background access | today's totals |
+| Health | WorkManager, every 30 min, once Samsung Health access is granted | today's totals |
 | System changes | `LOCALE_CHANGED`, `TIMEZONE_CHANGED`, `TIME_SET` | redraw, re-time midnight |
 
 Nothing else wakes the app: the clock ticks inside the launcher (`TextClock`),
 and `updatePeriodMillis` is 0.
+
+## Two builds of `feature/health`
+
+The Samsung Health Data SDK is a manual download too. When
+`third_party/samsung-health/` holds its `.aar`, the module compiles
+`src/samsungHealth/kotlin` against it (compile only: a library cannot bundle a
+local `.aar`) and `app` packages it with Gson and the parcelize runtime it needs;
+otherwise `src/noSamsungHealth/kotlin` reports "SDK missing". The summary logic
+and the section are shared and tested.
 
 ## Two builds of `feature/smarthome`
 
@@ -145,6 +154,6 @@ violation Gradle cannot see; review catches it.
 | `Row`/`Column` child limit, month grid as rows of boxes, `SizeMode.Responsive` | [Glance: build UI](https://developer.android.com/develop/ui/compose/glance/build-ui), [Widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts) |
 | Taps run `ActionCallback`s that update the source and then the widget | [Glance: handle user interaction](https://developer.android.com/develop/ui/compose/glance/user-interaction) |
 | Section rendering tests with `glance-appwidget-testing` | [Glance: test your UI](https://developer.android.com/develop/ui/compose/glance/testing) |
-| Aggregated steps and calories, background reads behind a feature check | [Health Connect: aggregate data](https://developer.android.com/health-and-fitness/guides/health-connect/develop/aggregate-data), [read data](https://developer.android.com/health-and-fitness/guides/health-connect/develop/read-data) |
+| Steps, active time and calories as Samsung Health aggregates them | [Samsung Health Data SDK: aggregate data](https://developer.samsung.com/health/data/guide/hello-sdk/aggregate-data.html) |
 | Calendar refresh on a content-URI trigger | [`Constraints.Builder.addContentUriTrigger`](https://developer.android.com/reference/androidx/work/Constraints.Builder) |
 | Light control through the Device & Structure APIs and the `OnOff` trait | [Google Home APIs for Android](https://developers.home.google.com/apis/android/overview) |

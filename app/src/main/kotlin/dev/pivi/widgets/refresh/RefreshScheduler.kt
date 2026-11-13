@@ -51,7 +51,7 @@ constructor(
     if (calendar.hasPermission()) scheduleCalendarTrigger(ExistingWorkPolicy.KEEP)
     scheduleMidnight(ExistingWorkPolicy.KEEP)
     /* Samsung Health syncs to Health Connect with a delay, so 30 minutes loses nothing. */
-    if (health.access() == HealthAccess.Full) {
+    if (health.access() == HealthAccess.Granted) {
       workManager.enqueueUniquePeriodicWork(
         HEALTH,
         ExistingPeriodicWorkPolicy.KEEP,

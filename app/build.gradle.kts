@@ -32,6 +32,10 @@ android {
 
 tasks.named("preBuild") { dependsOn(":installGitHooks") }
 
+/* The Samsung Health Data SDK, when downloaded: feature/health compiles against it, the app ships it. */
+val samsungHealthSdk =
+  rootProject.file("third_party/samsung-health").listFiles { it.extension == "aar" }?.firstOrNull()
+
 dependencies {
   implementation(projects.core.common)
   implementation(projects.core.datastore)
@@ -50,5 +54,10 @@ dependencies {
   implementation(libs.androidx.hilt.work)
   implementation(libs.androidx.work.runtime)
   ksp(libs.androidx.hilt.compiler)
+  if (samsungHealthSdk != null) {
+    implementation(files(samsungHealthSdk))
+    implementation(libs.gson)
+    implementation(libs.kotlin.parcelize.runtime)
+  }
   testImplementation(projects.core.testing)
 }

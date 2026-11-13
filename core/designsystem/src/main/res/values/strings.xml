@@ -3,7 +3,7 @@
     <string name="widget_loading">Loading…</string>
     <string name="widget_setup_weather">Set up weather</string>
     <string name="widget_setup_calendar">Allow calendar access</string>
-    <string name="widget_setup_health">Connect Health Connect</string>
+    <string name="widget_setup_health">Connect Samsung Health</string>
     <string name="widget_setup_light">Set up the light</string>
     <string name="navigate_back">Back</string>
 </resources>

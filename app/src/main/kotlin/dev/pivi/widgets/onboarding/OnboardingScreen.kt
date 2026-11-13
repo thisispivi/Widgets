@@ -1,7 +1,7 @@
 package dev.pivi.widgets.onboarding
 
 import android.Manifest
-import android.content.Intent
+import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,7 +29,6 @@ import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
-import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.smarthome.HomeAccess
 import kotlinx.coroutines.launch
 
@@ -80,10 +78,6 @@ internal fun OnboardingRoute(
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
       viewModel.permissionsChanged()
     }
-  val healthPermissions =
-    rememberLauncherForActivityResult(viewModel.health.permissionContract()) {
-      viewModel.permissionsChanged()
-    }
   val scope = rememberCoroutineScope()
   OnboardingScreen(
     rows = rows,
@@ -94,13 +88,8 @@ internal fun OnboardingRoute(
         onCalendar = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) },
         onHealth = {
           scope.launch {
-            if (viewModel.health.access() == HealthAccess.Unavailable) {
-              context.startActivity(
-                Intent(Intent.ACTION_VIEW, "market://details?id=$HEALTH_CONNECT".toUri())
-              )
-            } else {
-              healthPermissions.launch(viewModel.health.requestedPermissions())
-            }
+            (context as? Activity)?.let { viewModel.health.requestAccess(it) }
+            viewModel.permissionsChanged()
           }
         },
         onLight = {
@@ -200,5 +189,3 @@ private fun OnboardingScreenPreview() {
     )
   }
 }
-
-private const val HEALTH_CONNECT = "com.google.android.apps.healthdata"
