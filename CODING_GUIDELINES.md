@@ -390,11 +390,39 @@ The Kotlin compiler enforces explicit API mode. `.githooks/pre-commit` runs
 - `core/model` has no Android dependency (`pivi.jvm.library`).
 - Formatting and import order (ktfmt).
 
-**Deliberately off, with reasons:** detekt `FunctionNaming` ignores
-`@Composable` functions, which are PascalCase by convention;
-`UnusedPrivateMember` ignores `@Preview` functions, which only the IDE calls.
+**Deliberately off or relaxed, with reasons** (each also commented in
+`config/detekt/detekt.yml` or the build logic):
+
+- detekt `FunctionNaming` ignores `@Composable` (PascalCase by convention);
+  `UnusedPrivateMember` ignores `@Preview` (only the IDE calls them).
+- `UndocumentedPublicProperty` is off: it also demands KDoc on enum entries and
+  self-describing data-class fields. Non-obvious properties get `@property`.
+- `LongMethod` and `LongParameterList` ignore `@Composable`, and
+  `LongParameterList` ignores `@Inject` constructors: a screen takes one lambda
+  per event and a Hilt class takes its dependencies.
+- `MagicNumber` ignores property declarations (the name names the number);
+  `ReturnCount` excludes guard clauses; `TooManyFunctions` allows 16 per class,
+  because a repository is a feature's whole public surface.
+- Lint `ObsoleteLintCustomCheck` is off: it fires on lint jars AndroidX ships
+  against an older lint API, and lint already skips those checks.
+- Gradle's "no tests discovered" guard is off: Hilt generates test sources in
+  every module it is applied to.
+- Robolectric runs SDK 36 (pinned in `core/testing`), behind `compileSdk`, with
+  the `--add-opens` flag its SDK 36 runtime needs.
+- JVM tests use `FakePreferencesDataStore`: the real store renames a temp file
+  over an open one, which Windows refuses.
 
 **Still on review, not on a tool:** KDoc on `internal` declarations and whether
 any KDoc says something useful, a feature depending on another feature,
 whether an abstraction earns its keep, `provideContent` doing I/O, and
 accessibility at large font scales.
+
+### Known gaps
+
+- `feature/smarthome/src/homeApis` is not compiled in CI (the SDK is a manual
+  download); the first local build with the SDK is its compile check.
+- At 6x6 the calendar's day cells are 48dp wide but shorter than 48dp: six week
+  rows, the header and the other sections do not fit otherwise. The 4x5 layout
+  is narrower than 48dp per column too.
+- The widget at 200% font scale, dark theme on the phone, and real alarm
+  ringing are checked by hand on the device, not by a test.

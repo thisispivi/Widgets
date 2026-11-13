@@ -34,8 +34,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: phase 6 of 7. Every section is in; the light needs the Home APIs SDK
-(see docs/SETUP-HOME-APIS.md).
+Status: 1.0. Every section works; the light needs the Google Home APIs SDK in the
+build ([setup](./docs/SETUP-HOME-APIS.md)).
 
 ### Dashboard widget (6×6, resizable to 4×5)
 
@@ -94,6 +94,8 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 
 - [User guide](./docs/GUIDE.md): install, permissions, widgets, per-section
   setup.
+- [Home APIs setup](./docs/SETUP-HOME-APIS.md): the SDK, the OAuth client, and
+  the light's limits.
 - [Architecture](./ARCHITECTURE.md): the modules and which way dependencies
   run.
 - [Coding guidelines](./CODING_GUIDELINES.md): how the code is written.

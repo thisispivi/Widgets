@@ -14,8 +14,9 @@ drift apart.
 
 ## Repository layout
 
-- `app/` contains the application, `MainActivity`, the onboarding screen, and
-  (from phase 2) the widget receivers and compositions under `widgets/`.
+- `app/` contains the application, `MainActivity`, navigation, onboarding,
+  settings, the background jobs under `refresh/`, and the widget receivers and
+  compositions under `widgets/`.
 - `core/` contains the modules every feature may use: `model` (pure Kotlin),
   `common`, `designsystem`, `datastore`, and `testing`.
 - `feature/` contains one module per data source: `weather`, `calendar`,

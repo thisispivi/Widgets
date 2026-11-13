@@ -10,7 +10,7 @@ the rules for writing the code itself are in
 
 ```mermaid
 flowchart TD
-  app["app<br/>Application, MainActivity, onboarding,<br/>widget receivers and compositions, WidgetRefresher"]
+  app["app<br/>Application, MainActivity, navigation, onboarding, settings,<br/>widgets, WidgetRefresher, RefreshScheduler and workers"]
 
   subgraph feature
     weather["weather<br/>Open-Meteo"]
@@ -38,30 +38,64 @@ flowchart TD
   datastore --> model
 ```
 
-- **`core/model`** is plain Kotlin with no Android dependency: the domain data
-  classes and `SectionState<T>` (`Loading | Ready | NeedsSetup | Error`), the
-  one type every widget section renders.
-- **`core/common`** holds the coroutine dispatcher qualifiers and the clock and
-  time-zone provider, so time-dependent code is testable with a fixed clock.
-- **`core/designsystem`** holds the Compose theme, the Glance theme, and the
-  widget building blocks every section uses (`SectionCard`, `IconText`,
-  `ToggleChip`, `NeedsSetup`).
-- **`core/datastore`** holds the one `SettingsRepository` over Preferences
-  DataStore.
-- **`core/testing`** holds hand-written fakes, the test dispatcher rule and a
-  fixed clock. Only `testImplementation` may depend on it.
+- **`core/model`** is plain Kotlin with no Android dependency: the types more
+  than one module needs (`SectionState<T>` = `Loading | Ready | NeedsSetup |
+  Error`, `Section`, `Settings` and its parts, `DeepLinks`). A type only one
+  feature uses (`WeatherReport`, `MonthGrid`, `Alarm`…) lives in that feature.
+- **`core/common`** holds the I/O dispatcher and application-scope qualifiers,
+  the `Clock` (which reads the system zone on every call, so travel is picked
+  up), `catchingCancellable`, the "first resolvable intent" helpers, and
+  `RefreshWidgets`, the one interface a feature uses to ask the app to redraw.
+- **`core/designsystem`** holds the Compose theme (`PiviTheme`, `PiviTopBar`),
+  the widget tokens, and the Glance building blocks every section uses
+  (`SectionCard`, `IconText`, `ToggleChip`, `NeedsSetup`, and
+  `SectionStateContent`, which renders the three non-ready states the same way
+  everywhere). The widget uses `GlanceTheme` with its dynamic defaults directly.
+- **`core/datastore`** holds `SettingsRepository` and `SnapshotStore`, the
+  last good snapshot of weather, health and the light, each over its own
+  Preferences DataStore file.
+- **`core/testing`** holds the hand-written fakes (`FakePreferencesDataStore`),
+  `fixedClock`, the Robolectric SDK pin, and the whole test stack as `api`
+  dependencies. Only `testImplementation` may depend on it.
 - **Each feature** owns one data source end to end: its source, its repository,
   its Glance section, its `ActionCallback`s, its settings or editor screens, and
   its Hilt module. It exposes only those; everything else is `internal`.
 - **`app`** wires it together. A widget is a composition of feature sections:
   `DashboardWidget` lays out weather, light, calendar, alarms and health.
   `WidgetRefresher` is the single place that calls `GlanceAppWidget.updateAll`.
+  The background jobs live here too (`RefreshScheduler`, `refresh/Workers.kt`),
+  because the hourly job refreshes two features and a feature cannot call
+  another.
+
+## Background work
+
+| Job | Trigger | Does |
+| --- | ------- | ---- |
+| Hourly | WorkManager, every 60 min, network | weather, the light's state, a health read |
+| Refresh now | WorkManager, once, network | the hourly job when the app opens |
+| Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
+| Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |
+| Health | WorkManager, every 30 min, only with background access | today's totals |
+| Alarms | `AlarmManager.setAlarmClock`, rescheduled on boot (also before unlock), clock/zone change, app update | rings |
+| System changes | `LOCALE_CHANGED`, `TIMEZONE_CHANGED`, `TIME_SET` | redraw, re-time midnight |
+
+Nothing else wakes the app: the clock ticks inside the launcher (`TextClock`),
+and `updatePeriodMillis` is 0.
+
+## Two builds of `feature/smarthome`
+
+The Google Home APIs SDK is a manual download. When
+`third_party/home-apis/` holds it, the module compiles `src/homeApis/kotlin`;
+otherwise `src/noHomeApis/kotlin`, whose `HomeLightControl` reports "SDK
+missing". Everything else in the feature (the optimistic toggle, the timeout,
+the picker, the section) is shared and tested with a fake `LightControl`. See
+[docs/SETUP-HOME-APIS.md](./docs/SETUP-HOME-APIS.md).
 
 ## Where a module goes
 
 | It is…                                                     | It goes in                 |
 | ---------------------------------------------------------- | -------------------------- |
-| A domain type or rule with no Android dependency           | `core/model`               |
+| A domain type more than one module needs                   | `core/model`               |
 | Dispatchers, the clock, a small helper every module needs  | `core/common`              |
 | A color, a type style, or a widget component two sections share | `core/designsystem`   |
 | A user setting                                             | `core/datastore`           |
@@ -95,9 +129,9 @@ violation Gradle cannot see; review catches it.
 - `gradle/libs.versions.toml` pins every dependency and plugin version.
 - `build-logic/convention` holds the convention plugins: `pivi.android.application`,
   `pivi.android.library`, `pivi.android.compose`, `pivi.android.feature`,
-  `pivi.hilt`, `pivi.jvm.library`, `pivi.detekt`, and `pivi.spotless`. Module
-  build files only pick plugins and declare their own dependencies. The Room
-  plugin joins with the alarms feature, its first user.
+  `pivi.hilt`, `pivi.jvm.library`, `pivi.room`, `pivi.detekt`, and
+  `pivi.spotless`. Module build files only pick plugins and declare their own
+  dependencies.
 - AGP 9's built-in Kotlin compiles Android modules; there is no separate
   `kotlin-android` plugin.
 - `./gradlew check` runs Spotless, detekt, Android Lint and unit tests in every

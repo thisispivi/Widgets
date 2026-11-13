@@ -1,9 +1,10 @@
 # User guide
 
 How to install Pivi Widgets, what it asks for and why, and how to set up each
-part of the dashboard. Sections marked _(phase N)_ describe behaviour that
-arrives in that phase; until then the widget shows the section as "needs
-setup".
+part of the dashboard.
+
+<!-- Screenshots to add from the phone: docs/screenshots/widget-6x6.png,
+     widget-4x5.png, widget-dark.png, setup.png, alarm-ringing.png. -->
 
 ## Install
 
@@ -28,7 +29,7 @@ A debug build and a release build are signed with different keys. Android
 refuses to install one over the other: uninstall first, and know that this
 deletes the app's alarms and settings.
 
-## Add the widget _(phase 2)_
+## Add the widget
 
 1. Long-press an empty area of the home screen and tap **Widgets**.
 2. Find **Pivi Widgets**, then drag **Dashboard** onto the home screen.
@@ -53,31 +54,34 @@ Nothing is requested in the background.
 
 ## Set up each section
 
-### Weather _(phase 3)_
+### Weather
 
 Open **Settings → Weather location** and search for a place, or tap **Use my
 current location** once. Weather comes from Open-Meteo and refreshes about
 every hour when the phone is online. With no network the widget keeps the last
 forecast and, once it is over three hours old, says how old it is.
 
-### Calendar _(phase 3)_
+### Calendar
 
 Grant calendar access. Every account synced on the phone is included, Google
 accounts too; there is no separate sign-in. **Settings → Calendars** picks
 which calendars count; by default every visible one does.
 
-### Alarms _(phase 4)_
+### Alarms
 
 Alarms live in this app, not in Samsung Clock: Android gives no app access to
 another app's alarms. Create them in the app's **Alarms** screen. The widget
 shows the next three enabled ones; the switch next to each turns it on or off
 without opening the app. They also appear as the system's next alarm.
 
-If onboarding shows **Alarms & reminders** or **Full-screen notifications** as
-blocking, tap it and turn the permission on, or alarms will not ring over the
-lock screen.
+If the **Alarms** row on the setup screen is red, an alarm would not ring
+properly: tap **Allow** and turn on notifications or full-screen notifications.
+Alarms ring through a foreground service on the alarm volume, with a
+full-screen screen over the lock screen, **Snooze 10 min** and **Dismiss**. They
+are rescheduled after a reboot, even before the first unlock, and when the
+clock or time zone changes. An alarm keeps ringing until it is answered.
 
-### Health _(phase 5)_
+### Health
 
 Samsung Health writes to Health Connect, and the widget reads from it:
 
@@ -95,12 +99,18 @@ would need the Samsung Health Data SDK, which the app does not use.
 Calories are active calories; when there are none for today the widget shows
 total calories and labels them "total". Health data never leaves the phone.
 
-### Light _(phase 6)_
+### Light
 
-The light must already be in the Google Home app. Grant Google Home access when
-asked, then pick the light in **Settings → Light**. Hue bulbs are controlled
-through Google's cloud, so a tap can take a second or two; the button switches
-at once and switches back if the light does not answer within five seconds.
+The light needs the Google Home APIs SDK in the build and an OAuth client of
+your own; [SETUP-HOME-APIS.md](./SETUP-HOME-APIS.md) walks through both. The
+release APK from GitHub is built without the SDK, so on it the light row says
+the SDK is missing.
+
+With a build that has it: the light must already be in the Google Home app.
+Grant Google Home access when asked, then pick the light in **Settings →
+Light**. Hue bulbs are controlled through Google's cloud, so a tap can take a
+second or two; the button switches at once and switches back, marked
+unavailable, if the light does not answer within five seconds.
 
 ## Clock and weather apps
 
