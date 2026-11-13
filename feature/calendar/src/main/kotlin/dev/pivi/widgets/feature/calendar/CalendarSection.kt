@@ -306,14 +306,17 @@ private val Faded =
   ColorProvider(day = Color.Black.copy(alpha = FADED), night = Color.White.copy(alpha = FADED))
 private const val PAGE_BUTTON = 32
 
-/* One UI's weekend colors: Sundays red, Saturdays blue, whatever the wallpaper. */
+/*
+ * Weekends stand out as in One UI: Sundays in a fixed red, the convention every calendar follows,
+ * and Saturdays in the theme's primary color, so they match the wallpaper.
+ */
 private val Sunday = Color(0xFFF2574B)
-private val Saturday = Color(0xFF3E91FF)
 
+@Composable
 private fun weekdayColor(day: DayOfWeek): ColorProvider? =
   when (day) {
     DayOfWeek.SUNDAY -> ColorProvider(Sunday)
-    DayOfWeek.SATURDAY -> ColorProvider(Saturday)
+    DayOfWeek.SATURDAY -> GlanceTheme.colors.primary
     else -> null
   }
 

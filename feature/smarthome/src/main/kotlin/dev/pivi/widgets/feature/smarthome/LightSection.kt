@@ -34,8 +34,9 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
 
 /**
- * The light toggle: a bulb, filled and warm when on, outlined when off, crossed out when the bridge
- * cannot be reached (tap to retry). The shape changes with the state, so it is not color alone.
+ * The light toggle: a bulb, filled on a warm yellow button when on, outlined when off, crossed out
+ * when the bridge cannot be reached (tap to retry). The shape changes with the state, so it is not
+ * color alone.
  */
 @Composable
 public fun LightButton(state: SectionState<LightState>, modifier: GlanceModifier = GlanceModifier) {
@@ -50,18 +51,22 @@ public fun LightButton(state: SectionState<LightState>, modifier: GlanceModifier
         },
         light.name,
       )
+    val on = light.isOn && light.available
     val (icon, color) =
       when {
         !light.available ->
           DesignR.drawable.ic_bulb_unavailable to GlanceTheme.colors.onSurfaceVariant
-        light.isOn -> DesignR.drawable.ic_bulb_on to ColorProvider(BulbOn)
+        on -> DesignR.drawable.ic_bulb_on to ColorProvider(OnBulb)
         else -> DesignR.drawable.ic_bulb_off to GlanceTheme.colors.onSurface
       }
     Box(
       modifier =
         modifier
           .size(WidgetTokens.minTouch)
-          .background(ImageProvider(DesignR.drawable.glass_pill))
+          .then(
+            if (on) GlanceModifier.background(ColorProvider(BulbOn))
+            else GlanceModifier.background(ImageProvider(DesignR.drawable.glass_pill))
+          )
           .cornerRadius(WidgetTokens.minTouch / 2)
           .clickable(actionRunCallback<ToggleLightAction>())
           .semantics { contentDescription = description },
@@ -72,8 +77,12 @@ public fun LightButton(state: SectionState<LightState>, modifier: GlanceModifier
   }
 }
 
-/* A warm bulb yellow: the light's own color, not a theme role, so it reads as "lit" on any wallpaper. */
+/*
+ * A lit button is filled with warm bulb yellow, the light's own color rather than a theme role, so
+ * it reads as "on" on any wallpaper; the bulb on it is a dark amber for contrast.
+ */
 private val BulbOn = Color(0xFFFFC83D)
+private val OnBulb = Color(0xFF3D2A00)
 private val BULB = 28.dp
 
 /** Switches the light from the widget: redraw at once, then again with the light's answer. */
