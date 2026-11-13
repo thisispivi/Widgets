@@ -56,7 +56,6 @@ constructor(@param:ApplicationContext private val context: Context) : HealthSour
       steps = total(DataType.StepsType.TOTAL, filter),
       activeTime = total(DataType.ActivitySummaryType.TOTAL_ACTIVE_TIME, filter),
       activeKcal = total(DataType.ActivitySummaryType.TOTAL_ACTIVE_CALORIES_BURNED, filter),
-      totalKcal = total(DataType.ActivitySummaryType.TOTAL_CALORIES_BURNED, filter),
     )
   }
 

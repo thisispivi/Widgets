@@ -22,6 +22,9 @@ public object WidgetTokens {
   /** Body text. */
   public val body: TextUnit = 16.sp
 
+  /** Section titles, such as the calendar's month. */
+  public val title: TextUnit = 20.sp
+
   /** Secondary text: labels, ages, small numbers. */
   public val caption: TextUnit = 14.sp
 

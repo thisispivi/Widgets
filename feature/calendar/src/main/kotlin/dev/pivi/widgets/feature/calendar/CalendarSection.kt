@@ -2,6 +2,7 @@ package dev.pivi.widgets.feature.calendar
 
 import android.content.Context
 import android.content.Intent
+import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -14,10 +15,12 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -54,10 +57,10 @@ import dev.pivi.widgets.core.designsystem.SectionCard
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.designsystem.WidgetIcon
 import dev.pivi.widgets.core.designsystem.WidgetTokens
-import dev.pivi.widgets.core.designsystem.bodyStyle
 import dev.pivi.widgets.core.designsystem.captionStyle
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -91,22 +94,44 @@ public fun CalendarSection(
 ) {
   SectionStateContent(state, Section.Calendar, modifier) { grid ->
     val locale = LocalContext.current.resources.configuration.locales[0]
+    val context = LocalContext.current
     SectionCard(modifier = modifier) {
       Column(modifier = GlanceModifier.fillMaxSize()) {
         MonthHeader(grid)
-        Row(modifier = GlanceModifier.fillMaxWidth()) {
+        Row(modifier = GlanceModifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)) {
           grid.weekdays.forEach {
             Text(
-              text = it.getDisplayName(DateTextStyle.SHORT, locale).take(2),
-              style = captionStyle().copy(textAlign = TextAlign.Center),
+              text = it.getDisplayName(DateTextStyle.SHORT, locale).take(1).uppercase(locale),
+              style =
+                TextStyle(
+                  color = weekdayColor(it) ?: GlanceTheme.colors.onSurfaceVariant,
+                  fontSize = WidgetTokens.tiny,
+                  fontWeight = FontWeight.Bold,
+                  textAlign = TextAlign.Center,
+                ),
               modifier = GlanceModifier.defaultWeight(),
             )
           }
         }
-        grid.weeks.forEach { week ->
-          Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-            week.forEach { day ->
-              DayCell(day)
+        /* A new page re-inflates the container, which plays its layout animation. */
+        AndroidRemoteViews(
+          remoteViews = RemoteViews(context.packageName, R.layout.calendar_month_page),
+          containerViewId = R.id.calendar_month_page,
+          modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+        ) {
+          Column(modifier = GlanceModifier.fillMaxSize()) {
+            grid.weeks.forEach { week ->
+              Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                Box(
+                  modifier =
+                    GlanceModifier.fillMaxWidth()
+                      .height(1.dp)
+                      .background(ImageProvider(DesignR.drawable.glass_divider))
+                ) {}
+                Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                  week.forEach { day -> DayCell(day) }
+                }
+              }
             }
           }
         }
@@ -118,22 +143,41 @@ public fun CalendarSection(
 @Composable
 private fun MonthHeader(grid: MonthGrid) {
   val context = LocalContext.current
+  val locale = context.resources.configuration.locales[0]
   Row(
-    modifier = GlanceModifier.fillMaxWidth(),
+    modifier = GlanceModifier.fillMaxWidth().padding(start = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PageButton(
-      DesignR.drawable.ic_chevron_left,
-      -1,
-      context.getString(R.string.calendar_previous_month),
-    )
-    Text(
-      text = grid.month.format(MonthTitle),
-      style = bodyStyle(bold = true).copy(textAlign = TextAlign.Center),
+    Row(
       modifier =
         GlanceModifier.defaultWeight()
           .clickable(actionRunCallback<ShiftMonthAction>(actionParametersOf(Delta to 0)))
           .semantics { contentDescription = context.getString(R.string.calendar_this_month) },
+      verticalAlignment = Alignment.Bottom,
+    ) {
+      Text(
+        text =
+          grid.month.month.getDisplayName(DateTextStyle.FULL_STANDALONE, locale).replaceFirstChar {
+            it.titlecase(locale)
+          },
+        style =
+          TextStyle(
+            color = GlanceTheme.colors.onSurface,
+            fontSize = WidgetTokens.title,
+            fontWeight = FontWeight.Bold,
+          ),
+        maxLines = 1,
+      )
+      Text(
+        text = " " + grid.month.year,
+        style = captionStyle().copy(fontSize = WidgetTokens.title),
+        maxLines = 1,
+      )
+    }
+    PageButton(
+      DesignR.drawable.ic_chevron_left,
+      -1,
+      context.getString(R.string.calendar_previous_month),
     )
     PageButton(
       DesignR.drawable.ic_chevron_right,
@@ -143,16 +187,25 @@ private fun MonthHeader(grid: MonthGrid) {
   }
 }
 
+/* A 48dp touch target around a round glass button, as One UI's widget arrows. */
 @Composable
 private fun PageButton(@DrawableRes icon: Int, delta: Int, description: String) {
   Box(
     modifier =
-      GlanceModifier.size(WidgetTokens.minTouch, 32.dp)
+      GlanceModifier.size(WidgetTokens.minTouch)
         .clickable(actionRunCallback<ShiftMonthAction>(actionParametersOf(Delta to delta)))
         .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    WidgetIcon(icon, size = WidgetTokens.displayIcon / 2)
+    Box(
+      modifier =
+        GlanceModifier.size(PAGE_BUTTON.dp)
+          .background(ImageProvider(DesignR.drawable.glass_pill))
+          .cornerRadius((PAGE_BUTTON / 2).dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      WidgetIcon(icon, size = WidgetTokens.icon)
+    }
   }
 }
 
@@ -178,8 +231,8 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
         color =
           when {
             day.isToday -> colors.onPrimary
-            day.inMonth -> colors.onSurface
-            else -> colors.onSurfaceVariant
+            !day.inMonth -> colors.onSurfaceVariant
+            else -> weekdayColor(day.date.dayOfWeek) ?: colors.onSurface
           },
         fontSize = WidgetTokens.caption,
         fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Medium,
@@ -238,8 +291,18 @@ private fun EventLine(event: CalendarEvent) {
 }
 
 private const val MAX_EVENTS = 4
+private const val PAGE_BUTTON = 32
 
-private val MonthTitle = DateTimeFormatter.ofPattern("LLLL yyyy")
+/* One UI's weekend colors: Sundays red, Saturdays blue, whatever the wallpaper. */
+private val Sunday = Color(0xFFF2574B)
+private val Saturday = Color(0xFF3E91FF)
+
+private fun weekdayColor(day: DayOfWeek): ColorProvider? =
+  when (day) {
+    DayOfWeek.SUNDAY -> ColorProvider(Sunday)
+    DayOfWeek.SATURDAY -> ColorProvider(Saturday)
+    else -> null
+  }
 
 /* Google Calendar opens a day from this URI; any other calendar app that handles it also works. */
 private fun openDayIntent(context: Context, day: CalendarDay): Intent {

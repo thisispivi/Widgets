@@ -28,7 +28,6 @@ internal data class HealthTotals(
   val steps: Long?,
   val activeTime: Duration?,
   val activeKcal: Float?,
-  val totalKcal: Float?,
 )
 
 /**

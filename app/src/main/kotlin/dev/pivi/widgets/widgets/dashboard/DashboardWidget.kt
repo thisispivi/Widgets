@@ -30,6 +30,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.state.GlanceStateDefinition
@@ -78,9 +79,9 @@ internal data class DashboardState(
 )
 
 /**
- * The 6x6 dashboard: a header with the clock, the current weather and the light, then the month
- * grid with event titles and today's health. Each part is a feature's section; this file only lays
- * them out and drops parts as the widget shrinks.
+ * The 6x6 dashboard: a header with the clock and the current weather, a row with today's health and
+ * the light, then the month grid with event titles. Each part is a feature's section; this file
+ * only lays them out.
  */
 public class DashboardWidget : GlanceAppWidget() {
   override val sizeMode: SizeMode = SizeMode.Responsive(setOf(Small, Medium, Large))
@@ -140,9 +141,14 @@ internal fun DashboardContent(
   ) {
     Header(state)
     Gap()
-    calendar(GlanceModifier.fillMaxWidth().defaultWeight())
+    /* Health and the light share one row up top, so the month grid gets the rest of the height. */
+    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      HealthSection(state.health, GlanceModifier.defaultWeight())
+      Spacer(GlanceModifier.width(WidgetTokens.gap))
+      LightButton(state.light)
+    }
     Gap()
-    HealthSection(state.health, GlanceModifier.fillMaxWidth())
+    calendar(GlanceModifier.fillMaxWidth().defaultWeight())
   }
 }
 
@@ -153,8 +159,6 @@ private fun Header(state: DashboardState) {
     /* Weighted, not wrapped: a wrapped column takes the temperature's width and clips the line below. */
     Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.End) {
       WeatherHeader(state.weather)
-      Gap()
-      LightButton(state.light)
     }
   }
 }

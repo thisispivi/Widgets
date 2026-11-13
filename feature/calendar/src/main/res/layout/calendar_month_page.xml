@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The month grid's container. RemoteViews cannot run animations from code, but a layout animation
+  plays whenever the launcher lays the container out anew, as it does for a new month page.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/calendar_month_page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutAnimation="@anim/calendar_month_layout" />
