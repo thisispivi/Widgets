@@ -150,8 +150,8 @@ internal fun DashboardContent(
 private fun Header(state: DashboardState) {
   Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
     Clock()
-    Spacer(GlanceModifier.defaultWeight())
-    Column(horizontalAlignment = Alignment.End) {
+    /* Weighted, not wrapped: a wrapped column takes the temperature's width and clips the line below. */
+    Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.End) {
       WeatherHeader(state.weather)
       Gap()
       LightButton(state.light)
