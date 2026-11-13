@@ -21,7 +21,6 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -103,54 +102,6 @@ public fun IconText(
     WidgetIcon(icon, color = if (colored) null else style.color)
     Spacer(GlanceModifier.width(6.dp))
     Text(text = text, style = style, maxLines = 1)
-  }
-}
-
-/**
- * A pill that shows an on/off state and toggles it. The label changes with the state too, so the
- * state is not carried by color alone.
- */
-@Composable
-public fun ToggleChip(
-  label: String,
-  checked: Boolean,
-  onClick: Action?,
-  contentDescription: String,
-  modifier: GlanceModifier = GlanceModifier,
-  @DrawableRes icon: Int? = null,
-) {
-  val colors = GlanceTheme.colors
-  val content = if (checked) colors.onPrimary else colors.onSurface
-  var chip =
-    modifier
-      .height(WidgetTokens.minTouch)
-      .then(
-        if (checked) GlanceModifier.background(colors.primary)
-        else GlanceModifier.background(ImageProvider(R.drawable.glass_pill))
-      )
-      .cornerRadius(WidgetTokens.minTouch / 2)
-  if (onClick != null) chip = chip.clickable(onClick)
-  Box(
-    modifier =
-      chip.semantics { this.contentDescription = contentDescription }.padding(horizontal = 12.dp),
-    contentAlignment = Alignment.Center,
-  ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      if (icon != null) {
-        WidgetIcon(icon, color = null)
-        Spacer(GlanceModifier.width(6.dp))
-      }
-      Text(
-        text = label,
-        style =
-          TextStyle(
-            color = content,
-            fontSize = WidgetTokens.body,
-            fontWeight = FontWeight.Medium,
-          ),
-        maxLines = 1,
-      )
-    }
   }
 }
 

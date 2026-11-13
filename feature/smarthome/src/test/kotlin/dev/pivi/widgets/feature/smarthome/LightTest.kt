@@ -106,8 +106,25 @@ class LightTest {
     render(SectionState.Error("Broken")) { onNode(hasText("Broken")).assertExists() }
     render(SectionState.Ready(LightState("hue-1", "Lamp", isOn = true, available = true))) {
       onNode(hasContentDescriptionEqualTo("Turn Lamp off")).assertExists()
-      onNode(hasText("Lamp on")).assertExists()
     }
+    render(SectionState.Ready(LightState("hue-1", "Lamp", isOn = true, available = false))) {
+      onNode(hasContentDescriptionEqualTo("Lamp can't be reached. Tap to try again")).assertExists()
+    }
+  }
+
+  @Test
+  fun `a toggle starts from the light's real state, not the last snapshot`() = runTest {
+    val control = FakeLightControl(on = false)
+    val repository = LightRepository(control, settings, snapshots)
+    repository.choose(Lamp)
+    /* The Hue remote switches the light on behind the widget's back. */
+    control.on = true
+    repository.toggle(onOptimistic = {})
+    assertEquals(false, control.on)
+    assertEquals(
+      SectionState.Ready(LightState("hue-1", "Lamp", isOn = false, available = true)),
+      repository.state.first(),
+    )
   }
 
   private fun render(

@@ -71,6 +71,7 @@ flowchart TD
 | Job | Trigger | Does |
 | --- | ------- | ---- |
 | Hourly | WorkManager, every 60 min, network | weather, the light's state, a health read |
+| Light | WorkManager, every 15 min, unmetered, once paired | the light's state, so the Hue remote's switches show up |
 | Refresh now | WorkManager, once, network | the hourly job when the app opens |
 | Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
 | Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |

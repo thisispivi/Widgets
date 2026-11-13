@@ -1,5 +1,6 @@
 package dev.pivi.widgets.feature.smarthome
 
+import android.util.Log
 import dev.pivi.widgets.core.common.catchingCancellable
 import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.core.datastore.SnapshotStore
@@ -105,7 +106,9 @@ internal constructor(
     if (control.access() != BridgeAccess.Paired) return
     val previous = current(device)
     val isOn =
-      withTimeoutOrNull(TIMEOUT) { catchingCancellable { control.isOn(device.id) }.getOrNull() }
+      withTimeoutOrNull(TIMEOUT) {
+        catchingCancellable { control.isOn(device.id) }.onFailure(::logFailure).getOrNull()
+      }
     save(
       if (isOn != null) LightState(device.id, device.name, isOn, available = true)
       else previous.copy(available = false, pending = false)
@@ -118,13 +121,21 @@ internal constructor(
    */
   public suspend fun toggle(onOptimistic: suspend () -> Unit) {
     val device = settings.settings.first().light ?: return
-    val previous = current(device)
+    /*
+     * The remote or the Hue app may have switched the light since the last read, so ask the bridge
+     * first (a local request, a few milliseconds); the snapshot is the fallback.
+     */
+    val actual =
+      withTimeoutOrNull(TIMEOUT) {
+        catchingCancellable { control.isOn(device.id) }.onFailure(::logFailure).getOrNull()
+      }
+    val previous = current(device).let { if (actual != null) it.copy(isOn = actual) else it }
     val target = !previous.isOn
     save(previous.copy(isOn = target, pending = true))
     onOptimistic()
     val sent =
       withTimeoutOrNull(TIMEOUT) {
-        catchingCancellable { control.setOn(device.id, target) }.isSuccess
+        catchingCancellable { control.setOn(device.id, target) }.onFailure(::logFailure).isSuccess
       }
     if (sent == true) {
       refresh()
@@ -141,7 +152,13 @@ internal constructor(
     snapshots.save(KEY, LightState.serializer(), state)
   }
 
+  /* The bridge is a device at home, not a server: say why a command did not reach it. */
+  private fun logFailure(error: Throwable) {
+    Log.w(TAG, "Hue Bridge unreachable: $error")
+  }
+
   private companion object {
+    const val TAG = "PiviLight"
     const val KEY = "light"
     val TIMEOUT = 5.seconds
     const val PAIR_ATTEMPTS = 30

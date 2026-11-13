@@ -13,6 +13,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.health.HealthRepository
+import dev.pivi.widgets.feature.smarthome.BridgeAccess
+import dev.pivi.widgets.feature.smarthome.LightRepository
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -22,10 +24,12 @@ import javax.inject.Singleton
 
 /**
  * Every background job the app runs, in one place, so the battery cost is readable at a glance:
- * - hourly, on network: weather and the light's state;
+ * - hourly, on network: weather;
+ * - every 15 minutes, on Wi-Fi, once paired: the light's state, so a switch from the Hue remote or
+ *   app shows up (the bridge cannot push to a widget, and 15 minutes is WorkManager's minimum);
  * - calendar: a content-URI trigger on events and instances, re-armed after each run;
  * - just after midnight: "today" moves on the calendar and the hourly strip;
- * - every 30 minutes, only with background access: Health Connect totals.
+ * - every 30 minutes, once access is granted: Samsung Health totals.
  */
 @Singleton
 public class RefreshScheduler
@@ -34,6 +38,7 @@ constructor(
   @param:ApplicationContext private val context: Context,
   private val calendar: CalendarRepository,
   private val health: HealthRepository,
+  private val light: LightRepository,
   private val clock: Clock,
 ) {
   private val workManager
@@ -50,7 +55,6 @@ constructor(
     )
     if (calendar.hasPermission()) scheduleCalendarTrigger(ExistingWorkPolicy.KEEP)
     scheduleMidnight(ExistingWorkPolicy.KEEP)
-    /* Samsung Health syncs to Health Connect with a delay, so 30 minutes loses nothing. */
     if (health.access() == HealthAccess.Granted) {
       workManager.enqueueUniquePeriodicWork(
         HEALTH,
@@ -59,6 +63,20 @@ constructor(
       )
     } else {
       workManager.cancelUniqueWork(HEALTH)
+    }
+    /* A request to the bridge on the home network: unmetered, so it never runs on mobile data. */
+    if (light.access() == BridgeAccess.Paired) {
+      workManager.enqueueUniquePeriodicWork(
+        LIGHT,
+        ExistingPeriodicWorkPolicy.KEEP,
+        PeriodicWorkRequestBuilder<LightRefreshWorker>(LIGHT_MINUTES, TimeUnit.MINUTES)
+          .setConstraints(
+            Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+          )
+          .build(),
+      )
+    } else {
+      workManager.cancelUniqueWork(LIGHT)
     }
   }
 
@@ -107,6 +125,8 @@ constructor(
     const val MIDNIGHT = "refresh-midnight"
     const val HEALTH = "refresh-health"
     const val HEALTH_MINUTES = 30L
+    const val LIGHT = "refresh-light"
+    const val LIGHT_MINUTES = 15L
     val networkConstraint =
       Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
   }
