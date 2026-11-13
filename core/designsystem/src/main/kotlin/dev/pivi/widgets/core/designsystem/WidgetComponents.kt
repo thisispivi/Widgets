@@ -2,10 +2,15 @@ package dev.pivi.widgets.core.designsystem
 
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
@@ -18,12 +23,14 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import dev.pivi.widgets.core.model.DeepLinks
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
@@ -43,7 +50,7 @@ public fun captionStyle(): TextStyle =
   TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = WidgetTokens.caption)
 
 /**
- * The tinted, rounded box every section sits in. Click handling comes before the inner padding so
+ * The frosted, rounded box every section sits in. Click handling comes before the inner padding so
  * the whole card is the touch target.
  */
 @Composable
@@ -53,25 +60,43 @@ public fun SectionCard(
   contentDescription: String? = null,
   content: @Composable () -> Unit,
 ) {
-  var card =
-    modifier.background(GlanceTheme.colors.surfaceVariant).cornerRadius(WidgetTokens.cardRadius)
+  var card = modifier.background(ImageProvider(R.drawable.glass_card)).cornerRadius(CARD_RADIUS)
   if (onClick != null) card = card.clickable(onClick)
   if (contentDescription != null)
     card = card.semantics { this.contentDescription = contentDescription }
   Box(modifier = card.padding(WidgetTokens.gap), content = content)
 }
 
-/** An emoji icon followed by text. The emoji is decorative; describe the row on its container. */
+/**
+ * A Material Symbols drawable tinted with a theme role. Decorative: the tappable container carries
+ * the description.
+ */
+@Composable
+public fun WidgetIcon(
+  @DrawableRes icon: Int,
+  modifier: GlanceModifier = GlanceModifier,
+  size: Dp = WidgetTokens.icon,
+  color: ColorProvider = GlanceTheme.colors.onSurface,
+) {
+  Image(
+    provider = ImageProvider(icon),
+    contentDescription = null,
+    colorFilter = ColorFilter.tint(color),
+    modifier = modifier.size(size),
+  )
+}
+
+/** An icon followed by text. The icon is decorative; describe the row on its container. */
 @Composable
 public fun IconText(
-  icon: String,
+  @DrawableRes icon: Int,
   text: String,
   modifier: GlanceModifier = GlanceModifier,
   style: TextStyle = bodyStyle(),
 ) {
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-    Text(text = icon, style = style)
-    Spacer(GlanceModifier.width(4.dp))
+    WidgetIcon(icon, color = style.color)
+    Spacer(GlanceModifier.width(6.dp))
     Text(text = text, style = style, maxLines = 1)
   }
 }
@@ -87,12 +112,17 @@ public fun ToggleChip(
   onClick: Action?,
   contentDescription: String,
   modifier: GlanceModifier = GlanceModifier,
+  @DrawableRes icon: Int? = null,
 ) {
   val colors = GlanceTheme.colors
+  val content = if (checked) colors.onPrimary else colors.onSurface
   var chip =
     modifier
       .height(WidgetTokens.minTouch)
-      .background(if (checked) colors.primary else colors.surfaceVariant)
+      .then(
+        if (checked) GlanceModifier.background(colors.primary)
+        else GlanceModifier.background(ImageProvider(R.drawable.glass_pill))
+      )
       .cornerRadius(WidgetTokens.minTouch / 2)
   if (onClick != null) chip = chip.clickable(onClick)
   Box(
@@ -100,16 +130,22 @@ public fun ToggleChip(
       chip.semantics { this.contentDescription = contentDescription }.padding(horizontal = 12.dp),
     contentAlignment = Alignment.Center,
   ) {
-    Text(
-      text = label,
-      style =
-        TextStyle(
-          color = if (checked) colors.onPrimary else colors.onSurfaceVariant,
-          fontSize = WidgetTokens.body,
-          fontWeight = FontWeight.Medium,
-        ),
-      maxLines = 1,
-    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      if (icon != null) {
+        WidgetIcon(icon, color = content)
+        Spacer(GlanceModifier.width(6.dp))
+      }
+      Text(
+        text = label,
+        style =
+          TextStyle(
+            color = content,
+            fontSize = WidgetTokens.body,
+            fontWeight = FontWeight.Medium,
+          ),
+        maxLines = 1,
+      )
+    }
   }
 }
 
@@ -133,7 +169,7 @@ public fun NeedsSetup(section: Section, modifier: GlanceModifier = GlanceModifie
     onClick = openOnboardingAction(section),
     contentDescription = label,
   ) {
-    IconText(icon = "⚙", text = label, style = captionStyle())
+    IconText(icon = R.drawable.ic_settings, text = label, style = captionStyle())
   }
 }
 
@@ -149,10 +185,7 @@ public fun <T> SectionStateContent(
   content: @Composable (T) -> Unit,
 ) {
   when (state) {
-    SectionState.Loading ->
-      SectionCard(modifier) {
-        Text(LocalContext.current.getString(R.string.widget_loading), style = captionStyle())
-      }
+    SectionState.Loading -> Loading(modifier)
     is SectionState.NeedsSetup -> NeedsSetup(state.section, modifier)
     is SectionState.Error ->
       SectionCard(
@@ -160,7 +193,7 @@ public fun <T> SectionStateContent(
         onClick = openOnboardingAction(section),
         contentDescription = state.message,
       ) {
-        IconText(icon = "⚠", text = state.message, style = captionStyle())
+        IconText(icon = R.drawable.ic_warning, text = state.message, style = captionStyle())
       }
     is SectionState.Ready -> content(state.value)
   }
@@ -170,7 +203,9 @@ private fun setupLabel(section: Section): Int =
   when (section) {
     Section.Weather -> R.string.widget_setup_weather
     Section.Calendar -> R.string.widget_setup_calendar
-    Section.Alarms -> R.string.widget_setup_alarms
     Section.Health -> R.string.widget_setup_health
     Section.Light -> R.string.widget_setup_light
   }
+
+/* Matches the radius in `glass_card.xml`, so the clip follows the drawn rim. */
+private val CARD_RADIUS = 18.dp

@@ -37,7 +37,6 @@ dependencies {
   implementation(projects.core.datastore)
   implementation(projects.core.designsystem)
   implementation(projects.core.model)
-  implementation(projects.feature.alarms)
   implementation(projects.feature.calendar)
   implementation(projects.feature.health)
   implementation(projects.feature.smarthome)

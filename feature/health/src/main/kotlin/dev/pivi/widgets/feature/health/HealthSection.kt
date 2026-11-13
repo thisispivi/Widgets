@@ -7,9 +7,12 @@ import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.layout.Column
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Row
+import androidx.glance.layout.fillMaxWidth
 import dev.pivi.widgets.core.common.launchIntentFor
 import dev.pivi.widgets.core.designsystem.IconText
+import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionCard
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.model.Section
@@ -34,10 +37,18 @@ public fun HealthSection(
     val minutes = context.getString(R.string.health_minutes, numbers.format(summary.activeMinutes))
     val description = context.getString(R.string.health_description, steps, minutes, calories)
     SectionCard(modifier, onClick = openSamsungHealth(context), contentDescription = description) {
-      Column {
-        IconText("👟", steps)
-        IconText("⏱", minutes)
-        IconText("🔥", calories)
+      /* One row across the widget's full width, now that it has the footer to itself. */
+      Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        IconText(DesignR.drawable.ic_directions_walk, steps, GlanceModifier.defaultWeight())
+        IconText(DesignR.drawable.ic_timer, minutes, GlanceModifier.defaultWeight())
+        IconText(
+          DesignR.drawable.ic_local_fire_department,
+          calories,
+          GlanceModifier.defaultWeight(),
+        )
       }
     }
   }

@@ -1,6 +1,6 @@
 # Architecture
 
-Pivi Widgets is one Android app split into Gradle modules: an `app`, five
+Pivi Widgets is one Android app split into Gradle modules: an `app`, four
 `feature` modules (one per data source), and the `core` modules they share.
 This page is the map of where things live and which way the dependencies run;
 the rules for writing the code itself are in
@@ -16,7 +16,6 @@ flowchart TD
     weather["weather<br/>Open-Meteo"]
     calendar["calendar<br/>CalendarContract"]
     health["health<br/>Health Connect"]
-    alarms["alarms<br/>Room, AlarmManager"]
     smarthome["smarthome<br/>Google Home APIs"]
   end
 
@@ -41,7 +40,7 @@ flowchart TD
 - **`core/model`** is plain Kotlin with no Android dependency: the types more
   than one module needs (`SectionState<T>` = `Loading | Ready | NeedsSetup |
   Error`, `Section`, `Settings` and its parts, `DeepLinks`). A type only one
-  feature uses (`WeatherReport`, `MonthGrid`, `Alarm`…) lives in that feature.
+  feature uses (`WeatherReport`, `MonthGrid`…) lives in that feature.
 - **`core/common`** holds the I/O dispatcher and application-scope qualifiers,
   the `Clock` (which reads the system zone on every call, so travel is picked
   up), `catchingCancellable`, the "first resolvable intent" helpers, and
@@ -61,7 +60,7 @@ flowchart TD
   its Glance section, its `ActionCallback`s, its settings or editor screens, and
   its Hilt module. It exposes only those; everything else is `internal`.
 - **`app`** wires it together. A widget is a composition of feature sections:
-  `DashboardWidget` lays out weather, light, calendar, alarms and health.
+  `DashboardWidget` lays out weather, light, calendar and health.
   `WidgetRefresher` is the single place that calls `GlanceAppWidget.updateAll`.
   The background jobs live here too (`RefreshScheduler`, `refresh/Workers.kt`),
   because the hourly job refreshes two features and a feature cannot call
@@ -76,7 +75,6 @@ flowchart TD
 | Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
 | Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |
 | Health | WorkManager, every 30 min, only with background access | today's totals |
-| Alarms | `AlarmManager.setAlarmClock`, rescheduled on boot (also before unlock), clock/zone change, app update | rings |
 | System changes | `LOCALE_CHANGED`, `TIMEZONE_CHANGED`, `TIME_SET` | redraw, re-time midnight |
 
 Nothing else wakes the app: the clock ticks inside the launcher (`TextClock`),
@@ -129,8 +127,7 @@ violation Gradle cannot see; review catches it.
 - `gradle/libs.versions.toml` pins every dependency and plugin version.
 - `build-logic/convention` holds the convention plugins: `pivi.android.application`,
   `pivi.android.library`, `pivi.android.compose`, `pivi.android.feature`,
-  `pivi.hilt`, `pivi.jvm.library`, `pivi.room`, `pivi.detekt`, and
-  `pivi.spotless`. Module build files only pick plugins and declare their own
+  `pivi.hilt`, `pivi.jvm.library`, `pivi.detekt`, and `pivi.spotless`. Module build files only pick plugins and declare their own
   dependencies.
 - AGP 9's built-in Kotlin compiles Android modules; there is no separate
   `kotlin-android` plugin.
@@ -149,6 +146,5 @@ violation Gradle cannot see; review catches it.
 | Taps run `ActionCallback`s that update the source and then the widget | [Glance: handle user interaction](https://developer.android.com/develop/ui/compose/glance/user-interaction) |
 | Section rendering tests with `glance-appwidget-testing` | [Glance: test your UI](https://developer.android.com/develop/ui/compose/glance/testing) |
 | Aggregated steps and calories, background reads behind a feature check | [Health Connect: aggregate data](https://developer.android.com/health-and-fitness/guides/health-connect/develop/aggregate-data), [read data](https://developer.android.com/health-and-fitness/guides/health-connect/develop/read-data) |
-| `setAlarmClock` with `USE_EXACT_ALARM` | [Schedule alarms](https://developer.android.com/develop/background-work/services/alarms/schedule) |
 | Calendar refresh on a content-URI trigger | [`Constraints.Builder.addContentUriTrigger`](https://developer.android.com/reference/androidx/work/Constraints.Builder) |
 | Light control through the Device & Structure APIs and the `OnOff` trait | [Google Home APIs for Android](https://developers.home.google.com/apis/android/overview) |

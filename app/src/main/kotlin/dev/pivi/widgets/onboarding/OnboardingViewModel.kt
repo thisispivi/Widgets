@@ -8,8 +8,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.core.model.Section
-import dev.pivi.widgets.feature.alarms.AlarmBlocker
-import dev.pivi.widgets.feature.alarms.AlarmRepository
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.health.HealthRepository
@@ -34,7 +32,6 @@ constructor(
   @param:ApplicationContext private val context: Context,
   settings: SettingsRepository,
   private val calendar: CalendarRepository,
-  private val alarms: AlarmRepository,
   internal val health: HealthRepository,
   internal val light: LightRepository,
   private val scheduler: RefreshScheduler,
@@ -69,29 +66,11 @@ constructor(
               string(R.string.setup_allow),
             )
           },
-          alarmRow(),
           healthRow(health.access()),
           lightRow(light.access(), settings.light?.name),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
-
-  /** What stops alarms from ringing, most important first. */
-  fun alarmBlockers(): List<AlarmBlocker> = alarms.blockers().sortedBy { it.ordinal }
-
-  private fun alarmRow(): SetupRow {
-    val (status, detail, fix) =
-      when (alarmBlockers().firstOrNull()) {
-        AlarmBlocker.Notifications ->
-          Triple(SetupStatus.Blocking, R.string.setup_alarms_notifications, R.string.setup_allow)
-        AlarmBlocker.FullScreen ->
-          Triple(SetupStatus.Blocking, R.string.setup_alarms_full_screen, R.string.setup_allow)
-        AlarmBlocker.ExactAlarms ->
-          Triple(SetupStatus.Blocking, R.string.setup_alarms_exact, R.string.setup_allow)
-        null -> Triple(SetupStatus.Ready, R.string.setup_alarms_ready, R.string.setup_open)
-      }
-    return SetupRow(Section.Alarms, status, string(detail), string(fix))
-  }
 
   private fun healthRow(access: HealthAccess): SetupRow {
     val (status, detail, fix) =
@@ -133,7 +112,6 @@ constructor(
   /** A permission was granted or denied: re-read, start the jobs it unlocks, and redraw. */
   fun permissionsChanged() {
     recheck()
-    alarms.recheck()
     health.recheck()
     light.recheck()
     calendar.invalidate()

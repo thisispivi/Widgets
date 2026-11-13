@@ -69,7 +69,7 @@ internal constructor(
           val month = YearMonth.from(today).plusMonths(offset.toLong())
           val firstDay =
             settings.firstDayOfWeek ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek
-          monthGrid(month, firstDay, today, eventDays(month, settings.calendarIds))
+          monthGrid(month, firstDay, today, events(gridDays(month, firstDay), settings.calendarIds))
         }
         .fold(
           onSuccess = { SectionState.Ready(it) },
@@ -132,11 +132,14 @@ internal constructor(
     }
 
   /* `null` ids mean every visible calendar, which Instances can filter on itself. */
-  private suspend fun eventDays(month: YearMonth, calendarIds: Set<Long>?): Set<LocalDate> =
+  private suspend fun events(
+    days: ClosedRange<LocalDate>,
+    calendarIds: Set<Long>?,
+  ): Map<LocalDate, List<CalendarEvent>> =
     withContext(io) {
       val zone = clock.zone
-      val begin = month.atDay(1).atStartOfDay(zone)
-      val end = month.plusMonths(1).atDay(1).atStartOfDay(zone)
+      val begin = days.start.atStartOfDay(zone)
+      val end = days.endInclusive.plusDays(1).atStartOfDay(zone)
       val uri =
         CalendarContract.Instances.CONTENT_URI.buildUpon()
           .also {
@@ -153,29 +156,43 @@ internal constructor(
             CalendarContract.Instances.END,
             CalendarContract.Instances.ALL_DAY,
             CalendarContract.Instances.CALENDAR_ID,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.DISPLAY_COLOR,
           ),
           selection,
           null,
-          null,
+          /* All-day events first, then by start, as calendar apps list a day. */
+          "${CalendarContract.Instances.ALL_DAY} DESC, ${CalendarContract.Instances.BEGIN} ASC",
         )
         ?.use { cursor ->
           val beginColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
           val endColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.END)
           val allDayColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.ALL_DAY)
           val calendarColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.CALENDAR_ID)
-          buildSet {
-            while (cursor.moveToNext()) {
-              if (calendarIds != null && cursor.getLong(calendarColumn) !in calendarIds) continue
-              daysCovered(
-                  cursor.getLong(beginColumn),
-                  cursor.getLong(endColumn),
-                  cursor.getInt(allDayColumn) == 1,
-                  zone,
-                )
-                .filterTo(this) { YearMonth.from(it) == month }
-            }
+          val titleColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.TITLE)
+          val colorColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.DISPLAY_COLOR)
+          val byDay = mutableMapOf<LocalDate, MutableList<CalendarEvent>>()
+          while (cursor.moveToNext()) {
+            if (calendarIds != null && cursor.getLong(calendarColumn) !in calendarIds) continue
+            val event =
+              CalendarEvent(
+                cursor.getString(titleColumn).orEmpty().ifBlank { untitled },
+                cursor.getInt(colorColumn),
+              )
+            daysCovered(
+                cursor.getLong(beginColumn),
+                cursor.getLong(endColumn),
+                cursor.getInt(allDayColumn) == 1,
+                zone,
+              )
+              .filter { it in days }
+              .forEach { byDay.getOrPut(it) { mutableListOf() }.add(event) }
           }
+          byDay
         }
         .orEmpty()
     }
+
+  private val untitled: String
+    get() = context.getString(R.string.calendar_untitled)
 }

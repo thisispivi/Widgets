@@ -7,9 +7,9 @@
 # Pivi Widgets
 
 A native Android app that hosts home-screen widgets for one Samsung Galaxy
-phone. The first widget is a 6×6 dashboard: date and time, weather, a light
-switch, a month calendar, the next alarms, and today's activity, all tappable
-from the home screen.
+phone. The first widget is a 6×6 frosted-glass dashboard: date and time,
+weather, a light switch, a month calendar with each day's events, and today's
+activity, all tappable from the home screen.
 
 ![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/android-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white) ![Jetpack Compose](https://img.shields.io/badge/jetpack_compose-4285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white) ![Gradle](https://img.shields.io/badge/gradle-02303A.svg?style=for-the-badge&logo=gradle&logoColor=white) ![Material 3](https://img.shields.io/badge/material_3-757575.svg?style=for-the-badge&logo=materialdesign&logoColor=white) ![Google Home](https://img.shields.io/badge/google_home-4285F4.svg?style=for-the-badge&logo=googlehome&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github_actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white)
 
@@ -24,9 +24,8 @@ it asks for, and setting up each widget section.
   dependency injection, and `app` / `feature` / `core` modules on the Now in
   Android model.
 - **Data**: Open-Meteo (Ktor and kotlinx.serialization), `CalendarContract`,
-  Health Connect, the Google Home APIs, Room, and Preferences DataStore.
-- **Background work**: WorkManager for refresh, `AlarmManager.setAlarmClock`
-  for alarms.
+  Health Connect, the Google Home APIs, and Preferences DataStore.
+- **Background work**: WorkManager for refresh.
 - **Build system**: Gradle with Kotlin DSL, a version catalog, and convention
   plugins in `build-logic`.
 - **Quality**: Spotless with ktfmt, detekt, Android Lint at zero warnings, and
@@ -34,22 +33,18 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: 1.0. Every section works; the light needs the Google Home APIs SDK in the
+Status: 2.0. Every section works; the light needs the Google Home APIs SDK in the
 build ([setup](./docs/SETUP-HOME-APIS.md)).
 
 ### Dashboard widget (6×6, resizable to 4×5)
 
-- **Header**: the date and a ticking clock (tap for the clock app), current
-  weather with today's high and low (tap for Samsung Weather), and a light
-  switch.
-- **Hourly strip**: the next eight hours of weather.
-- **Tomorrow**: morning and afternoon, each with its dominant condition and
-  temperature range.
-- **Calendar**: a month grid with a dot on every day that has events, from
-  every calendar synced on the phone. Page months with `‹ ›`; tap a day to
-  open it in Google Calendar.
-- **Alarms**: the next three alarms, each with its own switch. The app owns its
-  alarms: they ring with a full-screen alarm, snooze, and survive reboots.
+- **Header**: the date and a ticking clock (tap for the clock app), the current
+  weather where you are, with today's high and low (tap for Samsung Weather),
+  and a light switch.
+- **Calendar**: a month grid in Google Calendar's style: up to four events per
+  day as chips in their calendar's color, the neighbouring months' days dimmed,
+  from every calendar synced on the phone. Page months with the arrows; tap a
+  day to open it in Google Calendar.
 - **Health**: today's steps, active time and calories from Health Connect,
   which Samsung Health feeds.
 
@@ -59,7 +54,6 @@ build ([setup](./docs/SETUP-HOME-APIS.md)).
   tap.
 - Settings for the weather location, the calendars to count, the light to
   control, the temperature unit, and the first day of the week.
-- An alarm list and editor.
 
 ## Getting Started
 
@@ -107,11 +101,12 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 app/                 Application, MainActivity, onboarding, widgets
 build-logic/         Gradle convention plugins
 core/                model, common, designsystem, datastore, testing
-feature/             weather, calendar, health, alarms, smarthome
+feature/             weather, calendar, health, smarthome
 config/detekt/       detekt overrides
 docs/                The user guide
 ```
 
 ## Credits
 
-Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Icons are
+[Material Symbols](https://fonts.google.com/icons) (Apache 2.0).

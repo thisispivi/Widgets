@@ -10,11 +10,13 @@ import android.os.CancellationSignal
 import dev.pivi.widgets.core.model.WeatherLocation
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * One coarse fix while the app is open, named by the platform geocoder. The platform APIs are
- * enough for a single foreground read, so there is no Play Services location dependency, and no
- * background location permission (the place does not follow the phone).
+ * One coarse fix, named by the platform geocoder. The platform APIs are enough for a single read,
+ * so there is no Play Services location dependency. From a background refresh this needs background
+ * location access; without it the platform returns nothing and the place stays. Coordinates are
+ * rounded to about a kilometre, so moving around a city does not refetch.
  */
 internal suspend fun currentLocation(context: Context): WeatherLocation? {
   val granted =
@@ -25,21 +27,35 @@ internal suspend fun currentLocation(context: Context): WeatherLocation? {
   val provider =
     if (manager.hasProvider(LocationManager.FUSED_PROVIDER)) LocationManager.FUSED_PROVIDER
     else LocationManager.NETWORK_PROVIDER
+  /*
+   * A fresh fix can come back null (location off, no signal indoors) or never; the last fix any
+   * provider has is close enough for a forecast.
+   */
   val location =
-    suspendCancellableCoroutine<Location?> { continuation ->
-      val cancel = CancellationSignal()
-      continuation.invokeOnCancellation { cancel.cancel() }
-      manager.getCurrentLocation(provider, cancel, context.mainExecutor) { continuation.resume(it) }
-    }
-  return location?.let {
+    withTimeoutOrNull(FIX_TIMEOUT_MS) {
+      suspendCancellableCoroutine<Location?> { continuation ->
+        val cancel = CancellationSignal()
+        continuation.invokeOnCancellation { cancel.cancel() }
+        manager.getCurrentLocation(provider, cancel, context.mainExecutor) {
+          continuation.resume(it)
+        }
+      }
+    } ?: manager.getProviders(true).firstNotNullOfOrNull { manager.getLastKnownLocation(it) }
+  val rounded = location?.let { round(it.latitude) to round(it.longitude) }
+  return rounded?.let { (latitude, longitude) ->
     WeatherLocation(
-      placeName(context, it.latitude, it.longitude)
+      placeName(context, latitude, longitude)
         ?: context.getString(R.string.weather_current_location),
-      it.latitude,
-      it.longitude,
+      latitude,
+      longitude,
     )
   }
 }
+
+private const val FIX_TIMEOUT_MS = 10_000L
+private const val ROUNDING = 100.0
+
+private fun round(degrees: Double): Double = kotlin.math.round(degrees * ROUNDING) / ROUNDING
 
 private suspend fun placeName(context: Context, latitude: Double, longitude: Double): String? =
   suspendCancellableCoroutine { continuation ->

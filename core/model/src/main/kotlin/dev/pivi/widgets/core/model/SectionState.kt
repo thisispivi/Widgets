@@ -4,7 +4,6 @@ package dev.pivi.widgets.core.model
 public enum class Section {
   Weather,
   Calendar,
-  Alarms,
   Health,
   Light,
 }

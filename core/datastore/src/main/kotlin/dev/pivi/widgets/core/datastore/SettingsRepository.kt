@@ -3,6 +3,7 @@ package dev.pivi.widgets.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -27,6 +28,11 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
       it.putOrRemove(LocationLatitude, location?.latitude)
       it.putOrRemove(LocationLongitude, location?.longitude)
     }
+  }
+
+  /** Whether the forecast place follows the phone's position. */
+  public suspend fun setFollowLocation(follow: Boolean) {
+    store.edit { it[FollowLocation] = follow }
   }
 
   /** Sets the calendars that count; `null` goes back to every visible calendar. */
@@ -56,6 +62,7 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     val LocationName = stringPreferencesKey("location_name")
     val LocationLatitude = doublePreferencesKey("location_latitude")
     val LocationLongitude = doublePreferencesKey("location_longitude")
+    val FollowLocation = booleanPreferencesKey("follow_location")
     val CalendarIds = stringSetPreferencesKey("calendar_ids")
     val LightId = stringPreferencesKey("light_id")
     val LightName = stringPreferencesKey("light_name")
@@ -74,6 +81,7 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
           } else {
             null
           },
+        followLocation = this[FollowLocation] ?: false,
         calendarIds = this[CalendarIds]?.mapNotNullTo(mutableSetOf()) { it.toLongOrNull() },
         light = lightId?.let { LightDevice(it, this[LightName].orEmpty()) },
         /* A value from a newer build that this one does not know falls back to the default. */

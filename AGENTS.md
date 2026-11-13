@@ -20,7 +20,7 @@ drift apart.
 - `core/` contains the modules every feature may use: `model` (pure Kotlin),
   `common`, `designsystem`, `datastore`, and `testing`.
 - `feature/` contains one module per data source: `weather`, `calendar`,
-  `health`, `alarms`, and `smarthome`.
+  `health`, and `smarthome`.
 - `build-logic/convention/` contains the Gradle convention plugins every module
   applies.
 - `config/detekt/` holds the detekt overrides; `.githooks/` the git hooks.
@@ -40,7 +40,7 @@ The first build points `core.hooksPath` at `.githooks/`: `pre-commit` runs
 
 Inspect every changed file before finishing and resolve all guideline
 violations introduced or exposed by the change. Behaviour on the phone (widget
-taps, alarms ringing, permissions) is not covered by `check`; say in the pull
+taps, permissions, refresh) is not covered by `check`; say in the pull
 request what was tried on a device and what was not.
 
 ## Versioning and releases

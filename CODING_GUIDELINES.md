@@ -37,7 +37,7 @@ core/
   datastore/          Settings over Preferences DataStore
   testing/            Fakes, rules, fixed clock (tests only)
 feature/
-  weather/ calendar/ health/ alarms/ smarthome/
+  weather/ calendar/ health/ smarthome/
 config/detekt/        detekt overrides
 docs/                 The user guide and setup notes
 ```
@@ -119,11 +119,11 @@ feature/weather/src/main/kotlin/dev/pivi/widgets/feature/weather/
 | File with one main type  | the type's name                | `WeatherRepository.kt`             |
 | Repository               | `<Source>Repository`           | `CalendarRepository`               |
 | Glance section           | `<Name>Section`                | `HealthSection`                    |
-| Glance action            | `<Verb><Object>Action`         | `ToggleAlarmAction`                |
-| Screen composable        | `<Name>Screen`                 | `AlarmEditorScreen`                |
-| ViewModel                | `<Name>ViewModel`              | `AlarmEditorViewModel`             |
+| Glance action            | `<Verb><Object>Action`         | `ToggleLightAction`                |
+| Screen composable        | `<Name>Screen`                 | `WeatherLocationScreen`            |
+| ViewModel                | `<Name>ViewModel`              | `WeatherLocationViewModel`         |
 | Worker                   | `<Name>Worker`                 | `WeatherRefreshWorker`             |
-| Navigation route         | `<Name>Route`                  | `AlarmEditorRoute`                 |
+| Navigation route         | `<Name>Route`                  | `WeatherLocationRoute`             |
 | Hilt module              | `<Feature>Module`              | `WeatherModule`                    |
 | Test                     | `<Subject>Test`                | `MonthGridTest`                    |
 | Resource                 | `snake_case`, prefixed by area | `weather_updated_ago`              |
@@ -220,7 +220,10 @@ that each need the others to be understood.
 ## 11. Theming
 
 - Colors come from dynamic color (`PiviTheme`, `GlanceTheme`). There is no
-  static palette.
+  static palette. The widget's frosted glass is the dynamic neutral at a low
+  alpha (`core/designsystem/res/color*/glass_*.xml`); RemoteViews cannot blur
+  what is behind a widget, so translucency and a light rim carry the effect.
+  Event colors come from the calendar, as the calendar apps show them.
 - Never hardcode a color in a composable or a layout. Use the theme's roles
   (`primary`, `onSurfaceVariant`…), so dark theme and the wallpaper work.
 - Dimensions shared by more than one section live as tokens in
@@ -251,8 +254,6 @@ that each need the others to be understood.
   stale instead of replacing it with an error.
 - Catch exceptions at the source boundary (network, provider, Home APIs) and
   turn them into a state. Do not catch `CancellationException`.
-- An alarm MUST NOT fail silently. If it cannot be scheduled exactly or shown
-  full screen, onboarding says so as a blocking item.
 - Health data is never logged, not even in an exception message.
 
 ---
@@ -265,7 +266,7 @@ that each need the others to be understood.
 - No work in composition: format, sort and aggregate in the repository or the
   `ViewModel`, not in a composable body.
 - Background work is limited to the jobs listed in `ARCHITECTURE.md`. A new
-  periodic job, alarm or wake lock needs a stated reason in the pull request.
+  periodic job or wake lock needs a stated reason in the pull request.
 - `updatePeriodMillis` is `0`: WorkManager owns refresh.
 
 ---
@@ -304,7 +305,7 @@ documentation. Say what a reader would otherwise have to find out:
 ```kotlin
 /**
  * SDK levels and checks shared by every Android module. minSdk 33 is the floor
- * that gives `USE_EXACT_ALARM`, dynamic color and the Android 12+ widget APIs
+ * that gives dynamic color and the Android 12+ widget APIs
  * without compatibility branches.
  */
 ```
@@ -326,8 +327,8 @@ the issue it works around.
 
 - **An interface with one implementation.** A repository is a concrete class;
   tests swap its source with a fake, not the repository.
-- **A second copy of a domain fact.** The morning window (06–12) or the alarm
-  snooze length lives in one place, and everything else reads it.
+- **A second copy of a domain fact.** The morning window (06–12) or the
+  number of event lines per day lives in one place, and everything else reads it.
 - **Work in `provideContent`.** It runs on every update; a network call there
   is a slow widget and a battery problem.
 - **A feature importing another feature.** Move the shared piece to `core`.
@@ -424,5 +425,5 @@ accessibility at large font scales.
 - At 6x6 the calendar's day cells are 48dp wide but shorter than 48dp: six week
   rows, the header and the other sections do not fit otherwise. The 4x5 layout
   is narrower than 48dp per column too.
-- The widget at 200% font scale, dark theme on the phone, and real alarm
-  ringing are checked by hand on the device, not by a test.
+- The widget at 200% font scale and dark theme on the phone are checked by
+  hand on the device, not by a test.

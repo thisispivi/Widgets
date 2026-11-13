@@ -34,7 +34,6 @@ include(
   ":core:designsystem",
   ":core:model",
   ":core:testing",
-  ":feature:alarms",
   ":feature:calendar",
   ":feature:health",
   ":feature:smarthome",

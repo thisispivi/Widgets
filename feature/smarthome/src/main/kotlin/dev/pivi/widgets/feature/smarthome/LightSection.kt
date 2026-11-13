@@ -13,6 +13,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dev.pivi.widgets.core.common.RefreshWidgets
+import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.designsystem.ToggleChip
 import dev.pivi.widgets.core.model.Section
@@ -40,6 +41,7 @@ public fun LightButton(state: SectionState<LightState>, modifier: GlanceModifier
       onClick = actionRunCallback<ToggleLightAction>(),
       contentDescription = description,
       modifier = modifier,
+      icon = DesignR.drawable.ic_lightbulb,
     )
   }
 }

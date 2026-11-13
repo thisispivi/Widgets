@@ -17,22 +17,16 @@ import kotlinx.serialization.json.Json
 
 /** Open-Meteo's forecast and geocoding endpoints. Neither needs a key. */
 internal class OpenMeteoClient @Inject constructor(private val http: HttpClient) {
-  /**
-   * Current conditions, 48 hourly slots and two days of highs and lows. Times come as Unix seconds,
-   * so a DST change inside the window cannot shift them, and `timezone=auto` returns the place's
-   * zone for the morning and afternoon windows.
-   */
+  /** Current conditions and today's high and low; `timezone=auto` makes "today" the place's. */
   suspend fun forecast(latitude: Double, longitude: Double): ForecastResponse =
     http
       .get("https://api.open-meteo.com/v1/forecast") {
         parameter("latitude", latitude)
         parameter("longitude", longitude)
         parameter("current", "temperature_2m,weather_code,is_day")
-        parameter("hourly", "temperature_2m,weather_code")
         parameter("daily", "temperature_2m_max,temperature_2m_min")
         parameter("timezone", "auto")
-        parameter("forecast_days", 2)
-        parameter("timeformat", "unixtime")
+        parameter("forecast_days", 1)
       }
       .body()
 
@@ -65,7 +59,6 @@ internal fun HttpClientConfig<*>.openMeteoDefaults() {
 internal data class ForecastResponse(
   val timezone: String,
   val current: Current,
-  val hourly: Hourly,
   val daily: Daily,
 ) {
   /** Conditions now. */
@@ -74,14 +67,6 @@ internal data class ForecastResponse(
     @SerialName("temperature_2m") val temperature: Double,
     @SerialName("weather_code") val weatherCode: Int,
     @SerialName("is_day") val isDay: Int,
-  )
-
-  /** Parallel arrays, one entry per hour; a value Open-Meteo lacks comes as `null`. */
-  @Serializable
-  data class Hourly(
-    val time: List<Long>,
-    @SerialName("temperature_2m") val temperature: List<Double?>,
-    @SerialName("weather_code") val weatherCode: List<Int?>,
   )
 
   /** Parallel arrays, one entry per day, today first. */

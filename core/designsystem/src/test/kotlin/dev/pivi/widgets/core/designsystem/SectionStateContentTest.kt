@@ -17,7 +17,7 @@ class SectionStateContentTest {
   @Test
   fun `loading shows the placeholder`() =
     render(SectionState.Loading) {
-      onNode(hasText("Loading…")).assertExists()
+      onNode(hasContentDescriptionEqualTo("Loading…")).assertExists()
     }
 
   @Test

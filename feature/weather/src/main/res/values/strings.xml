@@ -8,10 +8,6 @@
         <item quantity="other">updated %d h ago</item>
     </plurals>
     <string name="weather_header_description">Weather in %1$s: %2$s, %3$s. Opens the forecast.</string>
-    <string name="weather_hour_description">%1$s:00, %2$s, %3$s</string>
-    <string name="weather_tomorrow">Tomorrow</string>
-    <string name="weather_morning">Morning</string>
-    <string name="weather_afternoon">Afternoon</string>
     <string name="weather_clear">clear</string>
     <string name="weather_partly_cloudy">partly cloudy</string>
     <string name="weather_cloudy">cloudy</string>
@@ -22,6 +18,9 @@
     <string name="weather_thunderstorm">thunderstorm</string>
     <string name="weather_location_title">Weather location</string>
     <string name="weather_location_current">Now: %1$s</string>
+    <string name="weather_location_following">Following your location, now %1$s</string>
     <string name="weather_location_search">Search for a place</string>
-    <string name="weather_location_use_current">Use my current location</string>
+    <string name="weather_location_use_current">Follow my location</string>
+    <string name="weather_location_locating">Finding your location…</string>
+    <string name="weather_location_failed">Couldn\'t find your location. Turn on Location in quick settings, or search for the place.</string>
 </resources>

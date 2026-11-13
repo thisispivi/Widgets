@@ -2,10 +2,13 @@ package dev.pivi.widgets.feature.calendar
 
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -30,7 +33,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
+import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
@@ -39,14 +42,17 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dev.pivi.widgets.core.common.RefreshWidgets
 import dev.pivi.widgets.core.common.firstResolvable
+import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionCard
 import dev.pivi.widgets.core.designsystem.SectionStateContent
+import dev.pivi.widgets.core.designsystem.WidgetIcon
 import dev.pivi.widgets.core.designsystem.WidgetTokens
 import dev.pivi.widgets.core.designsystem.bodyStyle
 import dev.pivi.widgets.core.designsystem.captionStyle
@@ -61,8 +67,8 @@ import java.time.format.TextStyle as DateTextStyle
 internal val MonthOffsetKey = intPreferencesKey("calendar_month_offset")
 
 /**
- * The month grid with `‹ ›` paging. Each widget instance pages on its own, so the offset is read
- * from Glance state here rather than from the app's data.
+ * The month grid with previous/next paging. Each widget instance pages on its own, so the offset is
+ * read from Glance state here rather than from the app's data.
  */
 @Composable
 public fun CalendarSection(
@@ -100,7 +106,7 @@ public fun CalendarSection(
         grid.weeks.forEach { week ->
           Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
             week.forEach { day ->
-              if (day == null) Box(GlanceModifier.defaultWeight()) {} else DayCell(day)
+              DayCell(day)
             }
           }
         }
@@ -116,7 +122,11 @@ private fun MonthHeader(grid: MonthGrid) {
     modifier = GlanceModifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PageButton("‹", -1, context.getString(R.string.calendar_previous_month))
+    PageButton(
+      DesignR.drawable.ic_chevron_left,
+      -1,
+      context.getString(R.string.calendar_previous_month),
+    )
     Text(
       text = grid.month.format(MonthTitle),
       style = bodyStyle(bold = true).copy(textAlign = TextAlign.Center),
@@ -125,12 +135,16 @@ private fun MonthHeader(grid: MonthGrid) {
           .clickable(actionRunCallback<ShiftMonthAction>(actionParametersOf(Delta to 0)))
           .semantics { contentDescription = context.getString(R.string.calendar_this_month) },
     )
-    PageButton("›", 1, context.getString(R.string.calendar_next_month))
+    PageButton(
+      DesignR.drawable.ic_chevron_right,
+      1,
+      context.getString(R.string.calendar_next_month),
+    )
   }
 }
 
 @Composable
-private fun PageButton(label: String, delta: Int, description: String) {
+private fun PageButton(@DrawableRes icon: Int, delta: Int, description: String) {
   Box(
     modifier =
       GlanceModifier.size(WidgetTokens.minTouch, 32.dp)
@@ -138,7 +152,7 @@ private fun PageButton(label: String, delta: Int, description: String) {
         .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
-    Text(label, style = bodyStyle(bold = true))
+    WidgetIcon(icon, size = WidgetTokens.displayIcon / 2)
   }
 }
 
@@ -147,40 +161,84 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
   val context = LocalContext.current
   val colors = GlanceTheme.colors
   val description =
-    day.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) +
-      if (day.hasEvents) context.getString(R.string.calendar_has_events) else ""
-  Box(
+    (listOf(day.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))) +
+        day.events.map { it.title })
+      .joinToString(", ")
+  Column(
     modifier =
       GlanceModifier.defaultWeight()
         .fillMaxHeight()
         .clickable(actionStartActivity(openDayIntent(context, day)))
-        .semantics { contentDescription = description },
-    contentAlignment = Alignment.Center,
+        .semantics { contentDescription = description }
+        .padding(horizontal = 1.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      val number =
-        TextStyle(
-          color = if (day.isToday) colors.onPrimary else colors.onSurface,
-          fontSize = WidgetTokens.caption,
-          fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
-          textAlign = TextAlign.Center,
-        )
-      val dayModifier =
-        if (day.isToday) {
-          GlanceModifier.width(24.dp).background(colors.primary).cornerRadius(12.dp)
-        } else {
-          GlanceModifier.width(24.dp)
-        }
-      Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
+    val number =
+      TextStyle(
+        color =
+          when {
+            day.isToday -> colors.onPrimary
+            day.inMonth -> colors.onSurface
+            else -> colors.onSurfaceVariant
+          },
+        fontSize = WidgetTokens.caption,
+        fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Medium,
+        textAlign = TextAlign.Center,
+      )
+    val dayModifier =
+      if (day.isToday) {
+        GlanceModifier.width(26.dp).background(colors.primary).cornerRadius(13.dp)
+      } else {
+        GlanceModifier.width(26.dp)
+      }
+    Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
+    /* As many chips as a 6x6 week row holds; past that the last line says more are hidden. */
+    val shown = if (day.events.size > MAX_EVENTS) day.events.take(MAX_EVENTS - 1) else day.events
+    shown.forEach { EventChip(it) }
+    if (day.events.size > MAX_EVENTS) {
       Text(
-        text = if (day.hasEvents) "•" else " ",
-        style = TextStyle(color = colors.primary, fontSize = WidgetTokens.caption),
-        modifier = GlanceModifier.height(12.dp),
+        text =
+          (day.events.size - (MAX_EVENTS - 1)).let {
+            context.resources.getQuantityString(R.plurals.calendar_more, it, it)
+          },
+        style =
+          TextStyle(
+            color = colors.onSurfaceVariant,
+            fontSize = WidgetTokens.tiny,
+            textAlign = TextAlign.Center,
+          ),
+        modifier = GlanceModifier.fillMaxWidth(),
         maxLines = 1,
       )
     }
   }
 }
+
+/* Filled with the event's own color, like Google Calendar's month widget; dark text on light fills. */
+@Composable
+private fun EventChip(event: CalendarEvent) {
+  val fill = Color(event.color)
+  Box(modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp)) {
+    Text(
+      text = event.title,
+      style =
+        TextStyle(
+          color = ColorProvider(if (fill.luminance() > LIGHT_FILL) Color.Black else Color.White),
+          fontSize = WidgetTokens.tiny,
+          fontWeight = FontWeight.Medium,
+        ),
+      modifier =
+        GlanceModifier.fillMaxWidth()
+          .background(ColorProvider(fill))
+          .cornerRadius(4.dp)
+          .padding(horizontal = 3.dp),
+      maxLines = 1,
+    )
+  }
+}
+
+private const val MAX_EVENTS = 4
+private const val LIGHT_FILL = 0.5f
 
 private val MonthTitle = DateTimeFormatter.ofPattern("LLLL yyyy")
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -46,9 +47,12 @@ import kotlinx.coroutines.launch
 /** What the location screen shows. */
 internal data class LocationUiState(
   val current: WeatherLocation? = null,
+  val following: Boolean = false,
   val query: String = "",
   val results: List<Pair<String, WeatherLocation>> = emptyList(),
   val searchFailed: Boolean = false,
+  val locating: Boolean = false,
+  val locationFailed: Boolean = false,
 )
 
 /** Searches Open-Meteo as the owner types and saves the picked place. */
@@ -63,6 +67,9 @@ constructor(
 ) : ViewModel() {
   private val query = MutableStateFlow("")
 
+  /* `true` while locating, `null` once an attempt found nothing. */
+  private val locating = MutableStateFlow<Boolean?>(false)
+
   @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
   private val results =
     query.debounce(SEARCH_DEBOUNCE_MS).transformLatest { text ->
@@ -70,12 +77,15 @@ constructor(
     }
 
   val state: StateFlow<LocationUiState> =
-    combine(settings.settings, query, results) { settings, query, results ->
+    combine(settings.settings, query, results, locating) { settings, query, results, locating ->
         LocationUiState(
           current = settings.location,
+          following = settings.followLocation,
           query = query,
           results = results.getOrDefault(emptyList()),
           searchFailed = results.isFailure,
+          locating = locating == true,
+          locationFailed = locating == null,
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LocationUiState())
@@ -93,7 +103,20 @@ constructor(
   }
 
   fun useCurrentLocation(onDone: () -> Unit) {
-    viewModelScope.launch { currentLocation(context)?.let { choose(it, onDone) } }
+    viewModelScope.launch {
+      locating.value = true
+      val location = currentLocation(context)
+      locating.value = if (location == null) null else false
+      if (location != null) {
+        repository.follow(location)
+        refreshWidgets.refresh()
+        onDone()
+      }
+    }
+  }
+
+  fun locationDenied() {
+    locating.value = null
   }
 
   private companion object {
@@ -107,9 +130,19 @@ constructor(
 public fun WeatherLocationRoute(onBack: () -> Unit) {
   val viewModel: WeatherLocationViewModel = hiltViewModel()
   val state by viewModel.state.collectAsStateWithLifecycle()
+  /*
+   * Following the phone needs the location from the hourly background refresh: after the
+   * foreground grant, Android sends the owner to settings for "Allow all the time". Without it the
+   * place still updates whenever the app is open.
+   */
+  val background =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+      viewModel.useCurrentLocation(onBack)
+    }
   val permission =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-      if (granted) viewModel.useCurrentLocation(onBack)
+      if (granted) background.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+      else viewModel.locationDenied()
     }
   WeatherLocationScreen(
     state = state,
@@ -135,7 +168,13 @@ internal fun WeatherLocationScreen(
   ) { padding ->
     Column(Modifier.padding(padding).padding(16.dp)) {
       state.current?.let {
-        Text(stringResource(R.string.weather_location_current, it.name))
+        Text(
+          stringResource(
+            if (state.following) R.string.weather_location_following
+            else R.string.weather_location_current,
+            it.name,
+          )
+        )
       }
       OutlinedTextField(
         value = state.query,
@@ -144,8 +183,24 @@ internal fun WeatherLocationScreen(
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
       )
-      OutlinedButton(onClick = onUseCurrentLocation, modifier = Modifier.padding(top = 8.dp)) {
-        Text(stringResource(R.string.weather_location_use_current))
+      OutlinedButton(
+        onClick = onUseCurrentLocation,
+        enabled = !state.locating,
+        modifier = Modifier.padding(top = 8.dp),
+      ) {
+        Text(
+          stringResource(
+            if (state.locating) R.string.weather_location_locating
+            else R.string.weather_location_use_current
+          )
+        )
+      }
+      if (state.locationFailed) {
+        Text(
+          stringResource(R.string.weather_location_failed),
+          color = MaterialTheme.colorScheme.error,
+          modifier = Modifier.padding(top = 8.dp),
+        )
       }
       if (state.searchFailed) {
         Text(stringResource(R.string.weather_error), modifier = Modifier.padding(top = 8.dp))

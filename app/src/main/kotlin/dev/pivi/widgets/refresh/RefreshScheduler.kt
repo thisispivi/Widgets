@@ -26,8 +26,6 @@ import javax.inject.Singleton
  * - calendar: a content-URI trigger on events and instances, re-armed after each run;
  * - just after midnight: "today" moves on the calendar and the hourly strip;
  * - every 30 minutes, only with background access: Health Connect totals.
- *
- * Alarms are not jobs: `AlarmManager` owns them in the alarms feature.
  */
 @Singleton
 public class RefreshScheduler

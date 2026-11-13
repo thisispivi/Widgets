@@ -43,7 +43,7 @@ class HealthTest {
 
   @Test
   fun `the section renders all four states`() {
-    render(SectionState.Loading) { onNode(hasText("Loading…")).assertExists() }
+    render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Health)) {
       onNode(hasContentDescriptionEqualTo("Connect Health Connect")).assertExists()
     }

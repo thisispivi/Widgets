@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Coarse only, and only for the one-time "use my current location" button. -->
+    <!-- Coarse only: the forecast place follows the phone. Background access lets the hourly
+         refresh move it while the app is closed. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <queries>
         <package android:name="com.sec.android.daemonapp" />

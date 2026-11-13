@@ -2,8 +2,6 @@ package dev.pivi.widgets.onboarding
 
 import android.Manifest
 import android.content.Intent
-import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +30,6 @@ import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
-import dev.pivi.widgets.feature.alarms.AlarmBlocker
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.smarthome.HomeAccess
 import kotlinx.coroutines.launch
@@ -42,8 +39,6 @@ internal enum class SetupStatus {
   Ready,
   NotSetUp,
   Missing,
-  /** The section would fail silently (an alarm that cannot ring): shown first and in red. */
-  Blocking,
 }
 
 /** One onboarding row: a section, its status, a line of detail, and the label of its fix. */
@@ -58,7 +53,6 @@ internal data class SetupRow(
 internal data class SetupActions(
   val onWeather: () -> Unit,
   val onCalendar: () -> Unit,
-  val onAlarms: () -> Unit,
   val onHealth: () -> Unit,
   val onLight: () -> Unit,
 )
@@ -72,7 +66,6 @@ internal fun OnboardingRoute(
   highlighted: Section?,
   onOpenSettings: () -> Unit,
   onOpenWeatherLocation: () -> Unit,
-  onOpenAlarms: () -> Unit,
   onOpenLightPicker: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -92,10 +85,6 @@ internal fun OnboardingRoute(
       viewModel.permissionsChanged()
     }
   val scope = rememberCoroutineScope()
-  val notificationPermission =
-    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-      viewModel.permissionsChanged()
-    }
   OnboardingScreen(
     rows = rows,
     highlighted = highlighted,
@@ -103,24 +92,6 @@ internal fun OnboardingRoute(
       SetupActions(
         onWeather = onOpenWeatherLocation,
         onCalendar = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) },
-        onAlarms = {
-          when (viewModel.alarmBlockers().firstOrNull()) {
-            AlarmBlocker.Notifications ->
-              notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            /* Only reported from Android 14, where this settings screen exists. */
-            AlarmBlocker.FullScreen ->
-              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-                context.startActivity(
-                  Intent(
-                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                    "package:${context.packageName}".toUri(),
-                  )
-                )
-            AlarmBlocker.ExactAlarms ->
-              context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
-            null -> onOpenAlarms()
-          }
-        },
         onHealth = {
           scope.launch {
             if (viewModel.health.access() == HealthAccess.Unavailable) {
@@ -182,10 +153,7 @@ private fun SetupRowItem(row: SetupRow, highlighted: Boolean, actions: SetupActi
   ListItem(
     headlineContent = { Text(stringResource(row.section.title())) },
     supportingContent = {
-      Text(
-        text = row.detail,
-        color = if (row.status == SetupStatus.Blocking) colors.error else colors.onSurfaceVariant,
-      )
+      Text(text = row.detail, color = colors.onSurfaceVariant)
     },
     trailingContent = {
       if (row.fixLabel != null) {
@@ -203,7 +171,6 @@ private fun SetupActions.fix(section: Section): () -> Unit =
   when (section) {
     Section.Weather -> onWeather
     Section.Calendar -> onCalendar
-    Section.Alarms -> onAlarms
     Section.Health -> onHealth
     Section.Light -> onLight
   }
@@ -212,7 +179,6 @@ private fun Section.title(): Int =
   when (this) {
     Section.Weather -> R.string.section_weather
     Section.Calendar -> R.string.section_calendar
-    Section.Alarms -> R.string.section_alarms
     Section.Health -> R.string.section_health
     Section.Light -> R.string.section_light
   }
@@ -229,7 +195,7 @@ private fun OnboardingScreenPreview() {
           SetupRow(Section.Calendar, SetupStatus.Missing, "Calendar access is off", "Allow"),
         ),
       highlighted = Section.Calendar,
-      actions = SetupActions({}, {}, {}, {}, {}),
+      actions = SetupActions({}, {}, {}, {}),
       onOpenSettings = {},
     )
   }

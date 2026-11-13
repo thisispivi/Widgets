@@ -11,9 +11,9 @@ internal val Project.libs: VersionCatalog
   get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 /**
- * SDK levels and checks shared by every Android module. minSdk 33 is the floor that gives
- * `USE_EXACT_ALARM`, dynamic color and the Android 12+ widget APIs without compatibility branches;
- * the app targets one modern Samsung phone, so nothing older is worth the code.
+ * SDK levels and checks shared by every Android module. minSdk 33 is the floor that gives dynamic
+ * color and the Android 12+ widget APIs without compatibility branches; the app targets one modern
+ * Samsung phone, so nothing older is worth the code.
  */
 internal fun Project.configureAndroid(extension: CommonExtension) {
   extension.apply {

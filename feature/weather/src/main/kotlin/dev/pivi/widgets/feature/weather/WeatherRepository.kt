@@ -45,15 +45,26 @@ internal constructor(
         location == null -> SectionState.NeedsSetup(Section.Weather)
         snapshot != null && snapshot.isFor(location.latitude, location.longitude) ->
           SectionState.Ready(
-            snapshot.toReport(location.name, settings.temperatureUnit, clock.instant())
+            snapshot
+              .toReport(location.name, settings.temperatureUnit, clock.instant())
+              .copy(followsPhone = settings.followLocation)
           )
         error != null -> SectionState.Error(error)
         else -> SectionState.Loading
       }
     }
 
-  /** Fetches and persists the forecast for the current place; does nothing without one. */
+  /**
+   * Fetches and persists the forecast for the current place; does nothing without one. When the
+   * place follows the phone, it first moves the place to where the phone is now.
+   */
   public suspend fun refresh(): Result<Unit> {
+    if (settings.settings.first().followLocation) {
+      /* A failed fix keeps the last place: the forecast is still close enough. */
+      catchingCancellable { currentLocation(context) }
+        .getOrNull()
+        ?.let { here -> if (here != settings.settings.first().location) settings.setLocation(here) }
+    }
     val location = settings.settings.first().location ?: return Result.success(Unit)
     return catchingCancellable {
       val response = client.forecast(location.latitude, location.longitude)
@@ -73,9 +84,17 @@ internal constructor(
       client.search(query).map { it.label to it.toLocation() }
     }
 
-  /** Saves [location] as the forecast place and fetches its forecast. */
+  /** Saves [location] as a fixed forecast place and fetches its forecast. */
   public suspend fun choose(location: WeatherLocation): Result<Unit> {
+    settings.setFollowLocation(false)
     settings.setLocation(location)
+    return refresh()
+  }
+
+  /** Makes the forecast place follow the phone, starting from [here]. */
+  public suspend fun follow(here: WeatherLocation): Result<Unit> {
+    settings.setLocation(here)
+    settings.setFollowLocation(true)
     return refresh()
   }
 

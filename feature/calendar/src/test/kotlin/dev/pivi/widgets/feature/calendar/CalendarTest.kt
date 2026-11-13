@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,19 +35,23 @@ class CalendarTest {
 
   @Test
   fun `a Monday-first November 2026 needs six rows`() {
-    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptySet())
+    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptyMap())
     assertEquals(DayOfWeek.MONDAY, grid.weekdays.first())
     assertEquals(6, grid.weeks.size)
-    assertEquals(List(6) { null }, grid.weeks[0].take(6))
-    assertEquals(LocalDate.of(2026, 11, 1), grid.weeks[0][6]?.date)
+    /* October's last days fill the first week, dimmed. */
+    assertEquals(LocalDate.of(2026, 10, 26), grid.weeks[0][0].date)
+    assertFalse(grid.weeks[0][0].inMonth)
+    assertEquals(LocalDate.of(2026, 11, 1), grid.weeks[0][6].date)
+    assertTrue(grid.weeks[0][6].inMonth)
+    assertEquals(LocalDate.of(2026, 12, 6), grid.weeks.last().last().date)
     assertTrue(grid.weeks.all { it.size == 7 })
   }
 
   @Test
   fun `a Sunday-first locale starts November 2026 in the first cell`() {
-    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.SUNDAY, today, emptySet())
+    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.SUNDAY, today, emptyMap())
     assertEquals(DayOfWeek.SUNDAY, grid.weekdays.first())
-    assertEquals(LocalDate.of(2026, 11, 1), grid.weeks[0][0]?.date)
+    assertEquals(LocalDate.of(2026, 11, 1), grid.weeks[0][0].date)
     assertEquals(5, grid.weeks.size)
   }
 
@@ -54,19 +59,24 @@ class CalendarTest {
   fun `28 to 31 day months and leap years lay out fully`() {
     assertEquals(
       4,
-      monthGrid(YearMonth.of(2026, 2), DayOfWeek.SUNDAY, today, emptySet()).weeks.size,
+      monthGrid(YearMonth.of(2026, 2), DayOfWeek.SUNDAY, today, emptyMap()).weeks.size,
     )
-    val leap = monthGrid(YearMonth.of(2028, 2), DayOfWeek.MONDAY, today, emptySet())
-    assertEquals(29, leap.weeks.flatten().count { it != null })
-    val january = monthGrid(YearMonth.of(2027, 1), DayOfWeek.MONDAY, today, emptySet())
-    assertEquals(31, january.weeks.flatten().count { it != null })
+    val leap = monthGrid(YearMonth.of(2028, 2), DayOfWeek.MONDAY, today, emptyMap())
+    assertEquals(29, leap.weeks.flatten().count { it.inMonth })
+    val january = monthGrid(YearMonth.of(2027, 1), DayOfWeek.MONDAY, today, emptyMap())
+    assertEquals(31, january.weeks.flatten().count { it.inMonth })
   }
 
   @Test
   fun `today and event days are marked`() {
     val grid =
-      monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, setOf(LocalDate.of(2026, 11, 3)))
-    val days = grid.weeks.flatten().filterNotNull()
+      monthGrid(
+        YearMonth.of(2026, 11),
+        DayOfWeek.MONDAY,
+        today,
+        mapOf(LocalDate.of(2026, 11, 3) to listOf(CalendarEvent("Dentist", 0))),
+      )
+    val days = grid.weeks.flatten()
     assertTrue(days.single { it.isToday }.date == today)
     assertTrue(days.single { it.hasEvents }.date == LocalDate.of(2026, 11, 3))
   }
@@ -132,13 +142,13 @@ class CalendarTest {
     assertEquals(YearMonth.of(2027, 1), next.value.month)
     val back = repository.month(-12).first() as SectionState.Ready
     assertEquals(YearMonth.of(2025, 12), back.value.month)
-    assertNull(next.value.weeks.flatten().firstOrNull { it?.isToday == true })
+    assertNull(next.value.weeks.flatten().firstOrNull { it.isToday })
   }
 
   @Test
   fun `the section renders all four states`() {
-    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptySet())
-    render(SectionState.Loading) { onNode(hasText("Loading…")).assertExists() }
+    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptyMap())
+    render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Calendar)) {
       onNode(hasContentDescriptionEqualTo("Allow calendar access")).assertExists()
     }

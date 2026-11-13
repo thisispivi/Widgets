@@ -102,14 +102,14 @@ class LightTest {
 
   @Test
   fun `the button renders all four states`() {
-    render(SectionState.Loading) { onNode(hasText("Loading…")).assertExists() }
+    render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Light)) {
       onNode(hasContentDescriptionEqualTo("Set up the light")).assertExists()
     }
     render(SectionState.Error("Broken")) { onNode(hasText("Broken")).assertExists() }
     render(SectionState.Ready(LightState("hue-1", "Lamp", isOn = true, available = true))) {
       onNode(hasContentDescriptionEqualTo("Turn Lamp off")).assertExists()
-      onNode(hasText("💡 Lamp on")).assertExists()
+      onNode(hasText("Lamp on")).assertExists()
     }
   }
 

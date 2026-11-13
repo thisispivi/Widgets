@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -14,28 +15,27 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
-import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import dev.pivi.widgets.core.common.firstResolvable
 import dev.pivi.widgets.core.common.launchIntentFor
-import dev.pivi.widgets.core.designsystem.SectionCard
+import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionStateContent
+import dev.pivi.widgets.core.designsystem.WidgetIcon
 import dev.pivi.widgets.core.designsystem.WidgetTokens
-import dev.pivi.widgets.core.designsystem.bodyStyle
 import dev.pivi.widgets.core.designsystem.captionStyle
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
 import dev.pivi.widgets.core.model.TemperatureUnit
-import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /**
- * The header's weather: condition, temperature, today's range and the place. It also carries the
- * section's Loading/NeedsSetup/Error placeholder; the strip and the tomorrow row stay empty until
- * there is data, so the widget does not repeat "set up weather" three times.
+ * The current weather: condition, temperature, today's range and the place, with the section's
+ * Loading/NeedsSetup/Error placeholder in its place until there is data.
  */
 @Composable
 public fun WeatherHeader(
@@ -58,11 +58,15 @@ public fun WeatherHeader(
         },
       horizontalAlignment = Alignment.End,
     ) {
-      Text(
-        text = "${report.condition.emoji(report.isDay)} ${report.unit.format(report.temperature)}",
-        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = WidgetTokens.display),
-        maxLines = 1,
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        WidgetIcon(report.condition.icon(report.isDay), size = WidgetTokens.displayIcon)
+        Spacer(GlanceModifier.width(6.dp))
+        Text(
+          text = report.unit.format(report.temperature),
+          style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = WidgetTokens.display),
+          maxLines = 1,
+        )
+      }
       val range =
         if (report.high != null && report.low != null) {
           context.getString(
@@ -73,7 +77,17 @@ public fun WeatherHeader(
         } else {
           ""
         }
-      Text(text = range + report.place, style = captionStyle(), maxLines = 1)
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text = range, style = captionStyle(), maxLines = 1)
+        if (report.followsPhone) {
+          WidgetIcon(
+            DesignR.drawable.ic_location_on,
+            size = WidgetTokens.icon * 3 / 4,
+            color = GlanceTheme.colors.onSurfaceVariant,
+          )
+        }
+        Text(text = report.place, style = captionStyle(), maxLines = 1)
+      }
       if (report.stale) {
         Text(
           text =
@@ -90,92 +104,21 @@ public fun WeatherHeader(
   }
 }
 
-/** The next [slots] hours. Renders nothing until the forecast is ready (see [WeatherHeader]). */
-@Composable
-public fun HourlyStrip(
-  state: SectionState<WeatherReport>,
-  slots: Int,
-  modifier: GlanceModifier = GlanceModifier,
-) {
-  val report = (state as? SectionState.Ready)?.value ?: return
-  val context = LocalContext.current
-  SectionCard(modifier = modifier, onClick = openForecastAction(context, report.place)) {
-    Row(modifier = GlanceModifier.fillMaxWidth()) {
-      report.hours.take(slots).forEach { slot ->
-        val time = slot.time.format(HourFormat)
-        val description =
-          context.getString(
-            R.string.weather_hour_description,
-            time,
-            report.unit.format(slot.temperature),
-            context.getString(slot.condition.label()),
-          )
-        Column(
-          modifier = GlanceModifier.defaultWeight().semantics { contentDescription = description },
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          Text(time, style = captionStyle(), maxLines = 1)
-          Text(slot.condition.emoji(isDay = true), style = bodyStyle(), maxLines = 1)
-          Text(report.unit.format(slot.temperature), style = bodyStyle(), maxLines = 1)
-        }
-      }
-    }
-  }
-}
-
-/** Tomorrow's morning and afternoon. Renders nothing without data, like [HourlyStrip]. */
-@Composable
-public fun TomorrowRow(
-  state: SectionState<WeatherReport>,
-  modifier: GlanceModifier = GlanceModifier,
-) {
-  val report = (state as? SectionState.Ready)?.value ?: return
-  val context = LocalContext.current
-  val parts =
-    listOfNotNull(
-      report.morning?.let { context.getString(R.string.weather_morning) to it },
-      report.afternoon?.let { context.getString(R.string.weather_afternoon) to it },
-    )
-  if (parts.isEmpty()) return
-  val text =
-    context.getString(R.string.weather_tomorrow) +
-      "  " +
-      parts.joinToString("  ·  ") { (name, part) ->
-        "$name ${part.condition.emoji(isDay = true)} ${report.unit.formatRange(part.min, part.max)}"
-      }
-  val description =
-    context.getString(R.string.weather_tomorrow) +
-      ": " +
-      parts.joinToString(", ") { (name, part) ->
-        "$name ${context.getString(part.condition.label())} ${report.unit.formatRange(part.min, part.max)}"
-      }
-  SectionCard(
-    modifier = modifier,
-    onClick = openForecastAction(context, report.place),
-    contentDescription = description,
-  ) {
-    Text(text = text, style = captionStyle(), maxLines = 1)
-  }
-}
-
-private val HourFormat = DateTimeFormatter.ofPattern("HH")
-
 private fun TemperatureUnit.format(celsius: Double): String =
   "${fromCelsius(celsius).roundToInt()}°"
 
-private fun TemperatureUnit.formatRange(min: Double, max: Double): String =
-  "${fromCelsius(min).roundToInt()}°–${format(max)}"
-
-private fun WeatherCondition.emoji(isDay: Boolean): String =
+private fun WeatherCondition.icon(isDay: Boolean): Int =
   when (this) {
-    WeatherCondition.Clear -> if (isDay) "☀" else "🌙"
-    WeatherCondition.PartlyCloudy -> "⛅"
-    WeatherCondition.Cloudy -> "☁"
-    WeatherCondition.Fog -> "🌫"
-    WeatherCondition.Drizzle -> "🌦"
-    WeatherCondition.Rain -> "🌧"
-    WeatherCondition.Snow -> "🌨"
-    WeatherCondition.Thunderstorm -> "⛈"
+    WeatherCondition.Clear ->
+      if (isDay) DesignR.drawable.ic_sunny else DesignR.drawable.ic_clear_night
+    WeatherCondition.PartlyCloudy ->
+      if (isDay) DesignR.drawable.ic_partly_cloudy_day else DesignR.drawable.ic_partly_cloudy_night
+    WeatherCondition.Cloudy -> DesignR.drawable.ic_cloud
+    WeatherCondition.Fog -> DesignR.drawable.ic_foggy
+    WeatherCondition.Drizzle,
+    WeatherCondition.Rain -> DesignR.drawable.ic_rainy
+    WeatherCondition.Snow -> DesignR.drawable.ic_weather_snowy
+    WeatherCondition.Thunderstorm -> DesignR.drawable.ic_thunderstorm
   }
 
 private fun WeatherCondition.label(): Int =

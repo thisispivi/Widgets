@@ -11,37 +11,68 @@ import java.time.ZoneOffset
  * One month laid out in weeks.
  *
  * @property weekdays the column order, starting with the configured first day of the week.
- * @property weeks four to six rows of seven cells; `null` cells belong to the neighbouring months
- *   and stay empty, as on the mock-up.
+ * @property weeks four to six full weeks; the days of the neighbouring months that complete them
+ *   are there too, dimmed, as in Google Calendar's month view.
  */
 public data class MonthGrid(
   val month: YearMonth,
   val weekdays: List<DayOfWeek>,
-  val weeks: List<List<CalendarDay?>>,
+  val weeks: List<List<CalendarDay>>,
 )
 
-/** One day cell. */
-public data class CalendarDay(val date: LocalDate, val isToday: Boolean, val hasEvents: Boolean)
+/**
+ * One day cell, with its events in start order.
+ *
+ * @property inMonth the day belongs to the month shown, not to a neighbouring one.
+ */
+public data class CalendarDay(
+  val date: LocalDate,
+  val isToday: Boolean,
+  val events: List<CalendarEvent> = emptyList(),
+  val inMonth: Boolean = true,
+) {
+  /** Whether anything is on this day. */
+  val hasEvents: Boolean
+    get() = events.isNotEmpty()
+}
+
+/**
+ * An event as a day cell shows it.
+ *
+ * @property color the calendar's or event's ARGB display color, as the calendar app shows it.
+ */
+public data class CalendarEvent(val title: String, val color: Int)
 
 private const val DAYS_IN_WEEK = 7
+
+/** The days [month]'s grid shows: whole weeks starting on [firstDayOfWeek]. */
+internal fun gridDays(month: YearMonth, firstDayOfWeek: DayOfWeek): ClosedRange<LocalDate> {
+  val first = month.atDay(1)
+  val leading = Math.floorMod(first.dayOfWeek.value - firstDayOfWeek.value, DAYS_IN_WEEK)
+  val cells = leading + month.lengthOfMonth()
+  val weeks = (cells + DAYS_IN_WEEK - 1) / DAYS_IN_WEEK
+  val start = first.minusDays(leading.toLong())
+  return start..start.plusDays(weeks * DAYS_IN_WEEK - 1L)
+}
 
 /** Lays out [month] starting weeks on [firstDayOfWeek]. Pure, so the edge cases are unit-tested. */
 internal fun monthGrid(
   month: YearMonth,
   firstDayOfWeek: DayOfWeek,
   today: LocalDate,
-  eventDays: Set<LocalDate>,
+  events: Map<LocalDate, List<CalendarEvent>>,
 ): MonthGrid {
-  val weekdays = List(DAYS_IN_WEEK) { firstDayOfWeek.plus(it.toLong()) }
-  val leading = Math.floorMod(month.atDay(1).dayOfWeek.value - firstDayOfWeek.value, DAYS_IN_WEEK)
-  val cells: List<CalendarDay?> =
-    List(leading) { null } +
-      (1..month.lengthOfMonth()).map { day ->
-        val date = month.atDay(day)
-        CalendarDay(date, date == today, date in eventDays)
-      }
-  val padded = cells + List(Math.floorMod(-cells.size, DAYS_IN_WEEK)) { null }
-  return MonthGrid(month, weekdays, padded.chunked(DAYS_IN_WEEK))
+  val days = gridDays(month, firstDayOfWeek)
+  val cells =
+    generateSequence(days.start) { it.plusDays(1) }
+      .takeWhile { it <= days.endInclusive }
+      .map { CalendarDay(it, it == today, events[it].orEmpty(), YearMonth.from(it) == month) }
+      .toList()
+  return MonthGrid(
+    month,
+    List(DAYS_IN_WEEK) { firstDayOfWeek.plus(it.toLong()) },
+    cells.chunked(DAYS_IN_WEEK),
+  )
 }
 
 /**

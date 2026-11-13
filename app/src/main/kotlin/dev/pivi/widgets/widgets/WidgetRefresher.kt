@@ -3,7 +3,6 @@ package dev.pivi.widgets.widgets
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
-import android.os.UserManager
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,8 +21,6 @@ public class WidgetRefresher
 @Inject
 constructor(@param:ApplicationContext private val context: Context) : RefreshWidgets {
   override suspend fun refresh() {
-    /* Before the first unlock (an alarm after a reboot) Glance's state files are unreadable. */
-    if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
     DashboardWidget().updateAll(context)
   }
 

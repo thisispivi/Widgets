@@ -8,8 +8,6 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import dev.pivi.widgets.core.model.DeepLinks
 import dev.pivi.widgets.core.model.Section
-import dev.pivi.widgets.feature.alarms.AlarmEditorRoute as AlarmEditorScreen
-import dev.pivi.widgets.feature.alarms.AlarmListRoute
 import dev.pivi.widgets.feature.calendar.CalendarPickerRoute
 import dev.pivi.widgets.feature.smarthome.LightPickerRoute as LightPickerScreen
 import dev.pivi.widgets.feature.weather.WeatherLocationRoute
@@ -32,12 +30,6 @@ import kotlinx.serialization.Serializable
 /** The light setting. */
 @Serializable internal data object LightPickerRoute
 
-/** The alarm list. */
-@Serializable internal data object AlarmsRoute
-
-/** One alarm's editor; 0 creates a new alarm. */
-@Serializable internal data class AlarmEditorRoute(val id: Long = 0)
-
 /**
  * Every screen. Widget deep links use the [DeepLinks] URIs, which these routes match, so a widget
  * tap opens the right screen directly.
@@ -54,7 +46,6 @@ internal fun AppNavHost(navController: NavHostController) {
         highlighted = Section.entries.firstOrNull { it.name == section },
         onOpenSettings = { navController.navigate(SettingsRoute) },
         onOpenWeatherLocation = { navController.navigate(WeatherLocationRoute) },
-        onOpenAlarms = { navController.navigate(AlarmsRoute) },
         onOpenLightPicker = { navController.navigate(LightPickerRoute) },
       )
     }
@@ -69,13 +60,5 @@ internal fun AppNavHost(navController: NavHostController) {
     composable<WeatherLocationRoute> { WeatherLocationRoute(onBack = back) }
     composable<CalendarPickerRoute> { CalendarPickerRoute(onBack = back) }
     composable<LightPickerRoute> { LightPickerScreen(onBack = back) }
-    composable<AlarmsRoute>(deepLinks = listOf(navDeepLink { uriPattern = DeepLinks.ALARMS })) {
-      AlarmListRoute(onEdit = { navController.navigate(AlarmEditorRoute(it)) }, onBack = back)
-    }
-    composable<AlarmEditorRoute>(
-      deepLinks = listOf(navDeepLink<AlarmEditorRoute>(basePath = DeepLinks.ALARM_EDITOR))
-    ) { entry ->
-      AlarmEditorScreen(id = entry.toRoute<AlarmEditorRoute>().id, onBack = back)
-    }
   }
 }

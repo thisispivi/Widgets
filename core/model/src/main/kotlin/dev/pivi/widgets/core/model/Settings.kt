@@ -32,9 +32,12 @@ public data class LightDevice(val id: String, val name: String)
  * @property calendarIds the calendars that count for the month grid; `null` means every visible
  *   calendar, so a calendar added later is included without a visit to settings.
  * @property firstDayOfWeek `null` follows the locale.
+ * @property followLocation the weather place follows the phone: each refresh replaces [location]
+ *   with where the phone is.
  */
 public data class Settings(
   val location: WeatherLocation? = null,
+  val followLocation: Boolean = false,
   val calendarIds: Set<Long>? = null,
   val light: LightDevice? = null,
   val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,

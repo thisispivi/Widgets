@@ -4,7 +4,7 @@ How to install Pivi Widgets, what it asks for and why, and how to set up each
 part of the dashboard.
 
 <!-- Screenshots to add from the phone: docs/screenshots/widget-6x6.png,
-     widget-4x5.png, widget-dark.png, setup.png, alarm-ringing.png. -->
+     widget-4x5.png, widget-dark.png, setup.png. -->
 
 ## Install
 
@@ -15,7 +15,7 @@ part of the dashboard.
 2. Open it and allow your browser or file manager to install unknown apps when
    Android asks.
 3. Later releases install over the previous one. They are signed with the same
-   key, so your alarms and settings stay.
+   key, so your settings stay.
 
 ### From source
 
@@ -27,7 +27,7 @@ With the phone in developer mode and connected over USB or wireless debugging:
 
 A debug build and a release build are signed with different keys. Android
 refuses to install one over the other: uninstall first, and know that this
-deletes the app's alarms and settings.
+deletes the app's settings.
 
 ## Add the widget
 
@@ -46,9 +46,8 @@ Nothing is requested in the background.
 
 | Permission | Section | Why |
 | ---------- | ------- | --- |
-| Approximate location (once, while the app is open) | Weather | Only when you tap "use my current location". Picking a place by name needs nothing. |
-| Calendar | Calendar | Reads which days have events. Nothing about the events leaves the phone or is shown beyond the dots. |
-| Alarms & reminders, full-screen notifications, notifications | Alarms | So an alarm rings on time, shows over the lock screen, and can be snoozed. |
+| Approximate location, all the time | Weather | Only when you tap "Follow my location": the hourly refresh moves the forecast to where the phone is. Picking a place by name needs nothing. |
+| Calendar | Calendar | Reads event titles and colors for the month grid. Nothing about the events leaves the phone. |
 | Health Connect: steps, calories, exercise, read in background | Health | Today's totals, refreshed while the app is closed. |
 | Google Home | Light | Turns the chosen light on and off. |
 
@@ -56,30 +55,20 @@ Nothing is requested in the background.
 
 ### Weather
 
-Open **Settings → Weather location** and search for a place, or tap **Use my
-current location** once. Weather comes from Open-Meteo and refreshes about
+Open **Settings → Weather location** and tap **Follow my location**, then
+choose **Allow all the time** when Android asks: the forecast then follows the
+phone, and the widget shows a pin next to the place. Searching for a place
+fixes the forecast there instead. Weather comes from Open-Meteo and refreshes about
 every hour when the phone is online. With no network the widget keeps the last
 forecast and, once it is over three hours old, says how old it is.
 
 ### Calendar
 
 Grant calendar access. Every account synced on the phone is included, Google
-accounts too; there is no separate sign-in. **Settings → Calendars** picks
-which calendars count; by default every visible one does.
-
-### Alarms
-
-Alarms live in this app, not in Samsung Clock: Android gives no app access to
-another app's alarms. Create them in the app's **Alarms** screen. The widget
-shows the next three enabled ones; the switch next to each turns it on or off
-without opening the app. They also appear as the system's next alarm.
-
-If the **Alarms** row on the setup screen is red, an alarm would not ring
-properly: tap **Allow** and turn on notifications or full-screen notifications.
-Alarms ring through a foreground service on the alarm volume, with a
-full-screen screen over the lock screen, **Snooze 10 min** and **Dismiss**. They
-are rescheduled after a reboot, even before the first unlock, and when the
-clock or time zone changes. An alarm keeps ringing until it is answered.
+accounts too; there is no separate sign-in. Each day shows up to three event
+titles with their calendar's color; a fourth turns the last line into "+N".
+**Settings → Calendars** picks which calendars count; by default every visible
+one does.
 
 ### Health
 

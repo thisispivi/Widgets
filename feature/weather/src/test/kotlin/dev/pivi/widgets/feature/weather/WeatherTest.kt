@@ -20,7 +20,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import java.time.Instant
-import java.time.LocalTime
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -40,7 +39,7 @@ class WeatherTest {
   private val clock = fixedClock("2026-11-13T09:50")
 
   @Test
-  fun `the fixture maps to the windowed report`() = runTest {
+  fun `the fixture maps to the current conditions`() = runTest {
     val report =
       client(ok = true)
         .forecast(0.0, 0.0)
@@ -50,24 +49,7 @@ class WeatherTest {
     assertEquals(WeatherCondition.Clear, report.condition)
     assertEquals(18.4, report.high)
     assertEquals(9.1, report.low)
-    assertEquals(HOURLY_SLOTS, report.hours.size)
-    assertEquals(HourSlot(LocalTime.of(9, 0), 12.5, WeatherCondition.Clear), report.hours.first())
-    assertEquals(WeatherCondition.Cloudy, report.hours[2].condition)
-    assertEquals(DayPart(WeatherCondition.PartlyCloudy, 23.0, 25.5), report.morning)
-    assertEquals(DayPart(WeatherCondition.Rain, 26.0, 28.5), report.afternoon)
     assertFalse(report.stale)
-  }
-
-  @Test
-  fun `a tie goes to the more severe condition`() {
-    val conditions =
-      listOf(
-        WeatherCondition.Clear,
-        WeatherCondition.Rain,
-        WeatherCondition.Rain,
-        WeatherCondition.Clear,
-      )
-    assertEquals(WeatherCondition.Rain, dominant(conditions))
   }
 
   @Test
@@ -114,14 +96,11 @@ class WeatherTest {
         temperature = 14.2,
         high = 18.0,
         low = 9.0,
-        hours = emptyList(),
-        morning = null,
-        afternoon = null,
         updatedAt = clock.instant(),
         stale = true,
         ageHours = 4,
       )
-    header(SectionState.Loading) { onNode(hasText("Loading…")).assertExists() }
+    header(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     header(SectionState.NeedsSetup(Section.Weather)) {
       onNode(hasContentDescriptionEqualTo("Set up weather")).assertExists()
     }
@@ -129,7 +108,7 @@ class WeatherTest {
       onNode(hasText("Couldn't reach Open-Meteo")).assertExists()
     }
     header(SectionState.Ready(report)) {
-      onNode(hasText("☀ 14°")).assertExists()
+      onNode(hasText("14°")).assertExists()
       onNode(hasText("updated 4 h ago")).assertExists()
     }
   }

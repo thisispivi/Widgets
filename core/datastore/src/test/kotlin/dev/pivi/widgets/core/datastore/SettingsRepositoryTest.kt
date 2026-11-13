@@ -22,6 +22,7 @@ class SettingsRepositoryTest {
     val repository = repository()
     val place = WeatherLocation("Cagliari", 39.22, 9.11)
     repository.setLocation(place)
+    repository.setFollowLocation(true)
     repository.setCalendarIds(setOf(1L, 4L))
     repository.setLight(LightDevice("hue-1", "Lamp"))
     repository.setTemperatureUnit(TemperatureUnit.Fahrenheit)
@@ -29,6 +30,7 @@ class SettingsRepositoryTest {
     assertEquals(
       Settings(
         place,
+        true,
         setOf(1L, 4L),
         LightDevice("hue-1", "Lamp"),
         TemperatureUnit.Fahrenheit,
@@ -41,6 +43,7 @@ class SettingsRepositoryTest {
     repository.setCalendarIds(null)
     repository.setLight(null)
     repository.setFirstDayOfWeek(null)
+    repository.setFollowLocation(false)
     assertEquals(
       Settings(temperatureUnit = TemperatureUnit.Fahrenheit),
       repository.settings.first(),
