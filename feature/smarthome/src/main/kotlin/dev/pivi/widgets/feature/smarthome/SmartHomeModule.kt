@@ -5,9 +5,9 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/** Binds whichever [HomeLightControl] this build compiled (with or without the SDK). */
+/** Binds the Hue Bridge as the light control; tests use a fake instead. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface SmartHomeModule {
-  @Binds fun lightControl(control: HomeLightControl): LightControl
+  @Binds fun lightControl(control: HueBridgeControl): LightControl
 }

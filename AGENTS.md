@@ -86,5 +86,5 @@ actions are pinned by commit SHA with the version in a comment.
 
 - Health data never leaves the device and is never logged.
 - The release keystore and its passwords live only in GitHub secrets and the
-  owner's password manager. Never commit a keystore, `local.properties`, or an
-  OAuth client secret.
+  owner's password manager. Never commit a keystore, `local.properties`, the
+  Samsung Health SDK, or a Hue Bridge key.

@@ -49,7 +49,7 @@ Nothing is requested in the background.
 | Approximate location, all the time | Weather | Only when you tap "Follow my location": the hourly refresh moves the forecast to where the phone is. Picking a place by name needs nothing. |
 | Calendar | Calendar | Reads event titles and colors for the month grid. Nothing about the events leaves the phone. |
 | Samsung Health: steps and activity summary, read only | Health | Today's totals, refreshed while the app is closed. |
-| Google Home | Light | Turns the chosen light on and off. |
+| Hue Bridge (link button, once) | Light | Turns the chosen light or room on and off over the home Wi-Fi. |
 
 ## Set up each section
 
@@ -97,16 +97,20 @@ leaves the phone.
 
 ### Light
 
-The light needs the Google Home APIs SDK in the build and an OAuth client of
-your own; [SETUP-HOME-APIS.md](./SETUP-HOME-APIS.md) walks through both. The
-release APK from GitHub is built without the SDK, so on it the light row says
-the SDK is missing.
+The light goes through your Philips Hue Bridge on the home Wi-Fi, without
+Google's or Philips' cloud, so a tap switches it at once.
 
-With a build that has it: the light must already be in the Google Home app.
-Grant Google Home access when asked, then pick the light in **Settings →
-Light**. Hue bulbs are controlled through Google's cloud, so a tap can take a
-second or two; the button switches at once and switches back, marked
-unavailable, if the light does not answer within five seconds.
+1. With the phone on the home Wi-Fi, open the setup screen and tap **Connect**
+   on the Light row.
+2. Within 30 seconds, press the round link button on top of the Hue Bridge.
+   The row says when it is waiting for it.
+3. Pick a light or a whole room (a room switches all its lights together).
+
+The app finds the bridge through Philips' discovery service and keeps the key
+the bridge issues in its private storage. Away from home the bridge cannot be
+reached: the button switches at once and switches back, marked unavailable,
+after five seconds. If the bridge forgets the app (a reset, or the app removed
+in the Hue app), the Light row asks to connect again.
 
 ## Clock and weather apps
 

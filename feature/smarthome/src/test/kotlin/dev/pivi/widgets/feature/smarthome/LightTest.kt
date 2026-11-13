@@ -1,6 +1,5 @@
 package dev.pivi.widgets.feature.smarthome
 
-import androidx.activity.ComponentActivity
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasContentDescriptionEqualTo
 import androidx.glance.testing.unit.hasText
@@ -20,18 +19,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** A home with one lamp; [delayMs] makes Google's cloud slow, [refuse] makes it fail. */
+/** A home with one lamp; [delayMs] makes the bridge slow, [refuse] makes it fail. */
 private class FakeLightControl(
-  var access: HomeAccess = HomeAccess.Granted,
+  var access: BridgeAccess = BridgeAccess.Paired,
   var on: Boolean = false,
   var delayMs: Long = 0,
   var refuse: Boolean = false,
 ) : LightControl {
-  override suspend fun access(): HomeAccess = access
+  override suspend fun access(): BridgeAccess = access
 
-  override fun register(activity: ComponentActivity) = Unit
-
-  override suspend fun requestPermissions(): Boolean = true
+  override suspend fun pair(): Boolean = true
 
   override suspend fun devices(): List<LightDevice> = listOf(Lamp)
 
@@ -57,7 +54,7 @@ class LightTest {
     val repository = LightRepository(control, settings, snapshots)
     assertEquals(SectionState.NeedsSetup(Section.Light), repository.state.first())
     settings.setLight(Lamp)
-    control.access = HomeAccess.NotGranted
+    control.access = BridgeAccess.NotPaired
     assertEquals(SectionState.NeedsSetup(Section.Light), repository.state.first())
   }
 

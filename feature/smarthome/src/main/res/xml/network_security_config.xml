@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Hue Bridge answers its local API over plain HTTP at an address on the home network that is
+  only known after discovery, and a domain config cannot name an address range. Cleartext is
+  therefore allowed in the base config; every other host the app calls (Open-Meteo, Philips
+  discovery) is HTTPS in the code.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>

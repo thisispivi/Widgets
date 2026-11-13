@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import dev.pivi.widgets.core.model.HueBridge
 import dev.pivi.widgets.core.model.LightDevice
 import dev.pivi.widgets.core.model.Settings
 import dev.pivi.widgets.core.model.TemperatureUnit
@@ -53,6 +54,14 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     }
   }
 
+  /** Saves the paired Hue Bridge, or forgets it with `null`. */
+  public suspend fun setHueBridge(bridge: HueBridge?) {
+    store.edit {
+      it.putOrRemove(HueAddress, bridge?.address)
+      it.putOrRemove(HueKey, bridge?.key)
+    }
+  }
+
   /** Sets the unit temperatures are shown in. */
   public suspend fun setTemperatureUnit(unit: TemperatureUnit) {
     store.edit { it[Unit] = unit.name }
@@ -72,6 +81,8 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     val ShowHolidays = booleanPreferencesKey("show_holidays")
     val LightId = stringPreferencesKey("light_id")
     val LightName = stringPreferencesKey("light_name")
+    val HueAddress = stringPreferencesKey("hue_address")
+    val HueKey = stringPreferencesKey("hue_key")
     val Unit = stringPreferencesKey("temperature_unit")
     val FirstDayOfWeek = stringPreferencesKey("first_day_of_week")
 
@@ -91,6 +102,8 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
         calendarIds = this[CalendarIds]?.mapNotNullTo(mutableSetOf()) { it.toLongOrNull() },
         showHolidays = this[ShowHolidays] ?: false,
         light = lightId?.let { LightDevice(it, this[LightName].orEmpty()) },
+        hueBridge =
+          this[HueAddress]?.let { address -> this[HueKey]?.let { HueBridge(address, it) } },
         /* A value from a newer build that this one does not know falls back to the default. */
         temperatureUnit =
           TemperatureUnit.entries.firstOrNull { it.name == this[Unit] } ?: TemperatureUnit.Celsius,

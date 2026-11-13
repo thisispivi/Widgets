@@ -17,8 +17,6 @@ androidxNavigation = "2.10.2"
 androidxTest = "1.7.0"
 androidxWork = "2.12.0"
 coroutines = "1.11.0"
-# Not on a public repository: see docs/SETUP-HOME-APIS.md. The version of the downloaded SDK.
-playServicesHome = "17.1.0"
 ktor = "3.6.1"
 robolectric = "4.17"
 serialization = "1.13.0"
@@ -58,8 +56,6 @@ ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
-play-services-home = { group = "com.google.android.gms", name = "play-services-home", version.ref = "playServicesHome" }
-play-services-home-types = { group = "com.google.android.gms", name = "play-services-home-types", version.ref = "playServicesHome" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }

@@ -14,8 +14,9 @@
     <string name="setup_calendar_ready">Every synced account is included</string>
     <string name="setup_calendar_missing">Calendar access is off</string>
     <string name="setup_fix">Fix</string>
-    <string name="setup_light_sdk_missing">This build has no Google Home APIs SDK; see docs/SETUP-HOME-APIS.md</string>
-    <string name="setup_light_not_granted">Google Home access is off</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_light_not_paired">Press the round button on the Hue Bridge, then tap Connect</string>
+    <string name="setup_light_pairing">Waiting for the button on the Hue Bridge…</string>
     <string name="setup_light_choose">Pick the light to switch</string>
     <string name="setup_health_sdk_missing">This build has no Samsung Health Data SDK; see docs/GUIDE.md</string>
     <string name="setup_health_unavailable">Samsung Health is missing, needs an update, or its developer mode is off</string>

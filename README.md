@@ -11,7 +11,7 @@ phone. The first widget is a 6×6 frosted-glass dashboard: date and time,
 weather, a light switch, a month calendar with each day's events, and today's
 activity, all tappable from the home screen.
 
-![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/android-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white) ![Jetpack Compose](https://img.shields.io/badge/jetpack_compose-4285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white) ![Gradle](https://img.shields.io/badge/gradle-02303A.svg?style=for-the-badge&logo=gradle&logoColor=white) ![Material 3](https://img.shields.io/badge/material_3-757575.svg?style=for-the-badge&logo=materialdesign&logoColor=white) ![Google Home](https://img.shields.io/badge/google_home-4285F4.svg?style=for-the-badge&logo=googlehome&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github_actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white)
+![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/android-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white) ![Jetpack Compose](https://img.shields.io/badge/jetpack_compose-4285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white) ![Gradle](https://img.shields.io/badge/gradle-02303A.svg?style=for-the-badge&logo=gradle&logoColor=white) ![Material 3](https://img.shields.io/badge/material_3-757575.svg?style=for-the-badge&logo=materialdesign&logoColor=white) ![Philips Hue](https://img.shields.io/badge/philips_hue-0065D3.svg?style=for-the-badge&logo=philipshue&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github_actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white)
 
 The [user guide](./docs/GUIDE.md) covers installing the app, the permissions
 it asks for, and setting up each widget section.
@@ -24,7 +24,7 @@ it asks for, and setting up each widget section.
   dependency injection, and `app` / `feature` / `core` modules on the Now in
   Android model.
 - **Data**: Open-Meteo (Ktor and kotlinx.serialization), `CalendarContract`,
-  the Samsung Health Data SDK, the Google Home APIs, and Preferences DataStore.
+  the Samsung Health Data SDK, the Hue Bridge local API, and Preferences DataStore.
 - **Background work**: WorkManager for refresh.
 - **Build system**: Gradle with Kotlin DSL, a version catalog, and convention
   plugins in `build-logic`.
@@ -33,8 +33,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: 2.0. Every section works; the light needs the Google Home APIs SDK in the
-build ([setup](./docs/SETUP-HOME-APIS.md)).
+Status: 1.0. Every section works; health needs the Samsung Health Data SDK in
+the build ([guide](./docs/GUIDE.md#health)).
 
 ### Dashboard widget (6×6, resizable to 4×5)
 
@@ -88,8 +88,6 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 
 - [User guide](./docs/GUIDE.md): install, permissions, widgets, per-section
   setup.
-- [Home APIs setup](./docs/SETUP-HOME-APIS.md): the SDK, the OAuth client, and
-  the light's limits.
 - [Architecture](./ARCHITECTURE.md): the modules and which way dependencies
   run.
 - [Coding guidelines](./CODING_GUIDELINES.md): how the code is written.

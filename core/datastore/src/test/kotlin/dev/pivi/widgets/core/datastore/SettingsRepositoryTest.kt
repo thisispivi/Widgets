@@ -1,5 +1,6 @@
 package dev.pivi.widgets.core.datastore
 
+import dev.pivi.widgets.core.model.HueBridge
 import dev.pivi.widgets.core.model.LightDevice
 import dev.pivi.widgets.core.model.Settings
 import dev.pivi.widgets.core.model.TemperatureUnit
@@ -26,6 +27,7 @@ class SettingsRepositoryTest {
     repository.setCalendarIds(setOf(1L, 4L))
     repository.setShowHolidays(true)
     repository.setLight(LightDevice("hue-1", "Lamp"))
+    repository.setHueBridge(HueBridge("192.168.1.57", "key"))
     repository.setTemperatureUnit(TemperatureUnit.Fahrenheit)
     repository.setFirstDayOfWeek(DayOfWeek.SUNDAY)
     assertEquals(
@@ -35,6 +37,7 @@ class SettingsRepositoryTest {
         setOf(1L, 4L),
         true,
         LightDevice("hue-1", "Lamp"),
+        HueBridge("192.168.1.57", "key"),
         TemperatureUnit.Fahrenheit,
         DayOfWeek.SUNDAY,
       ),
@@ -44,6 +47,7 @@ class SettingsRepositoryTest {
     repository.setLocation(null)
     repository.setCalendarIds(null)
     repository.setLight(null)
+    repository.setHueBridge(null)
     repository.setFirstDayOfWeek(null)
     repository.setFollowLocation(false)
     repository.setShowHolidays(false)
