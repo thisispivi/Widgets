@@ -21,15 +21,18 @@ class HealthTest {
   @Test
   fun `active calories are used when there are any`() {
     val summary =
-      summarize(today, 6241, activeKcal = 312.4, totalKcal = 1900.0, Duration.ofMinutes(38))
+      summarize(
+        today,
+        HealthTotals(6241, Duration.ofMinutes(38), activeKcal = 312.4f, totalKcal = 1900f),
+      )
     assertEquals(HealthSummary("2026-11-13", 6241, 38, 312, caloriesAreTotal = false), summary)
   }
 
   @Test
   fun `without active calories the total stands in and says so`() {
-    val missing = summarize(today, 10, activeKcal = null, totalKcal = 1900.0, null)
+    val missing = summarize(today, HealthTotals(10, null, activeKcal = null, totalKcal = 1900f))
     assertEquals(HealthSummary("2026-11-13", 10, 0, 1900, caloriesAreTotal = true), missing)
-    val zero = summarize(today, 10, activeKcal = 0.0, totalKcal = 1900.0, null)
+    val zero = summarize(today, HealthTotals(10, null, activeKcal = 0f, totalKcal = 1900f))
     assertEquals(true, zero.caloriesAreTotal)
   }
 
@@ -37,7 +40,7 @@ class HealthTest {
   fun `no data at all is zeros, not total`() {
     assertEquals(
       HealthSummary("2026-11-13", 0, 0, 0, false),
-      summarize(today, null, null, null, null),
+      summarize(today, HealthTotals(null, null, null, null)),
     )
   }
 
@@ -45,10 +48,10 @@ class HealthTest {
   fun `the section renders all four states`() {
     render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Health)) {
-      onNode(hasContentDescriptionEqualTo("Connect Health Connect")).assertExists()
+      onNode(hasContentDescriptionEqualTo("Connect Samsung Health")).assertExists()
     }
-    render(SectionState.Error("Couldn't read Health Connect")) {
-      onNode(hasText("Couldn't read Health Connect")).assertExists()
+    render(SectionState.Error("Couldn't read Samsung Health")) {
+      onNode(hasText("Couldn't read Samsung Health")).assertExists()
     }
     render(
       SectionState.Ready(HealthSummary("2026-11-13", 6241, 38, 1900, caloriesAreTotal = true))

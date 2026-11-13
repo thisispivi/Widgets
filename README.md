@@ -24,7 +24,7 @@ it asks for, and setting up each widget section.
   dependency injection, and `app` / `feature` / `core` modules on the Now in
   Android model.
 - **Data**: Open-Meteo (Ktor and kotlinx.serialization), `CalendarContract`,
-  Health Connect, the Google Home APIs, and Preferences DataStore.
+  the Samsung Health Data SDK, the Google Home APIs, and Preferences DataStore.
 - **Background work**: WorkManager for refresh.
 - **Build system**: Gradle with Kotlin DSL, a version catalog, and convention
   plugins in `build-logic`.
@@ -45,8 +45,8 @@ build ([setup](./docs/SETUP-HOME-APIS.md)).
   day as chips in their calendar's color, the neighbouring months' days dimmed,
   from every calendar synced on the phone. Page months with the arrows; tap a
   day to open it in Google Calendar.
-- **Health**: today's steps, active time and calories from Health Connect,
-  which Samsung Health feeds.
+- **Health**: today's steps, active time and calories straight from Samsung
+  Health (needs its Data SDK in the build, see the [guide](./docs/GUIDE.md#health)).
 
 ### The app
 

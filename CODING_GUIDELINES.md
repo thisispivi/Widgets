@@ -181,7 +181,7 @@ that each need the others to be understood.
 
 ## 8. Data boundaries and validation
 
-- External data (Open-Meteo JSON, content providers, Health Connect records,
+- External data (Open-Meteo JSON, content providers, Samsung Health aggregates,
   Home API traits) is parsed **once, at the edge**, into a `core/model` or
   feature-internal type. Wire types are `@Serializable` and `internal`; nothing
   outside the source sees them.
@@ -423,8 +423,9 @@ accessibility at large font scales.
 
 ### Known gaps
 
-- `feature/smarthome/src/homeApis` is not compiled in CI (the SDK is a manual
-  download); the first local build with the SDK is its compile check.
+- `feature/smarthome/src/homeApis` and `feature/health/src/samsungHealth` are
+  not compiled in CI (both SDKs are manual downloads); a local build with the
+  SDK is their compile check.
 - At 6x6 the calendar's day cells are 48dp wide but shorter than 48dp: six week
   rows, the header and the other sections do not fit otherwise. The 4x5 layout
   is narrower than 48dp per column too.

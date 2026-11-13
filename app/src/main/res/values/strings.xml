@@ -13,14 +13,14 @@
     <string name="setup_weather_missing">Pick a place for the forecast</string>
     <string name="setup_calendar_ready">Every synced account is included</string>
     <string name="setup_calendar_missing">Calendar access is off</string>
-    <string name="setup_install">Install</string>
+    <string name="setup_fix">Fix</string>
     <string name="setup_light_sdk_missing">This build has no Google Home APIs SDK; see docs/SETUP-HOME-APIS.md</string>
     <string name="setup_light_not_granted">Google Home access is off</string>
     <string name="setup_light_choose">Pick the light to switch</string>
-    <string name="setup_health_unavailable">Health Connect is missing or needs an update</string>
-    <string name="setup_health_missing">Health Connect access is off</string>
-    <string name="setup_health_foreground">Refreshes only while the app is open: allow background access</string>
-    <string name="setup_health_ready">Steps, exercise and calories, refreshed every 30 minutes</string>
+    <string name="setup_health_sdk_missing">This build has no Samsung Health Data SDK; see docs/GUIDE.md</string>
+    <string name="setup_health_unavailable">Samsung Health is missing, needs an update, or its developer mode is off</string>
+    <string name="setup_health_missing">Samsung Health access is off</string>
+    <string name="setup_health_ready">Steps, active time and calories from Samsung Health, every 30 minutes</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_weather_location">Weather location</string>
