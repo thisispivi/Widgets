@@ -29,7 +29,7 @@ import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
-import dev.pivi.widgets.feature.smarthome.HomeAccess
+import dev.pivi.widgets.feature.smarthome.BridgeAccess
 import kotlinx.coroutines.launch
 
 /** Whether a section can show data, and if not, how bad it is. */
@@ -95,12 +95,8 @@ internal fun OnboardingRoute(
         onLight = {
           scope.launch {
             when (viewModel.light.access()) {
-              HomeAccess.NotGranted -> {
-                viewModel.light.requestPermissions()
-                viewModel.permissionsChanged()
-              }
-              HomeAccess.Granted -> onOpenLightPicker()
-              HomeAccess.SdkMissing -> Unit
+              BridgeAccess.NotPaired -> viewModel.pairLight(onOpenLightPicker)
+              BridgeAccess.Paired -> onOpenLightPicker()
             }
           }
         },

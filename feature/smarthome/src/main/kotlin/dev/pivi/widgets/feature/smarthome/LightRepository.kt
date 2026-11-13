@@ -1,6 +1,5 @@
 package dev.pivi.widgets.feature.smarthome
 
-import androidx.activity.ComponentActivity
 import dev.pivi.widgets.core.common.catchingCancellable
 import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.core.datastore.SnapshotStore
@@ -10,6 +9,7 @@ import dev.pivi.widgets.core.model.SectionState
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -35,9 +35,9 @@ public data class LightState(
 )
 
 /**
- * The light in settings, through the Google Home APIs. The Hue bulb is a cloud-to-cloud device, so
- * a command can take seconds: the widget switches at once (optimistic), the command runs with a
- * 5-second limit, and a failure reverts the switch and marks the light unavailable.
+ * The light in settings, through the Hue Bridge on the home network. The widget switches at once
+ * (optimistic), the command runs with a 5-second limit, and a failure (away from home, bridge off)
+ * reverts the switch and marks the light unavailable.
  */
 @Singleton
 public class LightRepository
@@ -57,30 +57,38 @@ internal constructor(
       _ ->
       val device = settings.light
       when {
-        device == null || control.access() != HomeAccess.Granted ->
+        device == null || control.access() != BridgeAccess.Paired ->
           SectionState.NeedsSetup(Section.Light)
         snapshot != null && snapshot.deviceId == device.id -> SectionState.Ready(snapshot)
         else -> SectionState.Loading
       }
     }
 
-  /** Where Home APIs access stands. */
-  public suspend fun access(): HomeAccess = control.access()
+  /** Where pairing with the Hue Bridge stands. */
+  public suspend fun access(): BridgeAccess = control.access()
 
-  /** Hooks the permission flow to [activity]; call it from `onCreate`. */
-  public fun register(activity: ComponentActivity) {
-    control.register(activity)
+  /**
+   * Pairs with the Hue Bridge. The owner presses its link button, then the app has about 30
+   * seconds; this keeps asking until then. `false` when the button was not pressed in time or no
+   * bridge was found.
+   */
+  public suspend fun pair(): Boolean {
+    repeat(PAIR_ATTEMPTS) {
+      if (catchingCancellable { control.pair() }.getOrNull() == true) {
+        recheck()
+        return true
+      }
+      delay(PAIR_INTERVAL)
+    }
+    return false
   }
-
-  /** Shows Google's permission screen. */
-  public suspend fun requestPermissions(): Boolean = control.requestPermissions().also { recheck() }
 
   /** Re-reads access for the widget. */
   public fun recheck() {
     checks.update { it + 1 }
   }
 
-  /** The devices the owner can pick from; the Home APIs do not expose Google Home favourites. */
+  /** The lights and rooms the owner can pick from. */
   public suspend fun devices(): Result<List<LightDevice>> = catchingCancellable {
     control.devices()
   }
@@ -94,7 +102,7 @@ internal constructor(
   /** Re-reads the light's state (hourly, and after every toggle). */
   public suspend fun refresh() {
     val device = settings.settings.first().light ?: return
-    if (control.access() != HomeAccess.Granted) return
+    if (control.access() != BridgeAccess.Paired) return
     val previous = current(device)
     val isOn =
       withTimeoutOrNull(TIMEOUT) { catchingCancellable { control.isOn(device.id) }.getOrNull() }
@@ -106,7 +114,7 @@ internal constructor(
 
   /**
    * Switches the light. [onOptimistic] runs after the new state is saved and before the command, so
-   * the widget can redraw without waiting for Google's cloud.
+   * the widget can redraw without waiting for the bridge.
    */
   public suspend fun toggle(onOptimistic: suspend () -> Unit) {
     val device = settings.settings.first().light ?: return
@@ -136,5 +144,7 @@ internal constructor(
   private companion object {
     const val KEY = "light"
     val TIMEOUT = 5.seconds
+    const val PAIR_ATTEMPTS = 30
+    val PAIR_INTERVAL = 1.seconds
   }
 }

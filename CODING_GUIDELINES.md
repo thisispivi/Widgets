@@ -252,7 +252,7 @@ that each need the others to be understood.
   with the reason; a failure is `Error` with a message the owner can act on.
 - Keep the last good snapshot when a refresh fails; show its age once it is
   stale instead of replacing it with an error.
-- Catch exceptions at the source boundary (network, provider, Home APIs) and
+- Catch exceptions at the source boundary (network, provider, Hue Bridge) and
   turn them into a state. Do not catch `CancellationException`.
 - Health data is never logged, not even in an exception message.
 
@@ -423,9 +423,8 @@ accessibility at large font scales.
 
 ### Known gaps
 
-- `feature/smarthome/src/homeApis` and `feature/health/src/samsungHealth` are
-  not compiled in CI (both SDKs are manual downloads); a local build with the
-  SDK is their compile check.
+- `feature/health/src/samsungHealth` is not compiled in CI (the SDK is a
+  manual download); a local build with the SDK is its compile check.
 - At 6x6 the calendar's day cells are 48dp wide but shorter than 48dp: six week
   rows, the header and the other sections do not fit otherwise. The 4x5 layout
   is narrower than 48dp per column too.

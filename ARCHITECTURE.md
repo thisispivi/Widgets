@@ -16,7 +16,7 @@ flowchart TD
     weather["weather<br/>Open-Meteo"]
     calendar["calendar<br/>CalendarContract"]
     health["health<br/>Samsung Health Data SDK"]
-    smarthome["smarthome<br/>Google Home APIs"]
+    smarthome["smarthome<br/>Hue Bridge, local API"]
   end
 
   subgraph core
@@ -89,14 +89,15 @@ local `.aar`) and `app` packages it with Gson and the parcelize runtime it needs
 otherwise `src/noSamsungHealth/kotlin` reports "SDK missing". The summary logic
 and the section are shared and tested.
 
-## Two builds of `feature/smarthome`
+## The light
 
-The Google Home APIs SDK is a manual download. When
-`third_party/home-apis/` holds it, the module compiles `src/homeApis/kotlin`;
-otherwise `src/noHomeApis/kotlin`, whose `HomeLightControl` reports "SDK
-missing". Everything else in the feature (the optimistic toggle, the timeout,
-the picker, the section) is shared and tested with a fake `LightControl`. See
-[docs/SETUP-HOME-APIS.md](./docs/SETUP-HOME-APIS.md).
+`feature/smarthome` talks to the Philips Hue Bridge over its local HTTP API:
+discovery through `discovery.meethue.com`, pairing with the bridge's link
+button, then lights and rooms by number. The bridge's address and key live in
+settings. Cleartext is allowed by the network security config, since the
+bridge's address is only known at runtime; every other host is HTTPS. The
+optimistic toggle, the timeout and the picker are tested with a fake
+`LightControl`, and the bridge's answers with recorded JSON.
 
 ## Where a module goes
 
@@ -156,4 +157,4 @@ violation Gradle cannot see; review catches it.
 | Section rendering tests with `glance-appwidget-testing` | [Glance: test your UI](https://developer.android.com/develop/ui/compose/glance/testing) |
 | Steps, active time and calories as Samsung Health aggregates them | [Samsung Health Data SDK: aggregate data](https://developer.samsung.com/health/data/guide/hello-sdk/aggregate-data.html) |
 | Calendar refresh on a content-URI trigger | [`Constraints.Builder.addContentUriTrigger`](https://developer.android.com/reference/androidx/work/Constraints.Builder) |
-| Light control through the Device & Structure APIs and the `OnOff` trait | [Google Home APIs for Android](https://developers.home.google.com/apis/android/overview) |
+| Light control through the bridge on the home network, no cloud | [Philips Hue: getting started](https://developers.meethue.com/develop/get-started-2/) |

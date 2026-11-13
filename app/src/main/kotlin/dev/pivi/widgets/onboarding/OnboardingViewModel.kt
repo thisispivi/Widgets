@@ -11,7 +11,7 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.health.HealthRepository
-import dev.pivi.widgets.feature.smarthome.HomeAccess
+import dev.pivi.widgets.feature.smarthome.BridgeAccess
 import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.refresh.RefreshScheduler
 import dev.pivi.widgets.widgets.WidgetRefresher
@@ -39,8 +39,11 @@ constructor(
 ) : ViewModel() {
   private val checks = MutableStateFlow(0)
 
+  /* While pairing, the light row says what to do on the bridge. */
+  private val pairing = MutableStateFlow(false)
+
   val rows: StateFlow<List<SetupRow>> =
-    combine(settings.settings, checks) { settings, _ ->
+    combine(settings.settings, checks, pairing) { settings, _, pairing ->
         listOf(
           settings.location?.let {
             SetupRow(Section.Weather, SetupStatus.Ready, it.name, string(R.string.setup_change))
@@ -67,7 +70,7 @@ constructor(
             )
           },
           healthRow(health.access()),
-          lightRow(light.access(), settings.light?.name),
+          lightRow(light.access(), settings.light?.name, pairing),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -86,22 +89,36 @@ constructor(
     return SetupRow(Section.Health, status, string(detail), fix?.let(::string))
   }
 
-  private fun lightRow(access: HomeAccess, chosen: String?): SetupRow {
+  private fun lightRow(access: BridgeAccess, chosen: String?, pairing: Boolean): SetupRow {
     val (status, detail, fix) =
       when {
-        access == HomeAccess.SdkMissing ->
-          Triple(SetupStatus.NotSetUp, string(R.string.setup_light_sdk_missing), null)
-        access == HomeAccess.NotGranted ->
+        pairing -> Triple(SetupStatus.Missing, string(R.string.setup_light_pairing), null)
+        access == BridgeAccess.NotPaired ->
           Triple(
             SetupStatus.Missing,
-            string(R.string.setup_light_not_granted),
-            R.string.setup_allow,
+            string(R.string.setup_light_not_paired),
+            R.string.setup_connect,
           )
         chosen == null ->
           Triple(SetupStatus.NotSetUp, string(R.string.setup_light_choose), R.string.setup_choose)
         else -> Triple(SetupStatus.Ready, chosen, R.string.setup_change)
       }
     return SetupRow(Section.Light, status, detail, fix?.let(::string))
+  }
+
+  /**
+   * Pairs with the Hue Bridge while the owner presses its link button, then opens the light picker
+   * through [onPaired].
+   */
+  fun pairLight(onPaired: () -> Unit) {
+    if (pairing.value) return
+    viewModelScope.launch {
+      pairing.value = true
+      val paired = light.pair()
+      pairing.value = false
+      permissionsChanged()
+      if (paired) onPaired()
+    }
   }
 
   /** Re-reads permission states. */

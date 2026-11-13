@@ -23,8 +23,17 @@ public data class WeatherLocation(
   val longitude: Double,
 )
 
-/** The light the widget toggles, as picked from the Google Home devices. */
+/** The light the widget toggles: a Hue light or a whole Hue room, as picked in settings. */
 public data class LightDevice(val id: String, val name: String)
+
+/**
+ * The paired Philips Hue Bridge.
+ *
+ * @property address its address on the home network, as discovery found it.
+ * @property key the application key the bridge issued when its link button was pressed. It lets any
+ *   device on the home network switch the lights, so it stays in the app's private storage.
+ */
+public data class HueBridge(val address: String, val key: String)
 
 /**
  * Every user setting.
@@ -43,6 +52,7 @@ public data class Settings(
   val calendarIds: Set<Long>? = null,
   val showHolidays: Boolean = false,
   val light: LightDevice? = null,
+  val hueBridge: HueBridge? = null,
   val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
   val firstDayOfWeek: DayOfWeek? = null,
 )
