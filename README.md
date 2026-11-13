@@ -33,7 +33,7 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: 1.0. Every section works; health needs the Samsung Health Data SDK in
+Status: 2.0. Every section works; health needs the Samsung Health Data SDK in
 the build ([guide](./docs/GUIDE.md#health)).
 
 ### Dashboard widget (6×6, resizable to 4×5)
