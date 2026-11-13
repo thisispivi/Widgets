@@ -40,6 +40,11 @@ internal fun Project.configureAndroid(extension: CommonExtension) {
      * already skips those checks; failing the build would only block on a library release.
      */
     lint.disable += "ObsoleteLintCustomCheck"
+    /*
+     * Asks Maven Central at build time, so any library release turns a green commit red. Dependabot
+     * proposes the updates instead.
+     */
+    lint.disable += setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion")
   }
   configureKotlin()
 }

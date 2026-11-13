@@ -406,6 +406,9 @@ The Kotlin compiler enforces explicit API mode. `.githooks/pre-commit` runs
   because a repository is a feature's whole public surface.
 - Lint `ObsoleteLintCustomCheck` is off: it fires on lint jars AndroidX ships
   against an older lint API, and lint already skips those checks.
+- Lint `NewerVersionAvailable`, `GradleDependency` and
+  `AndroidGradlePluginVersion` are off: they ask Maven at build time, so a
+  library release would fail an unchanged commit. Dependabot proposes updates.
 - Gradle's "no tests discovered" guard is off: Hilt generates test sources in
   every module it is applied to.
 - Robolectric runs SDK 36 (pinned in `core/testing`), behind `compileSdk`, with
