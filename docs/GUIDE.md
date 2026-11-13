@@ -49,7 +49,7 @@ Nothing is requested in the background.
 | Approximate location, all the time | Weather | Only when you tap "Follow my location": the hourly refresh moves the forecast to where the phone is. Picking a place by name needs nothing. |
 | Calendar | Calendar | Reads event titles and colors for the month grid. Nothing about the events leaves the phone. |
 | Samsung Health: steps and activity summary, read only | Health | Today's totals, refreshed while the app is closed. |
-| Hue Bridge (link button, once) | Light | Turns the chosen light or room on and off over the home Wi-Fi. |
+| Devices on your Wi-Fi (Android 17+), Hue Bridge link button once | Light | Turns the chosen light or room on and off over the home Wi-Fi. |
 
 ## Set up each section
 
@@ -100,8 +100,9 @@ leaves the phone.
 The light goes through your Philips Hue Bridge on the home Wi-Fi, without
 Google's or Philips' cloud, so a tap switches it at once.
 
-1. With the phone on the home Wi-Fi, open the setup screen and tap **Connect**
-   on the Light row.
+1. With the phone on the home Wi-Fi, open the setup screen and tap **Allow**
+   on the Light row: from Android 17 an app needs your consent to reach devices
+   on the home network. Then tap **Connect**.
 2. Within 30 seconds, press the round link button on top of the Hue Bridge.
    The row says when it is waiting for it.
 3. Pick a light or a whole room (a room switches all its lights together).

@@ -2,8 +2,14 @@ package dev.pivi.widgets.feature.smarthome
 
 import dev.pivi.widgets.core.model.LightDevice
 
-/** Whether the app is paired with a Hue Bridge. */
+/** Whether the app can reach and is paired with a Hue Bridge. */
 public enum class BridgeAccess {
+  /**
+   * Android 17+ blocks connections to devices on the home network until the owner allows it; the
+   * bridge then never answers.
+   */
+  NoLocalNetwork,
+
   /** No bridge yet, or it forgot this app: press its link button and pair. */
   NotPaired,
 

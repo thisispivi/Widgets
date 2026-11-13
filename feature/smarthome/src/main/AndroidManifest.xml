@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+: reaching the Hue Bridge on the home network needs the owner's consent. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- The Hue Bridge's local API is plain HTTP on the home network. -->
     <application android:networkSecurityConfig="@xml/network_security_config" />

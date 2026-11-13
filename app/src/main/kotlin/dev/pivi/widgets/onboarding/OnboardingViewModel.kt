@@ -93,6 +93,12 @@ constructor(
     val (status, detail, fix) =
       when {
         pairing -> Triple(SetupStatus.Missing, string(R.string.setup_light_pairing), null)
+        access == BridgeAccess.NoLocalNetwork ->
+          Triple(
+            SetupStatus.Missing,
+            string(R.string.setup_light_local_network),
+            R.string.setup_allow,
+          )
         access == BridgeAccess.NotPaired ->
           Triple(
             SetupStatus.Missing,

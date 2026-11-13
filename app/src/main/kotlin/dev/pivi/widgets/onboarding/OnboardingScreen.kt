@@ -30,6 +30,7 @@ import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.smarthome.BridgeAccess
+import dev.pivi.widgets.feature.smarthome.LOCAL_NETWORK_PERMISSION
 import kotlinx.coroutines.launch
 
 /** Whether a section can show data, and if not, how bad it is. */
@@ -78,6 +79,11 @@ internal fun OnboardingRoute(
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
       viewModel.permissionsChanged()
     }
+  val localNetwork =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      viewModel.permissionsChanged()
+      if (granted) viewModel.pairLight(onOpenLightPicker)
+    }
   val scope = rememberCoroutineScope()
   OnboardingScreen(
     rows = rows,
@@ -95,6 +101,7 @@ internal fun OnboardingRoute(
         onLight = {
           scope.launch {
             when (viewModel.light.access()) {
+              BridgeAccess.NoLocalNetwork -> localNetwork.launch(LOCAL_NETWORK_PERMISSION)
               BridgeAccess.NotPaired -> viewModel.pairLight(onOpenLightPicker)
               BridgeAccess.Paired -> onOpenLightPicker()
             }
