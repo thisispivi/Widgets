@@ -308,7 +308,7 @@ private const val PAGE_BUTTON = 32
 
 /*
  * Weekends stand out as in One UI: Sundays in a fixed red, the convention every calendar follows,
- * and Saturdays in the theme's primary color, so they match the wallpaper.
+ * and Saturdays in the theme's tertiary color: from the wallpaper, yet apart from Sunday and today.
  */
 private val Sunday = Color(0xFFF2574B)
 
@@ -316,7 +316,7 @@ private val Sunday = Color(0xFFF2574B)
 private fun weekdayColor(day: DayOfWeek): ColorProvider? =
   when (day) {
     DayOfWeek.SUNDAY -> ColorProvider(Sunday)
-    DayOfWeek.SATURDAY -> GlanceTheme.colors.primary
+    DayOfWeek.SATURDAY -> GlanceTheme.colors.tertiary
     else -> null
   }
 
