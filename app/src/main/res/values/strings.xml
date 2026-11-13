@@ -31,6 +31,8 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
+    <string name="settings_holidays">Public holidays</string>
+    <string name="settings_holidays_detail">Shows one holiday calendar, in the phone\'s language when there is one</string>
     <string name="settings_light">Light</string>
     <string name="settings_unit">Temperature unit</string>
     <string name="settings_first_day">First day of the week</string>

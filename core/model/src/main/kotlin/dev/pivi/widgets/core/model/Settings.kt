@@ -34,11 +34,14 @@ public data class LightDevice(val id: String, val name: String)
  * @property firstDayOfWeek `null` follows the locale.
  * @property followLocation the weather place follows the phone: each refresh replaces [location]
  *   with where the phone is.
+ * @property showHolidays the month grid includes one public-holidays calendar. Off by default:
+ *   every Google account subscribes to its own copy, so they would otherwise fill the grid.
  */
 public data class Settings(
   val location: WeatherLocation? = null,
   val followLocation: Boolean = false,
   val calendarIds: Set<Long>? = null,
+  val showHolidays: Boolean = false,
   val light: LightDevice? = null,
   val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
   val firstDayOfWeek: DayOfWeek? = null,

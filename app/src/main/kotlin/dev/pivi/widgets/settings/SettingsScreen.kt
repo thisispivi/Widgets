@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -61,6 +62,16 @@ internal fun SettingsRoute(
             )
           },
           modifier = Modifier.clickable(onClick = onOpenCalendars),
+        )
+      }
+      item {
+        ListItem(
+          headlineContent = { Text(stringResource(R.string.settings_holidays)) },
+          supportingContent = { Text(stringResource(R.string.settings_holidays_detail)) },
+          trailingContent = {
+            Switch(checked = settings.showHolidays, onCheckedChange = viewModel::setShowHolidays)
+          },
+          modifier = Modifier.clickable { viewModel.setShowHolidays(!settings.showHolidays) },
         )
       }
       item {

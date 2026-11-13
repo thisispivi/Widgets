@@ -66,9 +66,11 @@ forecast and, once it is over three hours old, says how old it is.
 
 Grant calendar access. Every account synced on the phone is included, Google
 accounts too; there is no separate sign-in. Each day shows up to three event
-titles with their calendar's color; a fourth turns the last line into "+N".
+titles with their calendar's color; more turn the last line into "+N more".
 **Settings → Calendars** picks which calendars count; by default every visible
-one does.
+one does. Public holidays are off by default; **Settings → Public holidays**
+turns on one holiday calendar, in the phone's language when there is one, even
+if several Google accounts subscribe to their own copy.
 
 ### Health
 

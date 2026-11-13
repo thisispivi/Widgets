@@ -11,6 +11,7 @@ import dev.pivi.widgets.core.common.catchingCancellable
 import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import dev.pivi.widgets.core.model.Settings
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
@@ -25,14 +26,26 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
-/** A calendar synced on the phone, for the picker. */
+/**
+ * A calendar synced on the phone, for the picker.
+ *
+ * @property feed the owner account; for a subscribed feed such as Google's public holidays it names
+ *   the feed, the same in every account that subscribes to it.
+ */
 public data class CalendarInfo(
   val id: Long,
   val name: String,
   val account: String,
   val color: Int,
   val visible: Boolean,
-)
+  val feed: String = "",
+) {
+  /** Google's public-holiday feeds, which the grid shows only on request and only once. */
+  val isHoliday: Boolean
+    get() = feed.endsWith(HOLIDAY_FEED)
+}
+
+private const val HOLIDAY_FEED = "#holiday@group.v.calendar.google.com"
 
 /**
  * Days with events, from every account synced on the phone through `CalendarContract`, so there is
@@ -69,7 +82,12 @@ internal constructor(
           val month = YearMonth.from(today).plusMonths(offset.toLong())
           val firstDay =
             settings.firstDayOfWeek ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek
-          monthGrid(month, firstDay, today, events(gridDays(month, firstDay), settings.calendarIds))
+          monthGrid(
+            month,
+            firstDay,
+            today,
+            events(gridDays(month, firstDay), shownCalendars(settings)),
+          )
         }
         .fold(
           onSuccess = { SectionState.Ready(it) },
@@ -77,8 +95,33 @@ internal constructor(
         )
     }
 
-  /** Every calendar on the phone. */
-  public suspend fun calendars(): List<CalendarInfo> =
+  /** Every calendar on the phone except public-holiday feeds, which have their own setting. */
+  public suspend fun calendars(): List<CalendarInfo> = allCalendars().filterNot { it.isHoliday }
+
+  /**
+   * The calendars the grid reads: the chosen ones (every visible one by default) without holiday
+   * feeds, plus at most one holiday feed. Each Google account subscribes to its own copy, so
+   * several would repeat every holiday; the one in the phone's language wins.
+   */
+  private suspend fun shownCalendars(settings: Settings): Set<Long> {
+    val all = allCalendars()
+    val regular =
+      all
+        .filter { !it.isHoliday && (settings.calendarIds?.contains(it.id) ?: it.visible) }
+        .map { it.id }
+    if (!settings.showHolidays) return regular.toSet()
+    val language = Locale.getDefault().language
+    val holiday =
+      all
+        .filter { it.isHoliday && it.visible }
+        .sortedWith(
+          compareByDescending<CalendarInfo> { it.feed.startsWith("$language.") }.thenBy { it.id }
+        )
+        .firstOrNull()
+    return (regular + listOfNotNull(holiday?.id)).toSet()
+  }
+
+  private suspend fun allCalendars(): List<CalendarInfo> =
     withContext(io) {
       if (!hasPermission()) return@withContext emptyList()
       context.contentResolver
@@ -90,6 +133,7 @@ internal constructor(
             CalendarContract.Calendars.ACCOUNT_NAME,
             CalendarContract.Calendars.CALENDAR_COLOR,
             CalendarContract.Calendars.VISIBLE,
+            CalendarContract.Calendars.OWNER_ACCOUNT,
           ),
           null,
           null,
@@ -123,6 +167,12 @@ internal constructor(
                     cursor.getInt(
                       cursor.getColumnIndexOrThrow(CalendarContract.Calendars.VISIBLE)
                     ) == 1,
+                  feed =
+                    cursor
+                      .getString(
+                        cursor.getColumnIndexOrThrow(CalendarContract.Calendars.OWNER_ACCOUNT)
+                      )
+                      .orEmpty(),
                 )
               )
             }
@@ -131,10 +181,9 @@ internal constructor(
         .orEmpty()
     }
 
-  /* `null` ids mean every visible calendar, which Instances can filter on itself. */
   private suspend fun events(
     days: ClosedRange<LocalDate>,
-    calendarIds: Set<Long>?,
+    calendarIds: Set<Long>,
   ): Map<LocalDate, List<CalendarEvent>> =
     withContext(io) {
       val zone = clock.zone
@@ -147,7 +196,6 @@ internal constructor(
             ContentUris.appendId(it, end.toInstant().toEpochMilli())
           }
           .build()
-      val selection = if (calendarIds == null) "${CalendarContract.Instances.VISIBLE} = 1" else null
       context.contentResolver
         .query(
           uri,
@@ -159,7 +207,7 @@ internal constructor(
             CalendarContract.Instances.TITLE,
             CalendarContract.Instances.DISPLAY_COLOR,
           ),
-          selection,
+          null,
           null,
           /* All-day events first, then by start, as calendar apps list a day. */
           "${CalendarContract.Instances.ALL_DAY} DESC, ${CalendarContract.Instances.BEGIN} ASC",
@@ -173,7 +221,7 @@ internal constructor(
           val colorColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.DISPLAY_COLOR)
           val byDay = mutableMapOf<LocalDate, MutableList<CalendarEvent>>()
           while (cursor.moveToNext()) {
-            if (calendarIds != null && cursor.getLong(calendarColumn) !in calendarIds) continue
+            if (cursor.getLong(calendarColumn) !in calendarIds) continue
             val event =
               CalendarEvent(
                 cursor.getString(titleColumn).orEmpty().ifBlank { untitled },

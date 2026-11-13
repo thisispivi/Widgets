@@ -41,7 +41,7 @@ public fun LightButton(state: SectionState<LightState>, modifier: GlanceModifier
       onClick = actionRunCallback<ToggleLightAction>(),
       contentDescription = description,
       modifier = modifier,
-      icon = DesignR.drawable.ic_lightbulb,
+      icon = DesignR.drawable.ic_light_bulb,
     )
   }
 }

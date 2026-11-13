@@ -24,6 +24,7 @@ class SettingsRepositoryTest {
     repository.setLocation(place)
     repository.setFollowLocation(true)
     repository.setCalendarIds(setOf(1L, 4L))
+    repository.setShowHolidays(true)
     repository.setLight(LightDevice("hue-1", "Lamp"))
     repository.setTemperatureUnit(TemperatureUnit.Fahrenheit)
     repository.setFirstDayOfWeek(DayOfWeek.SUNDAY)
@@ -32,6 +33,7 @@ class SettingsRepositoryTest {
         place,
         true,
         setOf(1L, 4L),
+        true,
         LightDevice("hue-1", "Lamp"),
         TemperatureUnit.Fahrenheit,
         DayOfWeek.SUNDAY,
@@ -44,6 +46,7 @@ class SettingsRepositoryTest {
     repository.setLight(null)
     repository.setFirstDayOfWeek(null)
     repository.setFollowLocation(false)
+    repository.setShowHolidays(false)
     assertEquals(
       Settings(temperatureUnit = TemperatureUnit.Fahrenheit),
       repository.settings.first(),

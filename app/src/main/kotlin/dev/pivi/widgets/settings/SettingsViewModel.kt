@@ -31,6 +31,8 @@ constructor(private val settings: SettingsRepository, private val refresher: Wid
 
   fun setFirstDay(day: DayOfWeek?) = save { settings.setFirstDayOfWeek(day) }
 
+  fun setShowHolidays(show: Boolean) = save { settings.setShowHolidays(show) }
+
   private fun save(block: suspend () -> Unit) {
     viewModelScope.launch {
       block()

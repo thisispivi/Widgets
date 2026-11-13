@@ -8,7 +8,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -33,6 +32,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
@@ -194,7 +194,7 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
     Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
     /* As many chips as a 6x6 week row holds; past that the last line says more are hidden. */
     val shown = if (day.events.size > MAX_EVENTS) day.events.take(MAX_EVENTS - 1) else day.events
-    shown.forEach { EventChip(it) }
+    shown.forEach { EventLine(it) }
     if (day.events.size > MAX_EVENTS) {
       Text(
         text =
@@ -214,31 +214,30 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
   }
 }
 
-/* Filled with the event's own color, like Google Calendar's month widget; dark text on light fills. */
+/* The event's own color as a bar, like the calendar apps, so the title stays readable on glass. */
 @Composable
-private fun EventChip(event: CalendarEvent) {
-  val fill = Color(event.color)
-  Box(modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp)) {
+private fun EventLine(event: CalendarEvent) {
+  Row(
+    modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(
+      modifier =
+        GlanceModifier.width(3.dp)
+          .height(13.dp)
+          .background(ColorProvider(Color(event.color)))
+          .cornerRadius(2.dp)
+    ) {}
     Text(
       text = event.title,
-      style =
-        TextStyle(
-          color = ColorProvider(if (fill.luminance() > LIGHT_FILL) Color.Black else Color.White),
-          fontSize = WidgetTokens.tiny,
-          fontWeight = FontWeight.Medium,
-        ),
-      modifier =
-        GlanceModifier.fillMaxWidth()
-          .background(ColorProvider(fill))
-          .cornerRadius(4.dp)
-          .padding(horizontal = 3.dp),
+      style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = WidgetTokens.tiny),
+      modifier = GlanceModifier.padding(start = 3.dp),
       maxLines = 1,
     )
   }
 }
 
 private const val MAX_EVENTS = 4
-private const val LIGHT_FILL = 0.5f
 
 private val MonthTitle = DateTimeFormatter.ofPattern("LLLL yyyy")
 

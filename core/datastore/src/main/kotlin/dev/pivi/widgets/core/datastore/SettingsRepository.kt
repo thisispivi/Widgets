@@ -40,6 +40,11 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     store.edit { it.putOrRemove(CalendarIds, ids?.mapTo(mutableSetOf()) { id -> id.toString() }) }
   }
 
+  /** Whether the month grid shows public holidays. */
+  public suspend fun setShowHolidays(show: Boolean) {
+    store.edit { it[ShowHolidays] = show }
+  }
+
   /** Sets the light the widget toggles, or clears it. */
   public suspend fun setLight(device: LightDevice?) {
     store.edit {
@@ -64,6 +69,7 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     val LocationLongitude = doublePreferencesKey("location_longitude")
     val FollowLocation = booleanPreferencesKey("follow_location")
     val CalendarIds = stringSetPreferencesKey("calendar_ids")
+    val ShowHolidays = booleanPreferencesKey("show_holidays")
     val LightId = stringPreferencesKey("light_id")
     val LightName = stringPreferencesKey("light_name")
     val Unit = stringPreferencesKey("temperature_unit")
@@ -83,6 +89,7 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
           },
         followLocation = this[FollowLocation] ?: false,
         calendarIds = this[CalendarIds]?.mapNotNullTo(mutableSetOf()) { it.toLongOrNull() },
+        showHolidays = this[ShowHolidays] ?: false,
         light = lightId?.let { LightDevice(it, this[LightName].orEmpty()) },
         /* A value from a newer build that this one does not know falls back to the default. */
         temperatureUnit =

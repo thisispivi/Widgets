@@ -108,5 +108,6 @@ docs/                The user guide
 
 ## Credits
 
-Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Icons are
-[Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Weather, health
+and light pictures are [Fluent Emoji Flat](https://github.com/microsoft/fluentui-emoji)
+(MIT); controls use [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).

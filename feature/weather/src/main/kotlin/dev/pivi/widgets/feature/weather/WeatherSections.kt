@@ -59,7 +59,11 @@ public fun WeatherHeader(
       horizontalAlignment = Alignment.End,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        WidgetIcon(report.condition.icon(report.isDay), size = WidgetTokens.displayIcon)
+        WidgetIcon(
+          report.condition.icon(report.isDay),
+          size = WidgetTokens.displayIcon,
+          color = null,
+        )
         Spacer(GlanceModifier.width(6.dp))
         Text(
           text = report.unit.format(report.temperature),
@@ -110,15 +114,15 @@ private fun TemperatureUnit.format(celsius: Double): String =
 private fun WeatherCondition.icon(isDay: Boolean): Int =
   when (this) {
     WeatherCondition.Clear ->
-      if (isDay) DesignR.drawable.ic_sunny else DesignR.drawable.ic_clear_night
+      if (isDay) DesignR.drawable.ic_w_sunny else DesignR.drawable.ic_w_clear_night
     WeatherCondition.PartlyCloudy ->
-      if (isDay) DesignR.drawable.ic_partly_cloudy_day else DesignR.drawable.ic_partly_cloudy_night
-    WeatherCondition.Cloudy -> DesignR.drawable.ic_cloud
-    WeatherCondition.Fog -> DesignR.drawable.ic_foggy
-    WeatherCondition.Drizzle,
-    WeatherCondition.Rain -> DesignR.drawable.ic_rainy
-    WeatherCondition.Snow -> DesignR.drawable.ic_weather_snowy
-    WeatherCondition.Thunderstorm -> DesignR.drawable.ic_thunderstorm
+      if (isDay) DesignR.drawable.ic_w_partly_cloudy else DesignR.drawable.ic_w_cloud
+    WeatherCondition.Cloudy -> DesignR.drawable.ic_w_cloud
+    WeatherCondition.Fog -> DesignR.drawable.ic_w_fog
+    WeatherCondition.Drizzle -> DesignR.drawable.ic_w_drizzle
+    WeatherCondition.Rain -> DesignR.drawable.ic_w_rain
+    WeatherCondition.Snow -> DesignR.drawable.ic_w_snow
+    WeatherCondition.Thunderstorm -> DesignR.drawable.ic_w_thunderstorm
   }
 
 private fun WeatherCondition.label(): Int =

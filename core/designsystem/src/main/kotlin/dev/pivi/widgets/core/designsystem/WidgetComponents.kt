@@ -68,34 +68,39 @@ public fun SectionCard(
 }
 
 /**
- * A Material Symbols drawable tinted with a theme role. Decorative: the tappable container carries
- * the description.
+ * An icon. Material Symbols controls (`ic_settings`, the chevrons) are tinted with a theme role;
+ * the colored Fluent Emoji Flat pictures (`ic_w_*`, `ic_h_*`) pass `color = null` and keep their
+ * own colors. Decorative: the tappable container carries the description.
  */
 @Composable
 public fun WidgetIcon(
   @DrawableRes icon: Int,
   modifier: GlanceModifier = GlanceModifier,
   size: Dp = WidgetTokens.icon,
-  color: ColorProvider = GlanceTheme.colors.onSurface,
+  color: ColorProvider? = GlanceTheme.colors.onSurface,
 ) {
   Image(
     provider = ImageProvider(icon),
     contentDescription = null,
-    colorFilter = ColorFilter.tint(color),
+    colorFilter = color?.let { ColorFilter.tint(it) },
     modifier = modifier.size(size),
   )
 }
 
-/** An icon followed by text. The icon is decorative; describe the row on its container. */
+/**
+ * An icon followed by text. The icon is decorative; describe the row on its container. A [colored]
+ * icon keeps its own colors instead of taking the text's.
+ */
 @Composable
 public fun IconText(
   @DrawableRes icon: Int,
   text: String,
   modifier: GlanceModifier = GlanceModifier,
   style: TextStyle = bodyStyle(),
+  colored: Boolean = false,
 ) {
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-    WidgetIcon(icon, color = style.color)
+    WidgetIcon(icon, color = if (colored) null else style.color)
     Spacer(GlanceModifier.width(6.dp))
     Text(text = text, style = style, maxLines = 1)
   }
@@ -132,7 +137,7 @@ public fun ToggleChip(
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       if (icon != null) {
-        WidgetIcon(icon, color = content)
+        WidgetIcon(icon, color = null)
         Spacer(GlanceModifier.width(6.dp))
       }
       Text(
@@ -208,4 +213,4 @@ private fun setupLabel(section: Section): Int =
   }
 
 /* Matches the radius in `glass_card.xml`, so the clip follows the drawn rim. */
-private val CARD_RADIUS = 18.dp
+internal val CARD_RADIUS = 18.dp

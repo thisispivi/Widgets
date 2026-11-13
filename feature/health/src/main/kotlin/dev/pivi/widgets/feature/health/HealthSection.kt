@@ -42,12 +42,18 @@ public fun HealthSection(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        IconText(DesignR.drawable.ic_directions_walk, steps, GlanceModifier.defaultWeight())
-        IconText(DesignR.drawable.ic_timer, minutes, GlanceModifier.defaultWeight())
+        IconText(DesignR.drawable.ic_h_steps, steps, GlanceModifier.defaultWeight(), colored = true)
         IconText(
-          DesignR.drawable.ic_local_fire_department,
+          DesignR.drawable.ic_h_active,
+          minutes,
+          GlanceModifier.defaultWeight(),
+          colored = true,
+        )
+        IconText(
+          DesignR.drawable.ic_h_calories,
           calories,
           GlanceModifier.defaultWeight(),
+          colored = true,
         )
       }
     }
