@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="light_on">%1$s on</string>
+    <string name="light_off">%1$s off</string>
+    <string name="light_unavailable">%1$s unavailable</string>
+    <string name="light_turn_on">Turn %1$s on</string>
+    <string name="light_turn_off">Turn %1$s off</string>
+    <string name="light_picker_title">Light</string>
+    <string name="light_picker_hint">Pick the light the widget switches. Google Home favourites are not visible to other apps, so every on/off device is listed.</string>
+    <string name="light_picker_failed">Couldn\'t load the devices from Google Home</string>
+</resources>

@@ -1,0 +1,117 @@
+name: Release
+
+# versionName in gradle.properties drives releases (see AGENTS.md). Pull
+# requests must bump it when code changes. When CI passes on main and the
+# version has no tag yet, this workflow builds the signed APK, tags the version,
+# and publishes the GitHub release with the APK attached. Nothing is committed
+# back to main.
+#
+# Secrets: RELEASE_KEYSTORE_BASE64 (the keystore, base64), RELEASE_KEYSTORE_PASSWORD,
+# RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD. Every release must use the same key or
+# the phone refuses the update. Optional RELEASE_TOKEN (a fine-grained token with
+# Contents: write) publishes releases as you instead of github-actions.
+
+on:
+  pull_request:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+env:
+  VERSION_FILE: gradle.properties
+
+jobs:
+  version-bump:
+    name: Version bump
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a version bump when code changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # docs, test, ci, style, build, and chore pull requests ship nothing; chore(deps) does.
+          if ! grep -qE '^chore\(deps\)' <<< "$TITLE" && grep -qE '^(docs|test|ci|style|build|chore)(\([^)]*\))?:' <<< "$TITLE"; then
+            echo "\"$TITLE\" needs no release."; exit 0
+          fi
+          version() { git show "$1:$VERSION_FILE" | sed -n 's/^versionName=//p'; }
+          code=$(git diff --name-only "$BASE" HEAD | grep -vE '(\.md$|^docs/|^\.github/|^\.claude/|^\.githooks/|^LICENSE$)' || true)
+          if [ -z "$code" ]; then echo "Only docs, CI, or agent files changed: no bump needed."; exit 0; fi
+          base=$(version "$BASE"); head=$(version HEAD)
+          if [ "$head" = "$base" ] || [ "$(printf '%s\n' "$base" "$head" | sort -V | tail -n1)" != "$head" ]; then
+            echo "::error file=$VERSION_FILE::Code changed but the version did not go up ($base -> $head). Bump major, minor, or patch as AGENTS.md describes."
+            exit 1
+          fi
+          echo "Version $base -> $head"
+
+  release:
+    name: Publish release
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Decide whether this version is new
+        id: version
+        run: |
+          version=$(sed -n 's/^versionName=//p' "$VERSION_FILE")
+          if [ -z "$version" ]; then echo "::error file=$VERSION_FILE::No versionName found"; exit 1; fi
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::notice::$tag is already released. Bump versionName in $VERSION_FILE to publish a new release."
+            exit 0
+          fi
+          latest=$(git tag --list 'v*' --sort=-version:refname | head -n1)
+          if [ -n "$latest" ] && [ "$(printf '%s\n' "${latest#v}" "$version" | sort -V | tail -n1)" != "$version" ]; then
+            echo "::error file=$VERSION_FILE::Version $version is older than the latest tag $latest"
+            exit 1
+          fi
+          echo "new=true" >> "$GITHUB_OUTPUT"
+      - if: steps.version.outputs.new == 'true'
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - if: steps.version.outputs.new == 'true'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Build the signed APK
+        if: steps.version.outputs.new == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::RELEASE_KEYSTORE_BASE64 is not set; see docs/GUIDE.md"; exit 1; fi
+          export RELEASE_KEYSTORE="$RUNNER_TEMP/release.jks"
+          base64 -d <<< "$KEYSTORE_BASE64" > "$RELEASE_KEYSTORE"
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/pivi-widgets-${{ steps.version.outputs.tag }}.apk"
+      - name: Tag and publish the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" --generate-notes "$RUNNER_TEMP/pivi-widgets-$TAG.apk"

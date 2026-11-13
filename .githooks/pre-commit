@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Formatting is the only check fast enough to run on every commit; the full
+# suite runs on push.
+./gradlew spotlessCheck --quiet

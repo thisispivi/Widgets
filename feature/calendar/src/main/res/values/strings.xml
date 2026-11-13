@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_error">Couldn\'t read the calendar</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_this_month">Back to this month</string>
+    <string name="calendar_untitled">(No title)</string>
+    <plurals name="calendar_more">
+        <item quantity="one">+%1$d more</item>
+        <item quantity="other">+%1$d more</item>
+    </plurals>
+    <string name="calendar_picker_title">Calendars</string>
+    <string name="calendar_picker_all">Every visible calendar</string>
+</resources>

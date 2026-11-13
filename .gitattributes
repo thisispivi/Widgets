@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Shell scripts must keep LF or their shebang breaks, including on Windows checkouts.
+gradlew text eol=lf
+.githooks/* text eol=lf
+*.bat text eol=crlf
+*.jar binary

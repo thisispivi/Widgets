@@ -1,0 +1,43 @@
+# Overrides on top of detekt's default config (buildUponDefaultConfig = true).
+# Each entry says why it differs from the default.
+
+comments:
+  # CODING_GUIDELINES.md requires a KDoc on every public declaration.
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+  # Off: it also demands KDoc on enum entries and on data-class properties whose name says it
+  # all. Non-obvious properties get an @property line in the class KDoc instead (by review).
+  UndocumentedPublicProperty:
+    active: false
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by Compose convention.
+    ignoreAnnotated: ["Composable"]
+
+
+complexity:
+  # A repository is the feature's whole public surface (CODING_GUIDELINES §3), so it is wide by
+  # design; splitting it would add the "manager" classes §2 rules out.
+  TooManyFunctions:
+    thresholdInClasses: 16
+  # Compose layout reads top to bottom; split by CODING_GUIDELINES §6, not by line count.
+  LongMethod:
+    ignoreAnnotated: ["Composable"]
+  # Screens take their state plus one lambda per event, and Hilt constructors take their
+  # dependencies; both are the pattern, not a smell.
+  LongParameterList:
+    ignoreAnnotated: ["Composable", "Inject", "AssistedInject"]
+
+style:
+  UnusedPrivateMember:
+    # Previews are private and only the IDE calls them.
+    ignoreAnnotated: ["Preview"]
+  MagicNumber:
+    # A named property already names the number.
+    ignorePropertyDeclaration: true
+  # A guard clause up front is clearer than nesting the rest of the function.
+  ReturnCount:
+    excludeGuardClauses: true
