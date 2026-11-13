@@ -1,0 +1,181 @@
+package dev.pivi.widgets.feature.calendar
+
+import android.Manifest
+import android.content.ContentUris
+import android.content.Context
+import android.content.pm.PackageManager
+import android.provider.CalendarContract
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.pivi.widgets.core.common.IoDispatcher
+import dev.pivi.widgets.core.common.catchingCancellable
+import dev.pivi.widgets.core.datastore.SettingsRepository
+import dev.pivi.widgets.core.model.Section
+import dev.pivi.widgets.core.model.SectionState
+import java.time.Clock
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.WeekFields
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+
+/** A calendar synced on the phone, for the picker. */
+public data class CalendarInfo(
+  val id: Long,
+  val name: String,
+  val account: String,
+  val color: Int,
+  val visible: Boolean,
+)
+
+/**
+ * Days with events, from every account synced on the phone through `CalendarContract`, so there is
+ * no Google sign-in. Months are read on demand; [invalidate] re-reads them after a calendar change
+ * or at midnight.
+ */
+@Singleton
+public class CalendarRepository
+@Inject
+internal constructor(
+  @param:ApplicationContext private val context: Context,
+  private val settings: SettingsRepository,
+  private val clock: Clock,
+  @param:IoDispatcher private val io: CoroutineDispatcher,
+) {
+  private val invalidations = MutableStateFlow(0)
+
+  /** Whether calendar access is granted; onboarding and the workers check it. */
+  public fun hasPermission(): Boolean =
+    context.checkSelfPermission(Manifest.permission.READ_CALENDAR) ==
+      PackageManager.PERMISSION_GRANTED
+
+  /** Re-reads every month being shown: events changed, or "today" moved. */
+  public fun invalidate() {
+    invalidations.update { it + 1 }
+  }
+
+  /** The month [offset] months from the current one. */
+  public fun month(offset: Int): Flow<SectionState<MonthGrid>> =
+    combine(settings.settings, invalidations) { settings, _ ->
+      if (!hasPermission()) return@combine SectionState.NeedsSetup(Section.Calendar)
+      catchingCancellable {
+          val today = LocalDate.now(clock)
+          val month = YearMonth.from(today).plusMonths(offset.toLong())
+          val firstDay =
+            settings.firstDayOfWeek ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek
+          monthGrid(month, firstDay, today, eventDays(month, settings.calendarIds))
+        }
+        .fold(
+          onSuccess = { SectionState.Ready(it) },
+          onFailure = { SectionState.Error(context.getString(R.string.calendar_error)) },
+        )
+    }
+
+  /** Every calendar on the phone. */
+  public suspend fun calendars(): List<CalendarInfo> =
+    withContext(io) {
+      if (!hasPermission()) return@withContext emptyList()
+      context.contentResolver
+        .query(
+          CalendarContract.Calendars.CONTENT_URI,
+          arrayOf(
+            CalendarContract.Calendars._ID,
+            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Calendars.ACCOUNT_NAME,
+            CalendarContract.Calendars.CALENDAR_COLOR,
+            CalendarContract.Calendars.VISIBLE,
+          ),
+          null,
+          null,
+          CalendarContract.Calendars.ACCOUNT_NAME,
+        )
+        ?.use { cursor ->
+          buildList {
+            while (cursor.moveToNext()) {
+              add(
+                CalendarInfo(
+                  id = cursor.getLong(cursor.getColumnIndexOrThrow(CalendarContract.Calendars._ID)),
+                  name =
+                    cursor
+                      .getString(
+                        cursor.getColumnIndexOrThrow(
+                          CalendarContract.Calendars.CALENDAR_DISPLAY_NAME
+                        )
+                      )
+                      .orEmpty(),
+                  account =
+                    cursor
+                      .getString(
+                        cursor.getColumnIndexOrThrow(CalendarContract.Calendars.ACCOUNT_NAME)
+                      )
+                      .orEmpty(),
+                  color =
+                    cursor.getInt(
+                      cursor.getColumnIndexOrThrow(CalendarContract.Calendars.CALENDAR_COLOR)
+                    ),
+                  visible =
+                    cursor.getInt(
+                      cursor.getColumnIndexOrThrow(CalendarContract.Calendars.VISIBLE)
+                    ) == 1,
+                )
+              )
+            }
+          }
+        }
+        .orEmpty()
+    }
+
+  /* `null` ids mean every visible calendar, which Instances can filter on itself. */
+  private suspend fun eventDays(month: YearMonth, calendarIds: Set<Long>?): Set<LocalDate> =
+    withContext(io) {
+      val zone = clock.zone
+      val begin = month.atDay(1).atStartOfDay(zone)
+      val end = month.plusMonths(1).atDay(1).atStartOfDay(zone)
+      val uri =
+        CalendarContract.Instances.CONTENT_URI.buildUpon()
+          .also {
+            ContentUris.appendId(it, begin.toInstant().toEpochMilli())
+            ContentUris.appendId(it, end.toInstant().toEpochMilli())
+          }
+          .build()
+      val selection = if (calendarIds == null) "${CalendarContract.Instances.VISIBLE} = 1" else null
+      context.contentResolver
+        .query(
+          uri,
+          arrayOf(
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.CALENDAR_ID,
+          ),
+          selection,
+          null,
+          null,
+        )
+        ?.use { cursor ->
+          val beginColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
+          val endColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.END)
+          val allDayColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.ALL_DAY)
+          val calendarColumn = cursor.getColumnIndexOrThrow(CalendarContract.Instances.CALENDAR_ID)
+          buildSet {
+            while (cursor.moveToNext()) {
+              if (calendarIds != null && cursor.getLong(calendarColumn) !in calendarIds) continue
+              daysCovered(
+                  cursor.getLong(beginColumn),
+                  cursor.getLong(endColumn),
+                  cursor.getInt(allDayColumn) == 1,
+                  zone,
+                )
+                .filterTo(this) { YearMonth.from(it) == month }
+            }
+          }
+        }
+        .orEmpty()
+    }
+}

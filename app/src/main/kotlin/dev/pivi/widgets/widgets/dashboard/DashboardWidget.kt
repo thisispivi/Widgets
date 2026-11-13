@@ -5,6 +5,8 @@ import android.content.Intent
 import android.provider.AlarmClock
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -24,22 +26,51 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.common.firstResolvable
 import dev.pivi.widgets.core.common.launchIntentFor
 import dev.pivi.widgets.core.designsystem.NeedsSetup
 import dev.pivi.widgets.core.designsystem.WidgetTokens
 import dev.pivi.widgets.core.model.Section
+import dev.pivi.widgets.core.model.SectionState
+import dev.pivi.widgets.feature.calendar.CalendarRepository
+import dev.pivi.widgets.feature.calendar.CalendarSection
+import dev.pivi.widgets.feature.weather.HOURLY_SLOTS
+import dev.pivi.widgets.feature.weather.HOURLY_SLOTS_NARROW
+import dev.pivi.widgets.feature.weather.HourlyStrip
+import dev.pivi.widgets.feature.weather.TomorrowRow
+import dev.pivi.widgets.feature.weather.WeatherHeader
+import dev.pivi.widgets.feature.weather.WeatherReport
+import dev.pivi.widgets.feature.weather.WeatherRepository
+import kotlinx.coroutines.flow.first
+
+/** The repositories the dashboard reads; Glance code cannot be injected, so it asks Hilt here. */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface DashboardEntryPoint {
+  fun weather(): WeatherRepository
+
+  fun calendar(): CalendarRepository
+}
+
+/** Every section's state at one moment. */
+internal data class DashboardState(val weather: SectionState<WeatherReport> = SectionState.Loading)
 
 /**
  * The 6x6 dashboard: header, hourly strip, tomorrow, month grid, and a footer with alarms and
@@ -55,11 +86,21 @@ public class DashboardWidget : GlanceAppWidget() {
   override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
-    provideContent { GlanceTheme { DashboardContent() } }
+    val entry = EntryPointAccessors.fromApplication<DashboardEntryPoint>(context)
+    provideContent {
+      val weather by entry.weather().state.collectAsState(SectionState.Loading)
+      GlanceTheme {
+        DashboardContent(DashboardState(weather)) { CalendarSection(entry.calendar(), it) }
+      }
+    }
   }
 
+  /* A single composition without effects, so the data is read up front. */
   override suspend fun providePreview(context: Context, widgetCategory: Int) {
-    provideContent { GlanceTheme { DashboardContent() } }
+    val entry = EntryPointAccessors.fromApplication<DashboardEntryPoint>(context)
+    val state = DashboardState(entry.weather().state.first())
+    val calendar = entry.calendar().month(0).first()
+    provideContent { GlanceTheme { DashboardContent(state) { CalendarSection(calendar, it) } } }
   }
 
   internal companion object {
@@ -74,11 +115,18 @@ public class DashboardWidget : GlanceAppWidget() {
   }
 }
 
-/** The dashboard layout for the current [LocalSize]. */
+/**
+ * The dashboard layout for the current [LocalSize]. Below 6x6 the tomorrow row goes first, then the
+ * hourly strip shrinks to five slots on the narrow layout.
+ */
 @Composable
-internal fun DashboardContent() {
+internal fun DashboardContent(
+  state: DashboardState,
+  calendar: @Composable (GlanceModifier) -> Unit,
+) {
   val size = LocalSize.current
   val tall = size.height >= DashboardWidget.Large.height
+  val wide = size.width >= DashboardWidget.Medium.width
   Column(
     modifier =
       GlanceModifier.fillMaxSize()
@@ -87,34 +135,43 @@ internal fun DashboardContent() {
         .cornerRadius(android.R.dimen.system_app_widget_background_radius)
         .padding(12.dp)
   ) {
-    Header()
+    Header(state)
     Gap()
-    NeedsSetup(Section.Weather, GlanceModifier.fillMaxWidth())
+    HourlyStrip(
+      state.weather,
+      if (wide) HOURLY_SLOTS else HOURLY_SLOTS_NARROW,
+      GlanceModifier.fillMaxWidth(),
+    )
     if (tall) {
       Gap()
-      NeedsSetup(Section.Weather, GlanceModifier.fillMaxWidth())
+      TomorrowRow(state.weather, GlanceModifier.fillMaxWidth())
     }
     Gap()
-    NeedsSetup(Section.Calendar, GlanceModifier.fillMaxWidth().defaultWeight())
+    calendar(GlanceModifier.fillMaxWidth().defaultWeight())
     Gap()
-    Row(modifier = GlanceModifier.fillMaxWidth()) {
-      NeedsSetup(Section.Alarms, GlanceModifier.defaultWeight())
-      Spacer(GlanceModifier.padding(start = WidgetTokens.gap))
-      NeedsSetup(Section.Health, GlanceModifier.defaultWeight())
+    Footer()
+  }
+}
+
+@Composable
+private fun Header(state: DashboardState) {
+  Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    Clock()
+    Spacer(GlanceModifier.defaultWeight())
+    Column(horizontalAlignment = Alignment.End) {
+      WeatherHeader(state.weather)
+      Gap()
+      NeedsSetup(Section.Light)
     }
   }
 }
 
 @Composable
-private fun Header() {
-  Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-    Clock()
-    Spacer(GlanceModifier.defaultWeight())
-    Column(horizontalAlignment = Alignment.End) {
-      NeedsSetup(Section.Weather)
-      Gap()
-      NeedsSetup(Section.Light)
-    }
+private fun Footer() {
+  Row(modifier = GlanceModifier.fillMaxWidth()) {
+    NeedsSetup(Section.Alarms, GlanceModifier.defaultWeight())
+    Spacer(GlanceModifier.width(WidgetTokens.gap))
+    NeedsSetup(Section.Health, GlanceModifier.defaultWeight())
   }
 }
 
@@ -133,7 +190,7 @@ private fun Clock() {
 }
 
 @Composable
-private fun Gap() {
+private fun ColumnScope.Gap() {
   Spacer(GlanceModifier.height(WidgetTokens.gap))
 }
 

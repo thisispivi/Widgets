@@ -7,6 +7,7 @@ import androidx.glance.text.Text
 import androidx.test.core.app.ApplicationProvider
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import kotlin.time.Duration.Companion.seconds
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,9 +41,10 @@ class SectionStateContentTest {
   private fun render(
     state: SectionState<String>,
     assertions: androidx.glance.appwidget.testing.unit.GlanceAppWidgetUnitTest.() -> Unit,
-  ) = runGlanceAppWidgetUnitTest {
-    setContext(ApplicationProvider.getApplicationContext())
-    provideComposable { SectionStateContent(state, Section.Calendar) { Text(it) } }
-    assertions()
-  }
+  ) =
+    runGlanceAppWidgetUnitTest(timeout = 10.seconds) {
+      setContext(ApplicationProvider.getApplicationContext())
+      provideComposable { SectionStateContent(state, Section.Calendar) { Text(it) } }
+      assertions()
+    }
 }

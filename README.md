@@ -34,8 +34,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: phase 2 of 7 (widget skeleton). The dashboard can be placed and shows the
-clock; every other section asks for setup until its phase lands.
+Status: phase 3 of 7. Clock, weather and calendar work; alarms, health and the
+light ask for setup until their phase lands.
 
 ### Dashboard widget (6×6, resizable to 4×5)
 

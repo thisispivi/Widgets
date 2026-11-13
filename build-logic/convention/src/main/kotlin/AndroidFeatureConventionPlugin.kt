@@ -19,6 +19,7 @@ public class AndroidFeatureConventionPlugin : Plugin<Project> {
         add("implementation", project(":core:datastore"))
         add("implementation", project(":core:designsystem"))
         add("implementation", project(":core:model"))
+        add("implementation", libs.findLibrary("androidx-activity-compose").get())
         add("implementation", libs.findLibrary("androidx-glance-appwidget").get())
         add("implementation", libs.findLibrary("androidx-hilt-lifecycle-viewmodel-compose").get())
         add("implementation", libs.findLibrary("androidx-lifecycle-runtime-compose").get())

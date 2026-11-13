@@ -14,12 +14,14 @@ public object DeepLinks {
   /** The alarm list. */
   public const val ALARMS: String = "$SCHEME://alarms"
 
-  /** The editor for one alarm; the nav graph appends `/{id}`. */
+  /** The editor for one alarm; the nav graph adds `?id=`. */
   public const val ALARM_EDITOR: String = "$SCHEME://alarm"
 
-  /** Onboarding for [section]. */
-  public fun onboarding(section: Section): String = "$ONBOARDING/${section.name}"
+  /**
+   * Onboarding for [section]; a query parameter, because type-safe routes put optional ones there.
+   */
+  public fun onboarding(section: Section): String = "$ONBOARDING?section=${section.name}"
 
   /** The editor for the alarm with [id]. */
-  public fun alarmEditor(id: Long): String = "$ALARM_EDITOR/$id"
+  public fun alarmEditor(id: Long): String = "$ALARM_EDITOR?id=$id"
 }

@@ -17,7 +17,22 @@ naming:
     # Composables are PascalCase by Compose convention.
     ignoreAnnotated: ["Composable"]
 
+
+complexity:
+  # Compose layout reads top to bottom; split by CODING_GUIDELINES §6, not by line count.
+  LongMethod:
+    ignoreAnnotated: ["Composable"]
+  # Screens take their state plus one lambda per event; that is the pattern, not a smell.
+  LongParameterList:
+    ignoreAnnotated: ["Composable"]
+
 style:
   UnusedPrivateMember:
     # Previews are private and only the IDE calls them.
     ignoreAnnotated: ["Preview"]
+  MagicNumber:
+    # A named property already names the number.
+    ignorePropertyDeclaration: true
+  # A guard clause up front is clearer than nesting the rest of the function.
+  ReturnCount:
+    excludeGuardClauses: true

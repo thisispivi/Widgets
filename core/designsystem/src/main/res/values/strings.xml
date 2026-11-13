@@ -6,4 +6,5 @@
     <string name="widget_setup_alarms">Set up alarms</string>
     <string name="widget_setup_health">Connect Health Connect</string>
     <string name="widget_setup_light">Set up the light</string>
+    <string name="navigate_back">Back</string>
 </resources>

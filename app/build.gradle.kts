@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.pivi.android.application)
   alias(libs.plugins.pivi.android.compose)
   alias(libs.plugins.pivi.hilt)
+  alias(libs.plugins.kotlin.serialization)
 }
 
 val appVersion = providers.gradleProperty("versionName").get()
@@ -36,6 +37,15 @@ dependencies {
   implementation(projects.core.datastore)
   implementation(projects.core.designsystem)
   implementation(projects.core.model)
+  implementation(projects.feature.alarms)
+  implementation(projects.feature.calendar)
+  implementation(projects.feature.health)
+  implementation(projects.feature.smarthome)
+  implementation(projects.feature.weather)
+  implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.androidx.navigation.compose)
+  implementation(libs.kotlinx.serialization.json)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.glance.appwidget)
   implementation(libs.androidx.hilt.work)
