@@ -1,6 +1,9 @@
 package dev.pivi.widgets.onboarding
 
 import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,8 +20,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +31,7 @@ import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.model.Section
+import dev.pivi.widgets.feature.alarms.AlarmBlocker
 
 /** Whether a section can show data, and if not, how bad it is. */
 internal enum class SetupStatus {
@@ -48,6 +54,7 @@ internal data class SetupRow(
 internal data class SetupActions(
   val onWeather: () -> Unit,
   val onCalendar: () -> Unit,
+  val onAlarms: () -> Unit,
 )
 
 /**
@@ -59,7 +66,9 @@ internal fun OnboardingRoute(
   highlighted: Section?,
   onOpenSettings: () -> Unit,
   onOpenWeatherLocation: () -> Unit,
+  onOpenAlarms: () -> Unit,
 ) {
+  val context = LocalContext.current
   val viewModel: OnboardingViewModel = hiltViewModel()
   val rows by viewModel.rows.collectAsStateWithLifecycle()
   /* Permissions change in system screens; re-check whenever the owner comes back. */
@@ -71,6 +80,10 @@ internal fun OnboardingRoute(
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
       viewModel.permissionsChanged()
     }
+  val notificationPermission =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+      viewModel.permissionsChanged()
+    }
   OnboardingScreen(
     rows = rows,
     highlighted = highlighted,
@@ -78,6 +91,24 @@ internal fun OnboardingRoute(
       SetupActions(
         onWeather = onOpenWeatherLocation,
         onCalendar = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) },
+        onAlarms = {
+          when (viewModel.alarmBlockers().firstOrNull()) {
+            AlarmBlocker.Notifications ->
+              notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            /* Only reported from Android 14, where this settings screen exists. */
+            AlarmBlocker.FullScreen ->
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+                context.startActivity(
+                  Intent(
+                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    "package:${context.packageName}".toUri(),
+                  )
+                )
+            AlarmBlocker.ExactAlarms ->
+              context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
+            null -> onOpenAlarms()
+          }
+        },
       ),
     onOpenSettings = onOpenSettings,
   )
@@ -137,7 +168,7 @@ private fun SetupActions.fix(section: Section): () -> Unit =
   when (section) {
     Section.Weather -> onWeather
     Section.Calendar -> onCalendar
-    Section.Alarms,
+    Section.Alarms -> onAlarms
     Section.Health,
     Section.Light -> {
       {}
@@ -165,7 +196,7 @@ private fun OnboardingScreenPreview() {
           SetupRow(Section.Calendar, SetupStatus.Missing, "Calendar access is off", "Allow"),
         ),
       highlighted = Section.Calendar,
-      actions = SetupActions({}, {}),
+      actions = SetupActions({}, {}, {}),
       onOpenSettings = {},
     )
   }

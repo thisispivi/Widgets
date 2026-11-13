@@ -14,6 +14,11 @@
     <string name="setup_weather_missing">Pick a place for the forecast</string>
     <string name="setup_calendar_ready">Every synced account is included</string>
     <string name="setup_calendar_missing">Calendar access is off</string>
+    <string name="setup_open">Open</string>
+    <string name="setup_alarms_ready">Alarms can ring over the lock screen</string>
+    <string name="setup_alarms_notifications">Alarms can\'t ring: notifications are off</string>
+    <string name="setup_alarms_full_screen">Alarms can\'t cover the lock screen: full-screen notifications are off</string>
+    <string name="setup_alarms_exact">Alarms can\'t ring on time: exact alarms are off</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_weather_location">Weather location</string>

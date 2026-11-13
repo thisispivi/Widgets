@@ -19,6 +19,10 @@ naming:
 
 
 complexity:
+  # A repository is the feature's whole public surface (CODING_GUIDELINES §3), so it is wide by
+  # design; splitting it would add the "manager" classes §2 rules out.
+  TooManyFunctions:
+    thresholdInClasses: 16
   # Compose layout reads top to bottom; split by CODING_GUIDELINES §6, not by line count.
   LongMethod:
     ignoreAnnotated: ["Composable"]

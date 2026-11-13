@@ -1,6 +1,7 @@
 package dev.pivi.widgets
 
 import android.app.Application
+import android.os.UserManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
@@ -28,6 +29,11 @@ public class PiviWidgetsApplication : Application(), Configuration.Provider {
 
   override fun onCreate() {
     super.onCreate()
+    /*
+     * Alarms start the process before the first unlock after a reboot, when WorkManager and
+     * DataStore files are still encrypted; the next start after unlock does this work.
+     */
+    if (!getSystemService(UserManager::class.java).isUserUnlocked) return
     scheduler.scheduleAll()
     scope.launch {
       refresher.refresh()

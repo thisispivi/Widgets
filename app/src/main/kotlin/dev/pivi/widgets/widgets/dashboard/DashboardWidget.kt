@@ -49,6 +49,9 @@ import dev.pivi.widgets.core.designsystem.NeedsSetup
 import dev.pivi.widgets.core.designsystem.WidgetTokens
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import dev.pivi.widgets.feature.alarms.AlarmRepository
+import dev.pivi.widgets.feature.alarms.AlarmSlot
+import dev.pivi.widgets.feature.alarms.AlarmsSection
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.calendar.CalendarSection
 import dev.pivi.widgets.feature.weather.HOURLY_SLOTS
@@ -67,10 +70,15 @@ internal interface DashboardEntryPoint {
   fun weather(): WeatherRepository
 
   fun calendar(): CalendarRepository
+
+  fun alarms(): AlarmRepository
 }
 
 /** Every section's state at one moment. */
-internal data class DashboardState(val weather: SectionState<WeatherReport> = SectionState.Loading)
+internal data class DashboardState(
+  val weather: SectionState<WeatherReport> = SectionState.Loading,
+  val alarms: SectionState<List<AlarmSlot>> = SectionState.Loading,
+)
 
 /**
  * The 6x6 dashboard: header, hourly strip, tomorrow, month grid, and a footer with alarms and
@@ -89,8 +97,9 @@ public class DashboardWidget : GlanceAppWidget() {
     val entry = EntryPointAccessors.fromApplication<DashboardEntryPoint>(context)
     provideContent {
       val weather by entry.weather().state.collectAsState(SectionState.Loading)
+      val alarms by entry.alarms().widgetState.collectAsState(SectionState.Loading)
       GlanceTheme {
-        DashboardContent(DashboardState(weather)) { CalendarSection(entry.calendar(), it) }
+        DashboardContent(DashboardState(weather, alarms)) { CalendarSection(entry.calendar(), it) }
       }
     }
   }
@@ -98,7 +107,7 @@ public class DashboardWidget : GlanceAppWidget() {
   /* A single composition without effects, so the data is read up front. */
   override suspend fun providePreview(context: Context, widgetCategory: Int) {
     val entry = EntryPointAccessors.fromApplication<DashboardEntryPoint>(context)
-    val state = DashboardState(entry.weather().state.first())
+    val state = DashboardState(entry.weather().state.first(), entry.alarms().widgetState.first())
     val calendar = entry.calendar().month(0).first()
     provideContent { GlanceTheme { DashboardContent(state) { CalendarSection(calendar, it) } } }
   }
@@ -149,7 +158,7 @@ internal fun DashboardContent(
     Gap()
     calendar(GlanceModifier.fillMaxWidth().defaultWeight())
     Gap()
-    Footer()
+    Footer(state)
   }
 }
 
@@ -167,9 +176,9 @@ private fun Header(state: DashboardState) {
 }
 
 @Composable
-private fun Footer() {
+private fun Footer(state: DashboardState) {
   Row(modifier = GlanceModifier.fillMaxWidth()) {
-    NeedsSetup(Section.Alarms, GlanceModifier.defaultWeight())
+    AlarmsSection(state.alarms, GlanceModifier.defaultWeight())
     Spacer(GlanceModifier.width(WidgetTokens.gap))
     NeedsSetup(Section.Health, GlanceModifier.defaultWeight())
   }
