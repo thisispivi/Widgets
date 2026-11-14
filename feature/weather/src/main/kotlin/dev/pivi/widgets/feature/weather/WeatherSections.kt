@@ -20,13 +20,13 @@ import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
 import dev.pivi.widgets.core.common.firstResolvable
 import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.designsystem.WidgetIcon
 import dev.pivi.widgets.core.designsystem.WidgetTokens
 import dev.pivi.widgets.core.designsystem.captionStyle
+import dev.pivi.widgets.core.designsystem.widgetTextStyle
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
 import dev.pivi.widgets.core.model.TemperatureUnit
@@ -69,7 +69,7 @@ public fun WeatherHeader(
         Spacer(GlanceModifier.width(6.dp))
         Text(
           text = report.unit.format(report.temperature),
-          style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = WidgetTokens.display),
+          style = widgetTextStyle(WidgetTokens.display),
           maxLines = 1,
         )
       }

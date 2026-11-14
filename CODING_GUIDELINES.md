@@ -169,8 +169,8 @@ that each need the others to be understood.
   flows in `provideGlance`; screens collect them through a `ViewModel` with
   `collectAsStateWithLifecycle`.
 - **Glance state** (`PreferencesGlanceStateDefinition`) holds only UI state
-  that belongs to one widget instance: the calendar month offset. Nothing that
-  two instances must agree on goes there.
+  that belongs to one widget instance: the calendar month offset and the
+  widget's `WidgetStyle`. Nothing that two instances must agree on goes there.
 - `WidgetRefresher` is the only caller of `GlanceAppWidget.updateAll`.
 - `provideContent` MUST NOT do network or Home API calls. Workers and
   `ActionCallback`s fetch; the widget only reads what was persisted.
@@ -220,9 +220,15 @@ that each need the others to be understood.
 ## 11. Theming
 
 - Colors come from dynamic color (`PiviTheme`, `GlanceTheme`). There is no
-  static palette. The widget's frosted glass is the dynamic neutral at a low
-  alpha (`core/designsystem/res/color*/glass_*.xml`); RemoteViews cannot blur
-  what is behind a widget, so translucency and a light rim carry the effect.
+  static palette. The widget panel is the dynamic neutral at the opacity its
+  `WidgetStyle` sets (`glassBackground`); its cards are the same neutral at a
+  low alpha with a light rim (`core/designsystem/res/color*/glass_*.xml`).
+  RemoteViews cannot blur what is behind a widget, so translucency carries the
+  effect.
+- Every widget composes inside `WidgetStyleTheme` and draws text with
+  `widgetTextStyle`, so the per-widget theme, accent, font and text size reach
+  every section. The only fixed colors are user data (`WidgetStyle.Accents`)
+  and brand colors with a comment saying why.
   Event colors come from the calendar, as the calendar apps show them.
 - Never hardcode a color in a composable or a layout. Use the theme's roles
   (`primary`, `onSurfaceVariant`…), so dark theme and the wallpaper work.

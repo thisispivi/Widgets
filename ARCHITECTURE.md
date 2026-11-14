@@ -46,10 +46,12 @@ flowchart TD
   up), `catchingCancellable`, the "first resolvable intent" helpers, and
   `RefreshWidgets`, the one interface a feature uses to ask the app to redraw.
 - **`core/designsystem`** holds the Compose theme (`PiviTheme`, `PiviTopBar`),
-  the widget tokens, and the Glance building blocks every section uses
+  the widget tokens, `WidgetStyle` (one placed widget's theme, accent,
+  opacity, font, text size, corners and parts, kept in its Glance state and
+  applied by `WidgetStyleTheme`), and the Glance building blocks every section uses
   (`SectionCard`, `IconText`, `ToggleChip`, `NeedsSetup`, and
   `SectionStateContent`, which renders the three non-ready states the same way
-  everywhere). The widget uses `GlanceTheme` with its dynamic defaults directly.
+  everywhere). An unchanged style keeps `GlanceTheme`'s dynamic defaults.
 - **`core/datastore`** holds `SettingsRepository` and `SnapshotStore`, the
   last good snapshot of weather, health and the light, each over its own
   Preferences DataStore file.
@@ -155,7 +157,7 @@ violation Gradle cannot see; review catches it.
 | UI layer + data layer, unidirectional data flow, repositories as the source of truth; the optional domain layer is skipped | [Guide to app architecture](https://developer.android.com/topic/architecture) |
 | `app` / `feature` / `core` modules, features never depending on each other | [Guide to Android app modularization](https://developer.android.com/topic/modularization) |
 | Convention plugins in an included `build-logic` build and a version catalog | [Now in Android `build-logic`](https://github.com/android/nowinandroid/tree/main/build-logic) |
-| Repositories persist snapshots and the widget collects them in `provideGlance`; Glance state only for per-instance UI state (the calendar month offset) | [Glance: manage state](https://developer.android.com/develop/ui/compose/glance/glance-app-widget#manage-state) |
+| Repositories persist snapshots and the widget collects them in `provideGlance`; Glance state only for per-instance UI state (the calendar month offset, the widget style) | [Glance: manage state](https://developer.android.com/develop/ui/compose/glance/glance-app-widget#manage-state) |
 | `Row`/`Column` child limit, month grid as rows of boxes, `SizeMode.Responsive` | [Glance: build UI](https://developer.android.com/develop/ui/compose/glance/build-ui), [Widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts) |
 | Taps run `ActionCallback`s that update the source and then the widget | [Glance: handle user interaction](https://developer.android.com/develop/ui/compose/glance/user-interaction) |
 | Section rendering tests with `glance-appwidget-testing` | [Glance: test your UI](https://developer.android.com/develop/ui/compose/glance/testing) |
