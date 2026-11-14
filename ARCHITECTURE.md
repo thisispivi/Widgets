@@ -10,7 +10,7 @@ the rules for writing the code itself are in
 
 ```mermaid
 flowchart TD
-  app["app<br/>Application, MainActivity, navigation, onboarding, settings,<br/>widgets, WidgetRefresher, RefreshScheduler and workers"]
+  app["app<br/>Application, MainActivity, navigation, gallery, accounts, settings,<br/>widgets, WidgetRefresher, RefreshScheduler and workers"]
 
   subgraph feature
     weather["weather<br/>Open-Meteo"]
@@ -120,7 +120,7 @@ optimistic toggle, the timeout and the picker are tested with a fake
 | Code for one data source                                   | that `feature`             |
 | Code two features need                                     | down to the right `core` module, never feature to feature |
 | A widget, its receiver, its `appwidget-provider` XML       | `app/widgets/<name>/`      |
-| Navigation, onboarding, anything that sees every feature   | `app`                      |
+| Navigation, the gallery, accounts, anything that sees every feature | `app`                      |
 
 A new widget is a `GlanceAppWidget` that reuses one or more sections and its
 receiver in `app/widgets/<name>/`, its `appwidget-provider` XML, its manifest

@@ -95,6 +95,10 @@ class HealthTest {
 
     override suspend fun requestAccess(activity: Activity) = Unit
 
+    override suspend fun disconnect(activity: Activity) {
+      access = HealthAccess.NotGranted
+    }
+
     override suspend fun totals(from: LocalDateTime, to: LocalDateTime): HealthTotals =
       HealthTotals(6241, Duration.ofMinutes(38), activeKcal = 312.4f)
   }

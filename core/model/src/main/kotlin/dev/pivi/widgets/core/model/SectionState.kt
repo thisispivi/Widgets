@@ -1,6 +1,9 @@
 package dev.pivi.widgets.core.model
 
-/** The widget sections, in the order onboarding lists them. Each one is fixed by its own row. */
+/**
+ * The widget sections, in the order the accounts screen lists them. Each one is fixed by its own
+ * row.
+ */
 public enum class Section {
   Weather,
   Calendar,
@@ -19,7 +22,9 @@ public sealed interface SectionState<out T> {
   /** The data to render. */
   public data class Ready<out T>(val value: T) : SectionState<T>
 
-  /** A permission or setting is missing; tapping the section opens onboarding on [section]. */
+  /**
+   * A permission or setting is missing; tapping the section opens the accounts screen on [section].
+   */
   public data class NeedsSetup(val section: Section) : SectionState<Nothing>
 
   /** Reading failed and there is no earlier snapshot to fall back to. */

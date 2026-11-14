@@ -128,7 +128,7 @@ constructor(
   private suspend fun api(method: String, path: String, body: String? = null): JsonElement {
     val bridge = settings.settings.first().hueBridge ?: error("Not paired with a Hue Bridge")
     val response = request(method, "http://${bridge.address}/api/${bridge.key}/$path", body)
-    /* A key the bridge no longer knows: forget it, so onboarding asks to pair again. */
+    /* A key the bridge no longer knows: forget it, so the accounts screen asks to pair again. */
     if (failureType(response) == UNAUTHORIZED) settings.setHueBridge(null)
     failure(response)?.let { error(it) }
     return response

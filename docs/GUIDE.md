@@ -52,7 +52,7 @@ Any section that shows "needs setup" opens the app on the step that fixes it.
 
 ## Permissions
 
-Each one is asked for on the setup screen, next to the section that needs it.
+Each one is asked for on the **Accounts** tab, next to the section that needs it.
 Nothing is requested in the background.
 
 | Permission | Section | Why |
@@ -128,7 +128,7 @@ leaves the phone.
 The light goes through your Philips Hue Bridge on the home Wi-Fi, without
 Google's or Philips' cloud, so a tap switches it at once.
 
-1. With the phone on the home Wi-Fi, open the setup screen and tap **Allow**
+1. With the phone on the home Wi-Fi, open the **Accounts** tab and tap **Allow**
    on the Light row: from Android 17 an app needs your consent to reach devices
    on the home network. Then tap **Connect**.
 2. Within 30 seconds, press the round link button on top of the Hue Bridge.
@@ -141,6 +141,16 @@ reached: the bulb switches at once and switches back, crossed out, after five
 seconds. A switch from the Hue remote or app shows up within 15 minutes, or
 straight away when you tap the bulb: a tap always reads the light first. If the bridge forgets the app (a reset, or the app removed
 in the Hue app), the Light row asks to connect again.
+
+## The app
+
+The app opens on **Widgets**: every widget drawn with your data, its size and
+what it shows. **Add to home screen** places it (the launcher asks to
+confirm), and **Customize** opens the style of each copy already placed.
+**Accounts** lists what the widgets read, with **Allow**, **Connect** or
+**Choose** to link it and **Clear**, **Manage**, **Disconnect** or **Forget
+bridge** to unlink it; a widget section that needs setup opens this tab on its
+row. **Settings** holds the rest.
 
 ## Customizing a widget
 

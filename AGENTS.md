@@ -14,7 +14,7 @@ drift apart.
 
 ## Repository layout
 
-- `app/` contains the application, `MainActivity`, navigation, onboarding,
+- `app/` contains the application, `MainActivity`, navigation, the gallery, accounts,
   settings, the background jobs under `refresh/`, and the widget receivers and
   compositions under `widgets/`.
 - `core/` contains the modules every feature may use: `model` (pure Kotlin),

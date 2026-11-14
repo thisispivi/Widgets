@@ -102,12 +102,18 @@ internal constructor(
         }
     }
 
-  /** Where the source in use stands; onboarding and the scheduler read it. */
+  /** Where the source in use stands; the accounts screen and the scheduler read it. */
   public suspend fun access(): HealthAccess = source().access()
 
   /** Asks the owner for access from [activity], then re-reads it for the widget. */
   public suspend fun requestAccess(activity: Activity) {
     source().requestAccess(activity)
+    recheck()
+  }
+
+  /** Gives back the access of the source in use, then re-reads it for the widget. */
+  public suspend fun disconnect(activity: Activity) {
+    source().disconnect(activity)
     recheck()
   }
 
