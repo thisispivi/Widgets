@@ -80,10 +80,16 @@ public data class WidgetStyle(
 
   /**
    * The calendar lines a day cell draws: [eventsPerDay] at the default text size, fewer as the text
-   * grows, since a week row's height does not grow with it.
+   * grows. Bigger text costs twice: each line is taller, and the header above the grid grows too,
+   * so the week rows shrink; the count falls with the square of the scale. On the phone 4 lines fit
+   * at 100 %, 3 at 115 % and 2 at 130 %.
    */
   public val eventLines: Int
-    get() = (eventsPerDay * DEFAULT_TEXT_SCALE / textScale).coerceIn(1, eventsPerDay)
+    get() =
+      (eventsPerDay * DEFAULT_TEXT_SCALE * DEFAULT_TEXT_SCALE / (textScale * textScale)).coerceIn(
+        1,
+        eventsPerDay,
+      )
 
   /** The choices the configuration screen offers. */
   public companion object {
