@@ -63,13 +63,12 @@ internal fun WidgetPanel(
   )
 }
 
-/*
- * The date and a ticking clock. TextClock ticks inside the launcher, so the widget never wakes the
- * app for the time. It is a RemoteViews view, outside Glance's text styles, so the style reaches
- * it through the RemoteViews setters; its font stays the system one, as RemoteViews cannot change
- * a typeface.
+/**
+ * The date over the time; tapping opens the clock app. TextClock ticks inside the launcher, so the
+ * widget never wakes the app for the time. It is a RemoteViews view, outside Glance's text styles,
+ * so the style reaches it through the RemoteViews setters; its font stays the system one, as
+ * RemoteViews cannot change a typeface.
  */
-/** The date over the time; tapping opens the clock app. */
 @Composable
 internal fun WidgetClock(style: WidgetStyle) {
   val context = LocalContext.current

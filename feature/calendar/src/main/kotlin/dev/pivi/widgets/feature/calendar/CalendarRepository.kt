@@ -95,6 +95,7 @@ internal constructor(
             firstDay,
             today,
             events(gridDays(month, firstDay), shownCalendars(settings)),
+            clock.zone,
           )
         }
         .fold(
@@ -112,7 +113,7 @@ internal constructor(
     val today = LocalDate.now(clock)
     val month = YearMonth.from(today).plusMonths(offset.toLong())
     return SectionState.Ready(
-      monthGrid(month, firstDayOfWeek ?: localeFirstDay(), today, events = null)
+      monthGrid(month, firstDayOfWeek ?: localeFirstDay(), today, events = null, clock.zone)
     )
   }
 
@@ -122,13 +123,13 @@ internal constructor(
    * The days with events from today through the next [AGENDA_DAYS] days, for the agenda widget.
    * Each event carries its start time on the day it begins.
    */
-  public fun agenda(): Flow<SectionState<List<CalendarDay>>> =
+  public fun agenda(): Flow<SectionState<Agenda>> =
     combine(settings.settings, invalidations) { settings, _ ->
       if (!hasPermission()) return@combine SectionState.NeedsSetup(Section.Calendar)
       catchingCancellable {
           val today = LocalDate.now(clock)
           val last = today.plusDays(AGENDA_DAYS - 1L)
-          agendaDays(today, last, events(today..last, shownCalendars(settings)))
+          Agenda(agendaDays(today, last, events(today..last, shownCalendars(settings))), clock.zone)
         }
         .fold(
           onSuccess = { SectionState.Ready(it) },

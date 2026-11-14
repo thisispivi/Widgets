@@ -83,6 +83,7 @@ public fun CalendarPickerRoute(onBack: () -> Unit) {
   CalendarPickerScreen(state, viewModel::setAllVisible, viewModel::toggle, onBack)
 }
 
+/** The phone's calendars with a checkbox each, and "every visible calendar" above them. */
 @Composable
 internal fun CalendarPickerScreen(
   state: PickerUiState,

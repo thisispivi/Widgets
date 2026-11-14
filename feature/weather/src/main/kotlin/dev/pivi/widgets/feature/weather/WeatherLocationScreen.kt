@@ -153,6 +153,7 @@ public fun WeatherLocationRoute(onBack: () -> Unit) {
   )
 }
 
+/** The place search, its results and "follow my location", for an already-collected [state]. */
 @Composable
 internal fun WeatherLocationScreen(
   state: LocationUiState,

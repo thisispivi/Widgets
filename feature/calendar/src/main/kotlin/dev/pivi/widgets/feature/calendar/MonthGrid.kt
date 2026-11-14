@@ -16,13 +16,22 @@ import java.time.ZoneOffset
  *   are there too, dimmed, as in Google Calendar's month view.
  * @property eventsLoaded `false` for the placeholder drawn right after a page turn, before the
  *   month's events are read; the section shows a loading bar meanwhile.
+ * @property zone the zone of the clock the grid was built with, which a tapped day opens in.
  */
 public data class MonthGrid(
   val month: YearMonth,
   val weekdays: List<DayOfWeek>,
   val weeks: List<List<CalendarDay>>,
+  val zone: ZoneId,
   val eventsLoaded: Boolean = true,
 )
+
+/**
+ * The coming week's busy days for the agenda.
+ *
+ * @property zone the zone of the clock the days were read with, which a tapped event opens in.
+ */
+public data class Agenda(val days: List<CalendarDay>, val zone: ZoneId)
 
 /**
  * One day cell, with its events in start order.
@@ -70,6 +79,7 @@ internal fun monthGrid(
   firstDayOfWeek: DayOfWeek,
   today: LocalDate,
   events: Map<LocalDate, List<CalendarEvent>>?,
+  zone: ZoneId,
 ): MonthGrid {
   val days = gridDays(month, firstDayOfWeek)
   val cells =
@@ -81,6 +91,7 @@ internal fun monthGrid(
     month,
     List(DAYS_IN_WEEK) { firstDayOfWeek.plus(it.toLong()) },
     cells.chunked(DAYS_IN_WEEK),
+    zone = zone,
     eventsLoaded = events != null,
   )
 }

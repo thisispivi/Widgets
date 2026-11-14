@@ -19,8 +19,8 @@ import dev.pivi.widgets.widgets.WidgetRefresher
  */
 
 /**
- * Weather, then the light's state and health, so opening the app shows everything fresh. A failed
- * fetch is not retried: the widget keeps the last snapshot and the next run tries again.
+ * Weather, then the light's state, health and mail, so opening the app shows everything fresh. A
+ * failed fetch is not retried: the widget keeps the last snapshot and the next run tries again.
  */
 @HiltWorker
 internal class HourlyRefreshWorker
@@ -63,7 +63,7 @@ constructor(
   }
 }
 
-/** Midnight: "today" moves, so the grid and the hourly strip redraw; then the next midnight. */
+/** Midnight: "today" moves, so the grid and the agenda redraw; then the next midnight. */
 @HiltWorker
 internal class MidnightWorker
 @AssistedInject

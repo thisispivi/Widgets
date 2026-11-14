@@ -1,2 +1,4 @@
 #!/usr/bin/env sh
+# Windows installs Python as `python`; elsewhere it is `python3`.
+python3 scripts/dead_code.py 2>/dev/null || python scripts/dead_code.py || exit 1
 ./gradlew check assembleDebug --quiet

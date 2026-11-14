@@ -17,8 +17,8 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import dev.pivi.widgets.core.designsystem.WidgetStyle
 import dev.pivi.widgets.core.designsystem.WidgetStyleTheme
 import dev.pivi.widgets.core.model.SectionState
+import dev.pivi.widgets.feature.calendar.Agenda
 import dev.pivi.widgets.feature.calendar.AgendaSection
-import dev.pivi.widgets.feature.calendar.CalendarDay
 import dev.pivi.widgets.widgets.WidgetPanel
 import dev.pivi.widgets.widgets.currentWidgetStyle
 import dev.pivi.widgets.widgets.widgetRepositories
@@ -59,6 +59,6 @@ public class AgendaWidget : GlanceAppWidget() {
 
 /** The agenda filling the panel. */
 @Composable
-internal fun AgendaContent(state: SectionState<List<CalendarDay>>) {
+internal fun AgendaContent(state: SectionState<Agenda>) {
   WidgetPanel(padding = 10.dp) { AgendaSection(state, GlanceModifier.fillMaxSize()) }
 }

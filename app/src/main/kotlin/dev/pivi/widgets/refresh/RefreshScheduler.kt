@@ -26,11 +26,11 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Every background job the app runs, in one place, so the battery cost is readable at a glance:
- * - hourly, on network: weather;
+ * - hourly, on network: weather, the light, the health totals and the inboxes;
  * - every 15 minutes, on Wi-Fi, once paired: the light's state, so a switch from the Hue remote or
  *   app shows up (the bridge cannot push to a widget, and 15 minutes is WorkManager's minimum);
  * - calendar: a content-URI trigger on events and instances, re-armed after each run;
- * - just after midnight: "today" moves on the calendar and the hourly strip;
+ * - just after midnight: "today" moves on the calendar and the agenda;
  * - every 30 minutes, once access is granted: the health totals;
  * - every 15 minutes, on network, while a Google account is linked: the inboxes, so new mail shows
  *   up about as soon as in Gmail's own widget (15 minutes is WorkManager's minimum).
@@ -105,9 +105,9 @@ constructor(
     )
   }
 
-  /*
-   * A content-URI trigger fires once, so each run re-arms the next one. APPEND_OR_REPLACE queues
-   * it behind the running worker instead of cancelling it.
+  /**
+   * Arms the calendar-change job. A content-URI trigger fires once, so each run re-arms the next
+   * one; APPEND_OR_REPLACE queues it behind the running worker instead of cancelling it.
    */
   internal fun scheduleCalendarTrigger(
     policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE
@@ -124,6 +124,10 @@ constructor(
     )
   }
 
+  /**
+   * Times the job for one minute past the next midnight in the clock's zone; a new zone or clock
+   * re-times it with REPLACE.
+   */
   internal fun scheduleMidnight(policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
     val nextMidnight = LocalDate.now(clock).plusDays(1).atStartOfDay(clock.zone).plusMinutes(1)
     val delay = Duration.between(clock.instant(), nextMidnight.toInstant())
