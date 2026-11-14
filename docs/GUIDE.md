@@ -43,6 +43,7 @@ deletes the app's settings.
    | Agenda | 4×3, down to 4×2 | the coming week's events, day by day |
    | Activity | 4×1 | today's steps, active time and calories |
    | Light switch | 1×1 | one tap switches the light |
+   | Gmail | 4×3, resizable | the inboxes of your linked Google accounts, each mail with its account's picture |
 
 3. Each one opens its style screen when placed (see
    [Customizing a widget](#customizing-a-widget)); skip it to keep the default
@@ -141,6 +142,41 @@ reached: the bulb switches at once and switches back, crossed out, after five
 seconds. A switch from the Hue remote or app shows up within 15 minutes, or
 straight away when you tap the bulb: a tap always reads the light first. If the bridge forgets the app (a reset, or the app removed
 in the Hue app), the Light row asks to connect again.
+
+### Mail
+
+The Gmail widget lists the inbox of every Google account you link, newest
+first, and puts the picture of the receiving account beside each mail, so
+mail to different accounts is told apart at a glance. Tap a mail to read it
+whole in the app; **Open Gmail** there opens it in Gmail. The pencil writes a
+new mail. It reads only: nothing is sent, deleted or marked from the widget.
+
+Link an account on the **Accounts** tab with **Link account**, pick it in the
+system's account list, and allow reading mail. **Add account** links another;
+**Unlink** removes one and deletes its stored mail from the phone. If Google
+asks for access again (a changed password, or a grant older than a week while
+the app is in testing), the Mail row says so; pick the account again.
+
+Google must know the app before it can ask for Gmail access. Once, in the
+[Google Cloud console](https://console.cloud.google.com/):
+
+1. Create a project and enable the **Gmail API**.
+2. Under **Google Auth Platform → Branding / Audience**, set up the consent
+   screen as **External**, leave it **In testing**, and add your own Google
+   accounts as **test users**.
+3. Under **Data access**, add the scopes `gmail.readonly` and
+   `userinfo.profile`.
+4. Under **Clients**, create an **Android** client for the package
+   `dev.pivi.widgets` with the SHA-1 of the signing key: the release key for
+   the GitHub APK, and the debug key (`./gradlew signingReport`) for local
+   builds.
+
+Gmail's read scope is restricted: an app in testing works for its test users
+only, and Google expires their grant after seven days, so the Mail row asks to
+allow it again about weekly. Publishing past testing needs Google's
+verification and a security assessment. Mail stays on the phone, in the app's
+private storage, is never logged, and is refreshed every 15 minutes on any
+network while an account is linked.
 
 ## The app
 

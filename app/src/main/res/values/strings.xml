@@ -83,6 +83,16 @@
     <string name="health_widget_description">Today\'s steps, active time and calories.</string>
     <string name="light_widget_label">Light switch</string>
     <string name="light_widget_description">One tap switches your Hue light.</string>
+    <string name="mail_widget_label">Gmail</string>
+    <string name="mail_widget_description">The inboxes of your Google accounts, each mail marked with its account\'s picture.</string>
+    <string name="section_mail">Mail</string>
+    <string name="setup_mail_missing">Link a Google account to see its mail</string>
+    <string name="setup_mail_ready">The inbox of each linked account</string>
+    <string name="setup_mail_sign_in">Allow access again: %1$s</string>
+    <string name="setup_mail_failed">Google refused the link. See the guide for the Gmail setup.</string>
+    <string name="accounts_link_account">Link account</string>
+    <string name="accounts_add_account">Add account</string>
+    <string name="accounts_unlink">Unlink</string>
     <string name="clock_widget_label">Clock and weather</string>
     <string name="clock_widget_description">The date, the time and the current weather.</string>
 

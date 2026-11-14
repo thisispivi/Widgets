@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- The reader's "Open in Gmail" checks for the Gmail app. -->
+    <queries>
+        <package android:name="com.google.android.gm" />
+    </queries>
+
+</manifest>

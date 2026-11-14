@@ -160,6 +160,7 @@ private fun setupLabel(section: Section): Int =
     Section.Calendar -> R.string.widget_setup_calendar
     Section.Health -> R.string.widget_setup_health
     Section.Light -> R.string.widget_setup_light
+    Section.Mail -> R.string.widget_setup_mail
   }
 
 /* Matches the radius in `glass_card.xml`, so the clip follows the drawn rim. */

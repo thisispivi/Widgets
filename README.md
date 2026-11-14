@@ -53,7 +53,10 @@ the build has its SDK and Health Connect otherwise ([guide](./docs/GUIDE.md#heal
 
 Each block also comes as its own widget: **Clock and weather** (4×2),
 **Weather** (2×2, more from 4×2), **Month** (4×4), **Agenda** for the coming
-week (4×3), **Activity** (4×1) and a 1×1 **Light switch**. Every widget can be
+week (4×3), **Activity** (4×1), a 1×1 **Light switch**, and **Gmail** (4×3):
+the inboxes of every linked Google account in one list, each mail marked with
+the receiving account's picture and readable whole in the app
+([setup](./docs/GUIDE.md#mail)). Every widget can be
 customized on its own: theme, accent, opacity, font, text size, corners and
 which blocks it shows.
 
@@ -115,7 +118,7 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 app/                 Application, MainActivity, gallery, accounts, widgets
 build-logic/         Gradle convention plugins
 core/                model, common, designsystem, datastore, testing
-feature/             weather, calendar, health, smarthome
+feature/             weather, calendar, health, smarthome, mail
 config/detekt/       detekt overrides
 docs/                The user guide
 ```

@@ -31,6 +31,7 @@ import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.model.DeepLinks
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.calendar.CalendarPickerRoute
+import dev.pivi.widgets.feature.mail.MailReaderRoute
 import dev.pivi.widgets.feature.smarthome.LightPickerRoute as LightPickerScreen
 import dev.pivi.widgets.feature.weather.WeatherLocationRoute
 import dev.pivi.widgets.gallery.GalleryRoute as GalleryScreenRoute
@@ -55,6 +56,9 @@ import kotlinx.serialization.Serializable
 
 /** The light setting. */
 @Serializable internal data object LightPickerRoute
+
+/** The mail reader on the message with Gmail id [id]; the mail widget's deep link. */
+@Serializable internal data class MailRoute(val id: String = "")
 
 /* The three tabs: the route to open, the class the back stack is matched by, title and icon. */
 private enum class Tab(val route: Any, val type: KClass<*>, val title: Int, val icon: Int) {
@@ -132,6 +136,9 @@ internal fun AppNavHost(navController: NavHostController) {
       composable<WeatherLocationRoute> { WeatherLocationRoute(onBack = back) }
       composable<CalendarPickerRoute> { CalendarPickerRoute(onBack = back) }
       composable<LightPickerRoute> { LightPickerScreen(onBack = back) }
+      composable<MailRoute>(deepLinks = listOf(navDeepLink<MailRoute>(basePath = DeepLinks.MAIL))) {
+        MailReaderRoute(onBack = back)
+      }
     }
   }
 }

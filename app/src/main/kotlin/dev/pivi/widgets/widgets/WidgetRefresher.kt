@@ -21,6 +21,8 @@ import dev.pivi.widgets.widgets.health.HealthReceiver
 import dev.pivi.widgets.widgets.health.HealthWidget
 import dev.pivi.widgets.widgets.light.LightReceiver
 import dev.pivi.widgets.widgets.light.LightWidget
+import dev.pivi.widgets.widgets.mail.MailReceiver
+import dev.pivi.widgets.widgets.mail.MailWidget
 import dev.pivi.widgets.widgets.weather.WeatherReceiver
 import dev.pivi.widgets.widgets.weather.WeatherWidget
 import javax.inject.Inject
@@ -64,6 +66,7 @@ constructor(@param:ApplicationContext private val context: Context) : RefreshWid
         ::AgendaWidget to AgendaReceiver::class,
         ::HealthWidget to HealthReceiver::class,
         ::LightWidget to LightReceiver::class,
+        ::MailWidget to MailReceiver::class,
       )
   }
 }

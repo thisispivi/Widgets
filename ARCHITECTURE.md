@@ -17,6 +17,7 @@ flowchart TD
     calendar["calendar<br/>CalendarContract"]
     health["health<br/>Samsung Health Data SDK, Health Connect"]
     smarthome["smarthome<br/>Hue Bridge, local API"]
+    mail["mail<br/>Gmail API, Google authorization"]
   end
 
   subgraph core
@@ -75,8 +76,9 @@ flowchart TD
 
 | Job | Trigger | Does |
 | --- | ------- | ---- |
-| Hourly | WorkManager, every 60 min, network | weather, the light's state, a health read |
+| Hourly | WorkManager, every 60 min, network | weather, the light's state, a health read, the inboxes |
 | Light | WorkManager, every 15 min, unmetered, once paired | the light's state, so the Hue remote's switches show up |
+| Mail | WorkManager, every 15 min, network, while a Google account is linked | the linked inboxes, as Gmail's own widget would show them |
 | Refresh now | WorkManager, once, network | the hourly job when the app opens |
 | Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
 | Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |
@@ -107,6 +109,19 @@ settings. Cleartext is allowed by the network security config, since the
 bridge's address is only known at runtime; every other host is HTTPS. The
 optimistic toggle, the timeout and the picker are tested with a fake
 `LightControl`, and the bridge's answers with recorded JSON.
+
+## Mail
+
+`feature/mail` reads Gmail with Google's authorization API
+(`play-services-auth`): the owner picks an account in the system's account
+chooser, Google asks once for read-only mail and profile access, and later
+reads get a token without a screen, or `NeedsSignIn` when the grant is gone.
+`MailRepository` keeps the newest ten messages of each account and its
+picture (files named by a hash of the address) on the phone; the widget lists
+them with a Glance `LazyColumn`, and a tap opens `MailReaderRoute` by the
+`mail?id=` deep link. The parsing (headers, the plain or HTML part), the merge
+across accounts and the unlink are tested with a fake `MailSource` and
+recorded JSON.
 
 ## Where a module goes
 
