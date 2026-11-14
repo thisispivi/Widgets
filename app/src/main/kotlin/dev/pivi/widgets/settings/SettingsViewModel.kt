@@ -48,6 +48,9 @@ constructor(
     health.refresh()
   }
 
+  /** Fetches everything now instead of at the next scheduled run. */
+  fun refreshNow() = scheduler.refreshNow()
+
   private fun save(block: suspend () -> Unit) {
     viewModelScope.launch {
       block()

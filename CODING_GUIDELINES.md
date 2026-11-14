@@ -28,7 +28,7 @@ adapters that point here. Keep shared rules only in this file.
 Repository shape (Gradle multi-module build, see `settings.gradle.kts`):
 
 ```
-app/                  Application, MainActivity, onboarding, widgets, WidgetRefresher
+app/                  Application, MainActivity, gallery, accounts, widgets, WidgetRefresher
 build-logic/          Convention plugins (an included build)
 core/
   model/              Pure Kotlin domain types and SectionState
@@ -151,7 +151,7 @@ Test functions are named for behaviour with backticks:
 - Glance `Row` and `Column` take at most 10 children (RemoteViews). Grids are
   rows of `Box`es, never lazy lists.
 - A widget section renders all four `SectionState`s. `NeedsSetup` deep-links to
-  onboarding through the shared `NeedsSetup` component.
+  the accounts screen through the shared `NeedsSetup` component.
 
 ### When to split a composable, when to leave it together
 

@@ -84,6 +84,13 @@ internal constructor(
     return false
   }
 
+  /** Forgets the bridge and the light, so the widget asks to pair again. */
+  public suspend fun forget() {
+    settings.setHueBridge(null)
+    settings.setLight(null)
+    recheck()
+  }
+
   /** Re-reads access for the widget. */
   public fun recheck() {
     checks.update { it + 1 }

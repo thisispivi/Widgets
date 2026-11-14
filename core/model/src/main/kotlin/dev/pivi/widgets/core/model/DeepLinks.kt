@@ -8,11 +8,12 @@ public object DeepLinks {
   /** The scheme `MainActivity` registers for. */
   public const val SCHEME: String = "piviwidgets"
 
-  /** Onboarding, scrolled to one section's row. */
-  public const val ONBOARDING: String = "$SCHEME://onboarding"
+  /** The accounts screen, with one section's row highlighted. */
+  public const val ACCOUNTS: String = "$SCHEME://accounts"
 
   /**
-   * Onboarding for [section]; a query parameter, because type-safe routes put optional ones there.
+   * The accounts screen for [section]; a query parameter, because type-safe routes put optional
+   * ones there.
    */
-  public fun onboarding(section: Section): String = "$ONBOARDING?section=${section.name}"
+  public fun accounts(section: Section): String = "$ACCOUNTS?section=${section.name}"
 }

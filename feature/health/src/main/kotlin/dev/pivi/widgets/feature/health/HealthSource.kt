@@ -41,6 +41,12 @@ internal interface HealthSource {
   /** Shows the source's permission screen, or its install/update prompt when that is needed. */
   suspend fun requestAccess(activity: Activity)
 
+  /**
+   * Gives back this app's access: revoked where the source allows it, otherwise its app opens on
+   * the screen where the owner revokes it.
+   */
+  suspend fun disconnect(activity: Activity)
+
   /** The totals between [from] and [to], in the phone's local time. */
   suspend fun totals(from: LocalDateTime, to: LocalDateTime): HealthTotals
 }

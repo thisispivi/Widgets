@@ -50,6 +50,11 @@ constructor(@param:ApplicationContext private val context: Context) : HealthSour
     }
   }
 
+  /* The Data SDK cannot revoke its own access; Samsung Health's app is where the owner does. */
+  override suspend fun disconnect(activity: Activity) {
+    context.packageManager.getLaunchIntentForPackage(SAMSUNG_HEALTH)?.let(activity::startActivity)
+  }
+
   override suspend fun totals(from: LocalDateTime, to: LocalDateTime): HealthTotals {
     val filter = LocalTimeFilter.of(from, to)
     return HealthTotals(
@@ -57,6 +62,10 @@ constructor(@param:ApplicationContext private val context: Context) : HealthSour
       activeTime = total(DataType.ActivitySummaryType.TOTAL_ACTIVE_TIME, filter),
       activeKcal = total(DataType.ActivitySummaryType.TOTAL_ACTIVE_CALORIES_BURNED, filter),
     )
+  }
+
+  private companion object {
+    const val SAMSUNG_HEALTH = "com.sec.android.app.shealth"
   }
 
   private suspend fun <T : Any> total(

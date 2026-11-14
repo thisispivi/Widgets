@@ -71,7 +71,7 @@ internal constructor(
   /* The last first-day setting read, so the placeholder can be built without suspending. */
   @Volatile private var firstDayOfWeek: DayOfWeek? = null
 
-  /** Whether calendar access is granted; onboarding and the workers check it. */
+  /** Whether calendar access is granted; the accounts screen and the workers check it. */
   public fun hasPermission(): Boolean =
     context.checkSelfPermission(Manifest.permission.READ_CALENDAR) ==
       PackageManager.PERMISSION_GRANTED

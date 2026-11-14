@@ -1,5 +1,6 @@
-package dev.pivi.widgets.onboarding
+package dev.pivi.widgets.accounts
 
+import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,13 +26,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Each section's setup status, re-read when the owner returns from a system screen. */
+/**
+ * Each account and permission the widgets read, with what links or unlinks it. The status is
+ * re-read when the owner returns from a system screen.
+ */
 @HiltViewModel
-internal class OnboardingViewModel
+internal class AccountsViewModel
 @Inject
 constructor(
   @param:ApplicationContext private val context: Context,
-  settings: SettingsRepository,
+  private val settings: SettingsRepository,
   private val calendar: CalendarRepository,
   internal val health: HealthRepository,
   internal val light: LightRepository,
@@ -47,7 +51,13 @@ constructor(
     combine(settings.settings, checks, pairing) { settings, _, pairing ->
         listOf(
           settings.location?.let {
-            SetupRow(Section.Weather, SetupStatus.Ready, it.name, string(R.string.setup_change))
+            SetupRow(
+              Section.Weather,
+              SetupStatus.Ready,
+              it.name,
+              string(R.string.setup_change),
+              string(R.string.accounts_clear),
+            )
           }
             ?: SetupRow(
               Section.Weather,
@@ -61,6 +71,7 @@ constructor(
               SetupStatus.Ready,
               string(R.string.setup_calendar_ready),
               null,
+              string(R.string.accounts_manage),
             )
           } else {
             SetupRow(
@@ -106,7 +117,8 @@ constructor(
         HealthAccess.Granted ->
           Triple(SetupStatus.Ready, context.getString(R.string.setup_health_ready, name), null)
       }
-    return SetupRow(Section.Health, status, detail, fix?.let(::string))
+    val disconnect = string(R.string.accounts_disconnect).takeIf { access == HealthAccess.Granted }
+    return SetupRow(Section.Health, status, detail, fix?.let(::string), disconnect)
   }
 
   private fun lightRow(access: BridgeAccess, chosen: String?, pairing: Boolean): SetupRow {
@@ -129,7 +141,9 @@ constructor(
           Triple(SetupStatus.NotSetUp, string(R.string.setup_light_choose), R.string.setup_choose)
         else -> Triple(SetupStatus.Ready, chosen, R.string.setup_change)
       }
-    return SetupRow(Section.Light, status, detail, fix?.let(::string))
+    val forget =
+      string(R.string.accounts_forget).takeIf { access == BridgeAccess.Paired && !pairing }
+    return SetupRow(Section.Light, status, detail, fix?.let(::string), forget)
   }
 
   /**
@@ -144,6 +158,31 @@ constructor(
       pairing.value = false
       permissionsChanged()
       if (paired) onPaired()
+    }
+  }
+
+  /** Forgets the weather place, so the widget asks for one again. */
+  fun clearWeather() {
+    viewModelScope.launch {
+      settings.setFollowLocation(false)
+      settings.setLocation(null)
+      refresher.refresh()
+    }
+  }
+
+  /** Forgets the Hue Bridge and the light. */
+  fun forgetLight() {
+    viewModelScope.launch {
+      light.forget()
+      permissionsChanged()
+    }
+  }
+
+  /** Gives back the health source's access from [activity]. */
+  fun disconnectHealth(activity: Activity) {
+    viewModelScope.launch {
+      health.disconnect(activity)
+      permissionsChanged()
     }
   }
 

@@ -66,6 +66,10 @@ constructor(@param:ApplicationContext private val context: Context) : HealthSour
     }
   }
 
+  override suspend fun disconnect(activity: Activity) {
+    if (available()) client().permissionController.revokeAllPermissions()
+  }
+
   override suspend fun totals(from: LocalDateTime, to: LocalDateTime): HealthTotals {
     val result =
       client()

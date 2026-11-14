@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pivi Widgets</string>
-    <string name="onboarding_title">Setup</string>
+    <string name="tab_widgets">Widgets</string>
+    <string name="tab_accounts">Accounts</string>
+    <string name="gallery_intro">Every widget Pivi offers, drawn with your data. Add one to the home screen, or customize the ones you placed.</string>
+    <string name="gallery_size">%1$d × %2$d</string>
+    <string name="gallery_add">Add to home screen</string>
+    <string name="gallery_customize">Customize</string>
+    <string name="gallery_customize_copy">Customize #%1$d</string>
+    <string name="accounts_intro">What the widgets read, and the button that links or unlinks each one.</string>
+    <string name="accounts_status_ready">Linked</string>
+    <string name="accounts_status_not_set_up">Not set up</string>
+    <string name="accounts_status_missing">Needs access</string>
+    <string name="accounts_clear">Clear</string>
+    <string name="accounts_manage">Manage</string>
+    <string name="accounts_disconnect">Disconnect</string>
+    <string name="accounts_forget">Forget bridge</string>
+    <string name="settings_group_sources">Sources</string>
+    <string name="settings_group_display">Display</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_guide">User guide</string>
+    <string name="settings_guide_detail">Setup notes for every widget and data source</string>
+    <string name="settings_refresh">Refresh everything now</string>
 
     <string name="section_weather">Weather</string>
     <string name="section_calendar">Calendar</string>

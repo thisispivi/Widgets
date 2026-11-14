@@ -59,10 +59,17 @@ which blocks it shows.
 
 ### The app
 
-- A setup screen that lists what each section still needs and fixes it in one
-  tap.
-- Settings for the weather location, the calendars to count, the light to
-  control, the temperature unit, and the first day of the week.
+A showcase of the widgets, on frosted glass over the wallpaper's colors:
+
+- **Widgets**: every widget with its live preview, its size and what it
+  shows; add it to the home screen from there, or customize each copy you
+  placed.
+- **Accounts**: each source the widgets read (weather place, calendar access,
+  the health app, the Hue Bridge) with its status and the button that links
+  or unlinks it.
+- **Settings**: the weather location, the calendars, public holidays, the
+  light, the health source, the temperature unit and the first day of the
+  week, plus "refresh everything now", the version and the guide.
 
 ## Getting Started
 
@@ -105,7 +112,7 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 ## Project Structure
 
 ```
-app/                 Application, MainActivity, onboarding, widgets
+app/                 Application, MainActivity, gallery, accounts, widgets
 build-logic/         Gradle convention plugins
 core/                model, common, designsystem, datastore, testing
 feature/             weather, calendar, health, smarthome

@@ -104,12 +104,12 @@ public fun IconText(
   }
 }
 
-/** The action that opens onboarding on [section]'s row. */
+/** The action that opens the accounts screen on [section]'s row. */
 @Composable
-public fun openOnboardingAction(section: Section): Action {
+public fun openAccountsAction(section: Section): Action {
   val context = LocalContext.current
   return actionStartActivity(
-    Intent(Intent.ACTION_VIEW, Uri.parse(DeepLinks.onboarding(section)))
+    Intent(Intent.ACTION_VIEW, Uri.parse(DeepLinks.accounts(section)))
       .setPackage(context.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
   )
@@ -121,7 +121,7 @@ public fun NeedsSetup(section: Section, modifier: GlanceModifier = GlanceModifie
   val label = LocalContext.current.getString(setupLabel(section))
   SectionCard(
     modifier = modifier,
-    onClick = openOnboardingAction(section),
+    onClick = openAccountsAction(section),
     contentDescription = label,
   ) {
     IconText(icon = R.drawable.ic_settings, text = label, style = captionStyle())
@@ -145,7 +145,7 @@ public fun <T> SectionStateContent(
     is SectionState.Error ->
       SectionCard(
         modifier = modifier,
-        onClick = openOnboardingAction(section),
+        onClick = openAccountsAction(section),
         contentDescription = state.message,
       ) {
         IconText(icon = R.drawable.ic_warning, text = state.message, style = captionStyle())
