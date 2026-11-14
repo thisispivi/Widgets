@@ -37,6 +37,15 @@ class WidgetStyleTest {
   }
 
   @Test
+  fun `bigger text draws fewer event lines, never none`() {
+    assertEquals(4, WidgetStyle(textScale = 100).eventLines)
+    assertEquals(4, WidgetStyle(textScale = 85).eventLines)
+    assertEquals(3, WidgetStyle(textScale = 115).eventLines)
+    assertEquals(3, WidgetStyle(textScale = 130).eventLines)
+    assertEquals(1, WidgetStyle(textScale = 130, eventsPerDay = 1).eventLines)
+  }
+
+  @Test
   fun `a value from a newer build or out of range falls back`() {
     val prefs =
       mutablePreferencesOf(

@@ -78,6 +78,13 @@ public data class WidgetStyle(
   /** Whether [part] is shown. */
   public fun shows(part: WidgetPart): Boolean = part in parts
 
+  /**
+   * The calendar lines a day cell draws: [eventsPerDay] at the default text size, fewer as the text
+   * grows, since a week row's height does not grow with it.
+   */
+  public val eventLines: Int
+    get() = (eventsPerDay * DEFAULT_TEXT_SCALE / textScale).coerceIn(1, eventsPerDay)
+
   /** The choices the configuration screen offers. */
   public companion object {
     /** The panel's opacity before any change: frosted, mostly see-through. */

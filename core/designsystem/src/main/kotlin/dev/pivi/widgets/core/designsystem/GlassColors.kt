@@ -17,6 +17,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,7 +57,7 @@ public fun GlassBackdrop(modifier: Modifier = Modifier, content: @Composable () 
       Box(
         Modifier.offset(x = maxWidth * spot.x, y = maxHeight * spot.y)
           .size(maxWidth * spot.size)
-          .blur(GLOW_BLUR)
+          .blur(GLOW_BLUR, BlurredEdgeTreatment.Unbounded)
           .background(color, CircleShape)
       )
     }

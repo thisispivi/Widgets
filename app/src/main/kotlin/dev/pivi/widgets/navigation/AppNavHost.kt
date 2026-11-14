@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -25,7 +26,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import dev.pivi.widgets.R
 import dev.pivi.widgets.accounts.AccountsRoute as AccountsScreenRoute
-import dev.pivi.widgets.core.designsystem.LocalGlassColors
+import dev.pivi.widgets.core.designsystem.BAR_ALPHA
 import dev.pivi.widgets.core.designsystem.PiviTopBar
 import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.model.DeepLinks
@@ -92,7 +93,9 @@ internal fun AppNavHost(navController: NavHostController) {
     topBar = { if (tab != null) PiviTopBar(stringResource(tab.title)) },
     bottomBar = {
       if (tab != null) {
-        NavigationBar(containerColor = LocalGlassColors.current.fill) {
+        NavigationBar(
+          containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = BAR_ALPHA)
+        ) {
           Tab.entries.forEach { item ->
             NavigationBarItem(
               selected = item == tab,

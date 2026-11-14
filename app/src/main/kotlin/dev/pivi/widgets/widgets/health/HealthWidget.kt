@@ -36,8 +36,13 @@ public class HealthWidget : GlanceAppWidget() {
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     val repositories = context.widgetRepositories()
+    /*
+     * Read before the first frame: a tap after the session closed starts a new one, and starting
+     * every section from Loading flashed spinners over data that was already stored.
+     */
+    val stateNow = repositories.health().state.first()
     provideContent {
-      val state by repositories.health().state.collectAsState(SectionState.Loading)
+      val state by repositories.health().state.collectAsState(stateNow)
       WidgetStyleTheme(currentWidgetStyle()) { HealthContent(state) }
     }
   }

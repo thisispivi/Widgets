@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -22,6 +24,11 @@ public fun PiviTopBar(
 ) {
   TopAppBar(
     modifier = modifier,
+    /* Nearly opaque: lists scroll under the bar, and their text must not show through the title. */
+    colors =
+      TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = BAR_ALPHA)
+      ),
     title = { Text(title) },
     navigationIcon = {
       if (onBack != null) {
@@ -36,3 +43,6 @@ public fun PiviTopBar(
     actions = actions,
   )
 }
+
+/** The opacity of the app's top and navigation bars over the glass backdrop. */
+public const val BAR_ALPHA: Float = 0.94f

@@ -60,10 +60,17 @@ public class DashboardWidget : GlanceAppWidget() {
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     val repositories = context.widgetRepositories()
+    /*
+     * Read before the first frame: a tap after the session closed starts a new one, and starting
+     * every section from Loading flashed spinners over data that was already stored.
+     */
+    val weatherNow = repositories.weather().state.first()
+    val healthNow = repositories.health().state.first()
+    val lightNow = repositories.light().state.first()
     provideContent {
-      val weather by repositories.weather().state.collectAsState(SectionState.Loading)
-      val health by repositories.health().state.collectAsState(SectionState.Loading)
-      val light by repositories.light().state.collectAsState(SectionState.Loading)
+      val weather by repositories.weather().state.collectAsState(weatherNow)
+      val health by repositories.health().state.collectAsState(healthNow)
+      val light by repositories.light().state.collectAsState(lightNow)
       WidgetStyleTheme(currentWidgetStyle()) {
         DashboardContent(DashboardState(weather, health, light)) {
           CalendarSection(repositories.calendar(), it)

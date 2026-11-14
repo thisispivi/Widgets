@@ -4,13 +4,14 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
-import android.os.Build
 import android.widget.RemoteViews
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.core.common.IoDispatcher
+import dev.pivi.widgets.core.common.catchingCancellable
+import dev.pivi.widgets.widgets.WidgetRefresher
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +23,8 @@ import kotlinx.coroutines.withContext
 /**
  * One widget the app offers, as the gallery shows it.
  *
- * @property preview the picker preview: the one generated with the owner's data on Android 15+,
- *   otherwise the static preview layout; `null` when the launcher has neither.
+ * @property preview the widget drawn with the owner's data, or its static preview layout when that
+ *   fails; `null` when there is neither.
  * @property placed the ids of this widget's copies on the home screen, for "Customize".
  */
 internal data class GalleryItem(
@@ -56,6 +57,7 @@ internal class GalleryViewModel
 constructor(
   @param:ApplicationContext private val context: Context,
   @param:IoDispatcher private val io: CoroutineDispatcher,
+  private val refresher: WidgetRefresher,
 ) : ViewModel() {
   private val manager = AppWidgetManager.getInstance(context)
   private val mutableState = MutableStateFlow(GalleryUiState())
@@ -83,7 +85,7 @@ constructor(
     manager.requestPinAppWidget(provider, null, null)
   }
 
-  private fun AppWidgetProviderInfo.toItem() =
+  private suspend fun AppWidgetProviderInfo.toItem() =
     GalleryItem(
       provider = provider,
       label = loadLabel(context.packageManager),
@@ -94,18 +96,7 @@ constructor(
       placed = manager.getAppWidgetIds(provider).toList(),
     )
 
-  private fun AppWidgetProviderInfo.preview(): RemoteViews? {
-    val generated =
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-        manager.getWidgetPreview(
-          provider,
-          profile,
-          AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-        )
-      } else {
-        null
-      }
-    return generated
+  private suspend fun AppWidgetProviderInfo.preview(): RemoteViews? =
+    catchingCancellable { refresher.preview(this) }.getOrNull()
       ?: previewLayout.takeIf { it != 0 }?.let { RemoteViews(context.packageName, it) }
-  }
 }
