@@ -13,6 +13,7 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
 import dev.pivi.widgets.core.model.Settings
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.WeekFields
@@ -63,6 +64,9 @@ internal constructor(
 ) {
   private val invalidations = MutableStateFlow(0)
 
+  /* The last first-day setting read, so the placeholder can be built without suspending. */
+  @Volatile private var firstDayOfWeek: DayOfWeek? = null
+
   /** Whether calendar access is granted; onboarding and the workers check it. */
   public fun hasPermission(): Boolean =
     context.checkSelfPermission(Manifest.permission.READ_CALENDAR) ==
@@ -78,10 +82,10 @@ internal constructor(
     combine(settings.settings, invalidations) { settings, _ ->
       if (!hasPermission()) return@combine SectionState.NeedsSetup(Section.Calendar)
       catchingCancellable {
+          firstDayOfWeek = settings.firstDayOfWeek
           val today = LocalDate.now(clock)
           val month = YearMonth.from(today).plusMonths(offset.toLong())
-          val firstDay =
-            settings.firstDayOfWeek ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek
+          val firstDay = settings.firstDayOfWeek ?: localeFirstDay()
           monthGrid(
             month,
             firstDay,
@@ -94,6 +98,21 @@ internal constructor(
           onFailure = { SectionState.Error(context.getString(R.string.calendar_error)) },
         )
     }
+
+  /**
+   * The month [offset] months away without its events, built without I/O. The widget draws it the
+   * moment the month changes, so a page turn never waits for the calendar provider.
+   */
+  public fun placeholder(offset: Int): SectionState<MonthGrid> {
+    if (!hasPermission()) return SectionState.NeedsSetup(Section.Calendar)
+    val today = LocalDate.now(clock)
+    val month = YearMonth.from(today).plusMonths(offset.toLong())
+    return SectionState.Ready(
+      monthGrid(month, firstDayOfWeek ?: localeFirstDay(), today, events = null)
+    )
+  }
+
+  private fun localeFirstDay(): DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
 
   /** Every calendar on the phone except public-holiday feeds, which have their own setting. */
   public suspend fun calendars(): List<CalendarInfo> = allCalendars().filterNot { it.isHoliday }

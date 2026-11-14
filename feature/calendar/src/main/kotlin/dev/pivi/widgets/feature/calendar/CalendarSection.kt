@@ -2,7 +2,6 @@ package dev.pivi.widgets.feature.calendar
 
 import android.content.Context
 import android.content.Intent
-import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -11,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -21,7 +19,7 @@ import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -34,6 +32,7 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
@@ -71,9 +70,6 @@ import java.time.format.TextStyle as DateTextStyle
 /** This widget instance's month offset from the current month; Glance state, per instance. */
 internal val MonthOffsetKey = intPreferencesKey("calendar_month_offset")
 
-/** Set for the one render after a page turn, which plays the page animation. */
-internal val PageTurnKey = booleanPreferencesKey("calendar_page_turn")
-
 /**
  * The month grid with previous/next paging. Each widget instance pages on its own, so the offset is
  * read from Glance state here rather than from the app's data.
@@ -84,8 +80,10 @@ public fun CalendarSection(
   modifier: GlanceModifier = GlanceModifier,
 ) {
   val offset = currentState(MonthOffsetKey) ?: 0
-  val state by remember(offset) { repository.month(offset) }.collectAsState(SectionState.Loading)
-  CalendarSection(state, modifier, pageTurn = currentState(PageTurnKey) ?: false)
+  /* The new month's grid draws at once from the placeholder; its events follow. */
+  val state by
+    remember(offset) { repository.month(offset) }.collectAsState(repository.placeholder(offset))
+  CalendarSection(state, modifier)
 }
 
 /**
@@ -96,13 +94,25 @@ public fun CalendarSection(
 public fun CalendarSection(
   state: SectionState<MonthGrid>,
   modifier: GlanceModifier = GlanceModifier,
-  pageTurn: Boolean = false,
 ) {
   SectionStateContent(state, Section.Calendar, modifier) { grid ->
-    val locale = LocalContext.current.resources.configuration.locales[0]
     val context = LocalContext.current
+    val locale = context.resources.configuration.locales[0]
     SectionCard(modifier = modifier) {
       Column(modifier = GlanceModifier.fillMaxSize()) {
+        /* Always the bar's height, so the grid does not jump when the events arrive. */
+        if (grid.eventsLoaded) {
+          Spacer(GlanceModifier.fillMaxWidth().height(LOADING_BAR))
+        } else {
+          LinearProgressIndicator(
+            modifier =
+              GlanceModifier.fillMaxWidth().height(LOADING_BAR).semantics {
+                contentDescription = context.getString(R.string.calendar_loading)
+              },
+            color = GlanceTheme.colors.primary,
+            backgroundColor = GlanceTheme.colors.surfaceVariant,
+          )
+        }
         MonthHeader(grid)
         Row(modifier = GlanceModifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)) {
           grid.weekdays.forEach {
@@ -119,29 +129,17 @@ public fun CalendarSection(
             )
           }
         }
-        /* Only a page turn gets the container whose layout animation plays. */
-        AndroidRemoteViews(
-          remoteViews =
-            RemoteViews(
-              context.packageName,
-              if (pageTurn) R.layout.calendar_month_page_turn else R.layout.calendar_month_page,
-            ),
-          containerViewId =
-            if (pageTurn) R.id.calendar_month_page_turn else R.id.calendar_month_page,
-          modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-        ) {
-          Column(modifier = GlanceModifier.fillMaxSize()) {
-            grid.weeks.forEach { week ->
-              Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                Box(
-                  modifier =
-                    GlanceModifier.fillMaxWidth()
-                      .height(1.dp)
-                      .background(ImageProvider(DesignR.drawable.glass_divider))
-                ) {}
-                Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                  week.forEach { day -> DayCell(day) }
-                }
+        Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+          grid.weeks.forEach { week ->
+            Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+              Box(
+                modifier =
+                  GlanceModifier.fillMaxWidth()
+                    .height(1.dp)
+                    .background(ImageProvider(DesignR.drawable.glass_divider))
+              ) {}
+              Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                week.forEach { day -> DayCell(day) }
               }
             }
           }
@@ -309,6 +307,7 @@ private fun EventLine(event: CalendarEvent, faded: Boolean) {
 }
 
 private const val MAX_EVENTS = 4
+private val LOADING_BAR = 3.dp
 private const val FADED = 0.3f
 
 /* The neighbouring months' days: the text color at low alpha, in both themes. */
@@ -351,15 +350,19 @@ public class ShiftMonthAction : ActionCallback {
     parameters: ActionParameters,
   ) {
     val delta = parameters[Delta] ?: 0
+    /*
+     * One state write, then one redraw. A second write right after the redraw (the old page-turn
+     * flag) raced the session's render, and the widget could keep the frame from before the tap.
+     */
     updateAppWidgetState(context, glanceId) { prefs ->
-      prefs[MonthOffsetKey] = if (delta == 0) 0 else (prefs[MonthOffsetKey] ?: 0) + delta
-      prefs[PageTurnKey] = true
+      prefs[MonthOffsetKey] = nextOffset(prefs[MonthOffsetKey] ?: 0, delta)
     }
     EntryPointAccessors.fromApplication<CalendarEntryPoint>(context).refreshWidgets().refresh()
-    /* The page has been drawn with its animation; later redraws must not replay it. */
-    updateAppWidgetState(context, glanceId) { it[PageTurnKey] = false }
   }
 }
+
+/** The month offset after a tap: [delta] pages from [offset], and 0 goes back to this month. */
+internal fun nextOffset(offset: Int, delta: Int): Int = if (delta == 0) 0 else offset + delta
 
 /** How a widget action, which Hilt cannot inject, reaches the refresher. */
 @EntryPoint

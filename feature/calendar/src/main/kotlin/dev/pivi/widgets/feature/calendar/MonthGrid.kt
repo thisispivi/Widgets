@@ -13,11 +13,14 @@ import java.time.ZoneOffset
  * @property weekdays the column order, starting with the configured first day of the week.
  * @property weeks four to six full weeks; the days of the neighbouring months that complete them
  *   are there too, dimmed, as in Google Calendar's month view.
+ * @property eventsLoaded `false` for the placeholder drawn right after a page turn, before the
+ *   month's events are read; the section shows a loading bar meanwhile.
  */
 public data class MonthGrid(
   val month: YearMonth,
   val weekdays: List<DayOfWeek>,
   val weeks: List<List<CalendarDay>>,
+  val eventsLoaded: Boolean = true,
 )
 
 /**
@@ -55,23 +58,27 @@ internal fun gridDays(month: YearMonth, firstDayOfWeek: DayOfWeek): ClosedRange<
   return start..start.plusDays(weeks * DAYS_IN_WEEK - 1L)
 }
 
-/** Lays out [month] starting weeks on [firstDayOfWeek]. Pure, so the edge cases are unit-tested. */
+/**
+ * Lays out [month] starting weeks on [firstDayOfWeek]; `null` [events] are not read yet. Pure, so
+ * the edge cases are unit-tested.
+ */
 internal fun monthGrid(
   month: YearMonth,
   firstDayOfWeek: DayOfWeek,
   today: LocalDate,
-  events: Map<LocalDate, List<CalendarEvent>>,
+  events: Map<LocalDate, List<CalendarEvent>>?,
 ): MonthGrid {
   val days = gridDays(month, firstDayOfWeek)
   val cells =
     generateSequence(days.start) { it.plusDays(1) }
       .takeWhile { it <= days.endInclusive }
-      .map { CalendarDay(it, it == today, events[it].orEmpty(), YearMonth.from(it) == month) }
+      .map { CalendarDay(it, it == today, events?.get(it).orEmpty(), YearMonth.from(it) == month) }
       .toList()
   return MonthGrid(
     month,
     List(DAYS_IN_WEEK) { firstDayOfWeek.plus(it.toLong()) },
     cells.chunked(DAYS_IN_WEEK),
+    eventsLoaded = events != null,
   )
 }
 
