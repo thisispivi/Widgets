@@ -1,7 +1,7 @@
 # Every version here is the latest stable release at the time it was written.
 # Dependabot keeps them current; bump by hand only to fix a break.
 [versions]
-gson = "2.13.2"
+gson = "2.15.0"
 agp = "9.5.1"
 kotlin = "2.4.21"
 ksp = "2.3.13"
