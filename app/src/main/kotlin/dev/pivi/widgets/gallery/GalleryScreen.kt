@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -105,12 +105,19 @@ private fun WidgetCard(
 ) {
   GlassCard(modifier = Modifier.fillMaxWidth()) {
     if (item.preview != null) {
-      WidgetPreview(
-        item.preview,
-        Modifier.fillMaxWidth()
-          .height((PREVIEW_ROW * item.rows.coerceIn(1, MAX_PREVIEW_ROWS)).dp)
-          .clip(RoundedCornerShape(20.dp)),
-      )
+      /*
+       * The widget's own shape: as wide as its columns allow (a 1x1 is not stretched across the
+       * card) and as tall as its cells make it, so the preview is laid out the way the launcher
+       * lays out the widget instead of being squeezed.
+       */
+      Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        WidgetPreview(
+          item.preview,
+          Modifier.fillMaxWidth((item.columns / FULL_ROW).coerceIn(MIN_WIDTH, 1f))
+            .aspectRatio((item.columns * CELL_WIDTH) / (item.rows * CELL_HEIGHT))
+            .clip(RoundedCornerShape(20.dp)),
+        )
+      }
     }
     Text(
       text = item.label,
@@ -172,8 +179,11 @@ private fun WidgetPreview(views: RemoteViews, modifier: Modifier) {
   }
 }
 
-private const val PREVIEW_ROW = 72
-private const val MAX_PREVIEW_ROWS = 4
+/* A launcher cell on the phone's 6-column grid, in dp: 6x6 is about 350 x 420. */
+private const val CELL_WIDTH = 58f
+private const val CELL_HEIGHT = 70f
+private const val FULL_ROW = 6f
+private const val MIN_WIDTH = 0.45f
 
 /** A widget without a preview, placed once. */
 @Preview
