@@ -1,15 +1,25 @@
 package dev.pivi.widgets.feature.health
 
+import android.app.Activity
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasContentDescriptionEqualTo
 import androidx.glance.testing.unit.hasText
 import androidx.test.core.app.ApplicationProvider
+import dev.pivi.widgets.core.datastore.SettingsRepository
+import dev.pivi.widgets.core.datastore.SnapshotStore
+import dev.pivi.widgets.core.model.HealthProvider
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import dev.pivi.widgets.core.testing.FakePreferencesDataStore
+import dev.pivi.widgets.core.testing.fixedClock
 import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,19 +43,75 @@ class HealthTest {
   }
 
   @Test
+  fun `automatic uses Samsung Health when it is there, Health Connect otherwise`() = runTest {
+    val samsung = FakeSource(HealthAccess.NotGranted)
+    val healthConnect = FakeSource(HealthAccess.Granted)
+    val repository = repository(samsung, healthConnect)
+    assertEquals(HealthProvider.SamsungHealth, repository.provider())
+
+    samsung.access = HealthAccess.Unavailable
+    assertEquals(HealthProvider.HealthConnect, repository.provider())
+    samsung.access = HealthAccess.SdkMissing
+    assertEquals(HealthProvider.HealthConnect, repository.provider())
+    assertEquals(HealthAccess.Granted, repository.access())
+  }
+
+  @Test
+  fun `a chosen source wins over the automatic pick`() = runTest {
+    val settings = SettingsRepository(FakePreferencesDataStore())
+    val repository =
+      repository(FakeSource(HealthAccess.Granted), FakeSource(HealthAccess.NotGranted), settings)
+    settings.setHealthProvider(HealthProvider.HealthConnect)
+    assertEquals(HealthProvider.HealthConnect, repository.provider())
+    assertEquals(HealthAccess.NotGranted, repository.access())
+  }
+
+  @Test
+  fun `Health Connect totals are marked, so a tap opens the right app`() = runTest {
+    val healthConnect = FakeSource(HealthAccess.Granted)
+    val repository = repository(FakeSource(HealthAccess.Unavailable), healthConnect)
+    assertTrue(repository.refresh().isSuccess)
+    val summary = (repository.state.first() as SectionState.Ready).value
+    assertEquals(HealthSummary("2026-11-13", 6241, 38, 312, healthConnect = true), summary)
+  }
+
+  @Test
   fun `the section renders all four states`() {
     render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Health)) {
-      onNode(hasContentDescriptionEqualTo("Connect Samsung Health")).assertExists()
+      onNode(hasContentDescriptionEqualTo("Connect a health app")).assertExists()
     }
-    render(SectionState.Error("Couldn't read Samsung Health")) {
-      onNode(hasText("Couldn't read Samsung Health")).assertExists()
+    render(SectionState.Error("Couldn't read health data")) {
+      onNode(hasText("Couldn't read health data")).assertExists()
     }
     render(SectionState.Ready(HealthSummary("2026-11-13", 6241, 38, 1900))) {
       onNode(hasText("1,900 kcal")).assertExists()
       onNode(hasText("38 min")).assertExists()
     }
   }
+
+  private class FakeSource(var access: HealthAccess) : HealthSource {
+    override suspend fun access(): HealthAccess = access
+
+    override suspend fun requestAccess(activity: Activity) = Unit
+
+    override suspend fun totals(from: LocalDateTime, to: LocalDateTime): HealthTotals =
+      HealthTotals(6241, Duration.ofMinutes(38), activeKcal = 312.4f)
+  }
+
+  private fun repository(
+    samsung: HealthSource,
+    healthConnect: HealthSource,
+    settings: SettingsRepository = SettingsRepository(FakePreferencesDataStore()),
+  ) =
+    HealthRepository(
+      ApplicationProvider.getApplicationContext(),
+      settings,
+      SnapshotStore(FakePreferencesDataStore()),
+      fixedClock("2026-11-13T09:50"),
+      samsung,
+      healthConnect,
+    )
 
   private fun render(
     state: SectionState<HealthSummary>,

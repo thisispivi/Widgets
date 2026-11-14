@@ -22,11 +22,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.PiviTopBar
+import dev.pivi.widgets.core.model.HealthProvider
 import dev.pivi.widgets.core.model.TemperatureUnit
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
-/** Settings: the per-section pickers plus the unit and the first day of the week. */
+/** Settings: the per-section pickers, the health source, the unit and the first day of the week. */
 @Composable
 internal fun SettingsRoute(
   onBack: () -> Unit,
@@ -85,6 +86,22 @@ internal fun SettingsRoute(
       }
       item {
         ListItem(
+          headlineContent = { Text(stringResource(R.string.settings_health)) },
+          supportingContent = {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              HealthProvider.entries.forEach { provider ->
+                FilterChip(
+                  selected = settings.healthProvider == provider,
+                  onClick = { viewModel.setHealthProvider(provider) },
+                  label = { Text(stringResource(provider.label())) },
+                )
+              }
+            }
+          },
+        )
+      }
+      item {
+        ListItem(
           headlineContent = { Text(stringResource(R.string.settings_unit)) },
           supportingContent = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,3 +140,10 @@ internal fun SettingsRoute(
     }
   }
 }
+
+private fun HealthProvider.label(): Int =
+  when (this) {
+    HealthProvider.Auto -> R.string.settings_health_auto
+    HealthProvider.SamsungHealth -> R.string.provider_samsung_health
+    HealthProvider.HealthConnect -> R.string.provider_health_connect
+  }

@@ -16,6 +16,16 @@ public enum class TemperatureUnit {
     }
 }
 
+/**
+ * Where today's activity totals come from. [Auto] uses Samsung Health when it is on the phone and
+ * Health Connect otherwise, so a phone without Samsung Health still gets the section.
+ */
+public enum class HealthProvider {
+  Auto,
+  SamsungHealth,
+  HealthConnect,
+}
+
 /** A place picked for the forecast, by search or from the phone's location. */
 public data class WeatherLocation(
   val name: String,
@@ -55,4 +65,5 @@ public data class Settings(
   val hueBridge: HueBridge? = null,
   val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
   val firstDayOfWeek: DayOfWeek? = null,
+  val healthProvider: HealthProvider = HealthProvider.Auto,
 )

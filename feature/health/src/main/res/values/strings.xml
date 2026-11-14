@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="health_error">Couldn\'t read Samsung Health</string>
+    <string name="health_error">Couldn\'t read health data</string>
     <string name="health_kcal">%1$s kcal</string>
     <string name="health_minutes">%1$s min</string>
-    <string name="health_description">Today: %1$s steps, %2$s active, %3$s. Opens Samsung Health.</string>
+    <string name="health_description">Today: %1$s steps, %2$s active, %3$s. Opens %4$s.</string>
+    <string name="health_samsung_health">Samsung Health</string>
+    <string name="health_health_connect">Health Connect</string>
+    <string name="health_rationale_title">Health data</string>
+    <string name="health_rationale_body">Pivi Widgets reads today\'s steps, exercise sessions and active calories from Health Connect to show them on your home-screen widget.\n\nIt only reads: it never writes, shares or uploads health data. The totals stay on this phone, in the app\'s own storage, and are never logged.\n\nBackground access lets the widget refresh about every 30 minutes while the app is closed. You can revoke any permission in Health Connect at any time; the widget then asks you to reconnect.</string>
 </resources>

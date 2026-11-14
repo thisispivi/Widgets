@@ -24,7 +24,8 @@ it asks for, and setting up each widget section.
   dependency injection, and `app` / `feature` / `core` modules on the Now in
   Android model.
 - **Data**: Open-Meteo (Ktor and kotlinx.serialization), `CalendarContract`,
-  the Samsung Health Data SDK, the Hue Bridge local API, and Preferences DataStore.
+  the Samsung Health Data SDK, Health Connect, the Hue Bridge local API, and
+  Preferences DataStore.
 - **Background work**: WorkManager for refresh.
 - **Build system**: Gradle with Kotlin DSL, a version catalog, and convention
   plugins in `build-logic`.
@@ -33,8 +34,8 @@ it asks for, and setting up each widget section.
 
 ## Features
 
-Status: 2.0. Every section works; health needs the Samsung Health Data SDK in
-the build ([guide](./docs/GUIDE.md#health)).
+Status: 2.2. Every section works on any phone; health reads Samsung Health when
+the build has its SDK and Health Connect otherwise ([guide](./docs/GUIDE.md#health)).
 
 ### Dashboard widget (6×6, resizable to 4×5)
 
@@ -45,8 +46,8 @@ the build ([guide](./docs/GUIDE.md#health)).
   day as chips in their calendar's color, the neighbouring months' days dimmed,
   from every calendar synced on the phone. Page months with the arrows; tap a
   day to open it in Google Calendar.
-- **Health**: today's steps, active time and calories straight from Samsung
-  Health (needs its Data SDK in the build, see the [guide](./docs/GUIDE.md#health)).
+- **Health**: today's steps, active time and calories from Samsung Health or
+  Health Connect, as settings choose (see the [guide](./docs/GUIDE.md#health)).
 
 ### The app
 

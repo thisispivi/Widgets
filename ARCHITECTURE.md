@@ -15,7 +15,7 @@ flowchart TD
   subgraph feature
     weather["weather<br/>Open-Meteo"]
     calendar["calendar<br/>CalendarContract"]
-    health["health<br/>Samsung Health Data SDK"]
+    health["health<br/>Samsung Health Data SDK, Health Connect"]
     smarthome["smarthome<br/>Hue Bridge, local API"]
   end
 
@@ -75,7 +75,7 @@ flowchart TD
 | Refresh now | WorkManager, once, network | the hourly job when the app opens |
 | Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
 | Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |
-| Health | WorkManager, every 30 min, once Samsung Health access is granted | today's totals |
+| Health | WorkManager, every 30 min, once the health source's access is granted | today's totals |
 | System changes | `LOCALE_CHANGED`, `TIMEZONE_CHANGED`, `TIME_SET` | redraw, re-time midnight |
 
 Nothing else wakes the app: the clock ticks inside the launcher (`TextClock`),
@@ -87,8 +87,11 @@ The Samsung Health Data SDK is a manual download too. When
 `third_party/samsung-health/` holds its `.aar`, the module compiles
 `src/samsungHealth/kotlin` against it (compile only: a library cannot bundle a
 local `.aar`) and `app` packages it with Gson and the parcelize runtime it needs;
-otherwise `src/noSamsungHealth/kotlin` reports "SDK missing". The summary logic
-and the section are shared and tested.
+otherwise `src/noSamsungHealth/kotlin` reports "SDK missing". Health Connect is
+the second `HealthSource`, in every build; `HealthRepository` picks one from
+the `healthProvider` setting, and on Automatic falls back to Health Connect
+whenever Samsung Health is missing. The summary logic, the choice and the
+section are shared and tested.
 
 ## The light
 

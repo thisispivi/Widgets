@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import dev.pivi.widgets.core.model.HealthProvider
 import dev.pivi.widgets.core.model.HueBridge
 import dev.pivi.widgets.core.model.LightDevice
 import dev.pivi.widgets.core.model.Settings
@@ -72,6 +73,11 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     store.edit { it.putOrRemove(FirstDayOfWeek, day?.name) }
   }
 
+  /** Sets where the health totals come from. */
+  public suspend fun setHealthProvider(provider: HealthProvider) {
+    store.edit { it[Health] = provider.name }
+  }
+
   private companion object {
     val LocationName = stringPreferencesKey("location_name")
     val LocationLatitude = doublePreferencesKey("location_latitude")
@@ -85,6 +91,7 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     val HueKey = stringPreferencesKey("hue_key")
     val Unit = stringPreferencesKey("temperature_unit")
     val FirstDayOfWeek = stringPreferencesKey("first_day_of_week")
+    val Health = stringPreferencesKey("health_provider")
 
     fun Preferences.toSettings(): Settings {
       val name = this[LocationName]
@@ -108,6 +115,8 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
         temperatureUnit =
           TemperatureUnit.entries.firstOrNull { it.name == this[Unit] } ?: TemperatureUnit.Celsius,
         firstDayOfWeek = DayOfWeek.entries.firstOrNull { it.name == this[FirstDayOfWeek] },
+        healthProvider =
+          HealthProvider.entries.firstOrNull { it.name == this[Health] } ?: HealthProvider.Auto,
       )
     }
 
