@@ -42,8 +42,13 @@ public class WeatherWidget : GlanceAppWidget() {
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     val repositories = context.widgetRepositories()
+    /*
+     * Read before the first frame: a tap after the session closed starts a new one, and starting
+     * every section from Loading flashed spinners over data that was already stored.
+     */
+    val stateNow = repositories.weather().state.first()
     provideContent {
-      val state by repositories.weather().state.collectAsState(SectionState.Loading)
+      val state by repositories.weather().state.collectAsState(stateNow)
       WidgetStyleTheme(currentWidgetStyle()) { WeatherContent(state) }
     }
   }

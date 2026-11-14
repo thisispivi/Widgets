@@ -1,11 +1,14 @@
 package dev.pivi.widgets.widgets
 
 import android.annotation.SuppressLint
+import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.os.Build
+import android.widget.RemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.composeForPreview
 import androidx.glance.appwidget.updateAll
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.core.common.RefreshWidgets
@@ -54,6 +57,17 @@ constructor(@param:ApplicationContext private val context: Context) : RefreshWid
       widgets.forEach { (_, receiver) -> manager.setWidgetPreviews(receiver) }
     }
   }
+
+  /**
+   * [info]'s widget drawn as its picker preview, with the stored data, for the in-app gallery. It
+   * does not depend on the system's generated previews, which are rate limited and may be absent.
+   */
+  internal suspend fun preview(info: AppWidgetProviderInfo): RemoteViews? =
+    widgets
+      .firstOrNull { (_, receiver) -> receiver.java.name == info.provider.className }
+      ?.let { (widget, _) ->
+        widget().composeForPreview(context, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, info)
+      }
 
   private companion object {
     /** Every widget the app offers, with the receiver the launcher knows it by. */

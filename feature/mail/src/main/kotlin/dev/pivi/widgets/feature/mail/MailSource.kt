@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -69,11 +70,19 @@ constructor(
     val answered = CompletableDeferred<AuthorizationResult?>()
     val launcher =
       registry.register(REQUEST_KEY, ActivityResultContracts.StartIntentSenderForResult()) {
-        answered.complete(
-          it.data?.let { data ->
-            Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data)
+        /*
+         * A refusal (an app Google does not know, a declined consent) is thrown here, on the main
+         * thread outside any coroutine, so it is caught here or it crashes the app.
+         */
+        val result =
+          try {
+            it.data?.let { data ->
+              Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data)
+            }
+          } catch (_: ApiException) {
+            null
           }
-        )
+        answered.complete(result)
       }
     return try {
       launcher.launch(IntentSenderRequest.Builder(intent.intentSender).build())

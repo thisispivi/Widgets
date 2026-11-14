@@ -35,8 +35,13 @@ public class AgendaWidget : GlanceAppWidget() {
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     val repositories = context.widgetRepositories()
+    /*
+     * Read before the first frame: a tap after the session closed starts a new one, and starting
+     * every section from Loading flashed spinners over data that was already stored.
+     */
+    val stateNow = repositories.calendar().agenda().first()
     provideContent {
-      val state by repositories.calendar().agenda().collectAsState(SectionState.Loading)
+      val state by repositories.calendar().agenda().collectAsState(stateNow)
       WidgetStyleTheme(currentWidgetStyle()) { AgendaContent(state) }
     }
   }

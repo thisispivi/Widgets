@@ -250,7 +250,7 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay, zone: Zone
       }
     Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
     /* As many lines as the widget's style allows; past that the last line says more are hidden. */
-    val lines = LocalWidgetStyle.current.eventsPerDay
+    val lines = LocalWidgetStyle.current.eventLines
     val shown = if (day.events.size > lines) day.events.take(lines - 1) else day.events
     shown.forEach { EventLine(it, faded = !day.inMonth) }
     if (day.events.size > lines) {
