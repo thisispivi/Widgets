@@ -3,12 +3,15 @@ package dev.pivi.widgets.widgets.dashboard
 import android.content.Context
 import android.content.Intent
 import android.provider.AlarmClock
+import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -20,6 +23,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -42,8 +46,14 @@ import dagger.hilt.components.SingletonComponent
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.common.firstResolvable
 import dev.pivi.widgets.core.common.launchIntentFor
+import dev.pivi.widgets.core.designsystem.LocalWidgetStyle
+import dev.pivi.widgets.core.designsystem.WidgetPart
+import dev.pivi.widgets.core.designsystem.WidgetStyle
+import dev.pivi.widgets.core.designsystem.WidgetStyleTheme
+import dev.pivi.widgets.core.designsystem.WidgetTheme
 import dev.pivi.widgets.core.designsystem.WidgetTokens
 import dev.pivi.widgets.core.designsystem.glassBackground
+import dev.pivi.widgets.core.designsystem.widgetStyle
 import dev.pivi.widgets.core.model.SectionState
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.calendar.CalendarSection
@@ -88,7 +98,7 @@ public class DashboardWidget : GlanceAppWidget() {
 
   override val previewSizeMode: SizeMode.Responsive = SizeMode.Responsive(setOf(Large))
 
-  /* Per-instance UI state only: the calendar's month offset. */
+  /* Per-instance state only: the calendar's month offset and this widget's style. */
   override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -97,7 +107,7 @@ public class DashboardWidget : GlanceAppWidget() {
       val weather by entry.weather().state.collectAsState(SectionState.Loading)
       val health by entry.health().state.collectAsState(SectionState.Loading)
       val light by entry.light().state.collectAsState(SectionState.Loading)
-      GlanceTheme {
+      WidgetStyleTheme(currentState<Preferences>().widgetStyle()) {
         DashboardContent(DashboardState(weather, health, light)) {
           CalendarSection(entry.calendar(), it)
         }
@@ -130,52 +140,95 @@ public class DashboardWidget : GlanceAppWidget() {
   }
 }
 
-/** The dashboard layout; the month grid takes whatever height the other parts leave. */
+/**
+ * The dashboard layout; the month grid takes whatever height the other parts leave. Parts the
+ * widget's style leaves out are skipped, and the rows close up around them.
+ */
 @Composable
 internal fun DashboardContent(
   state: DashboardState,
   calendar: @Composable (GlanceModifier) -> Unit,
 ) {
+  val style = LocalWidgetStyle.current
+  val header = style.shows(WidgetPart.Clock) || style.shows(WidgetPart.Weather)
+  val middle = style.shows(WidgetPart.Health) || style.shows(WidgetPart.Light)
   Column(
     modifier = GlanceModifier.fillMaxSize().appWidgetBackground().glassBackground().padding(14.dp)
   ) {
-    Header(state)
-    Gap()
+    if (header) Header(state, style)
+    if (header && middle) Gap()
     /* Health and the light share one row up top, so the month grid gets the rest of the height. */
-    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      HealthSection(state.health, GlanceModifier.defaultWeight())
-      Spacer(GlanceModifier.width(WidgetTokens.gap))
-      LightButton(state.light)
+    if (middle) {
+      Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (style.shows(WidgetPart.Health)) {
+          HealthSection(state.health, GlanceModifier.defaultWeight())
+        } else {
+          Spacer(GlanceModifier.defaultWeight())
+        }
+        if (style.shows(WidgetPart.Light)) {
+          Spacer(GlanceModifier.width(WidgetTokens.gap))
+          LightButton(state.light)
+        }
+      }
     }
-    Gap()
-    calendar(GlanceModifier.fillMaxWidth().defaultWeight())
+    if (style.shows(WidgetPart.Calendar)) {
+      if (header || middle) Gap()
+      calendar(GlanceModifier.fillMaxWidth().defaultWeight())
+    }
   }
 }
 
 @Composable
-private fun Header(state: DashboardState) {
+private fun Header(state: DashboardState, style: WidgetStyle) {
   Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-    Clock()
+    if (style.shows(WidgetPart.Clock)) Clock(style)
     /* Weighted, not wrapped: a wrapped column takes the temperature's width and clips the line below. */
-    Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.End) {
-      WeatherHeader(state.weather)
+    if (style.shows(WidgetPart.Weather)) {
+      Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.End) {
+        WeatherHeader(state.weather)
+      }
     }
   }
 }
 
+/*
+ * TextClock is a RemoteViews view, outside Glance's text styles, so the style reaches it through
+ * the RemoteViews setters. Its font stays the system one: RemoteViews cannot change a typeface.
+ */
 @Composable
-private fun Clock() {
+private fun Clock(style: WidgetStyle) {
   val context = LocalContext.current
   val description = context.getString(R.string.dashboard_open_clock)
+  val scale = style.textScale / PERCENT
+  val views =
+    RemoteViews(context.packageName, R.layout.widget_clock).apply {
+      setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_SP, CLOCK_DATE_SP * scale)
+      setTextViewTextSize(R.id.clock_time, TypedValue.COMPLEX_UNIT_SP, CLOCK_TIME_SP * scale)
+    }
+  /* A forced theme picks one side of the day and night colors the layout's resources follow. */
+  if (style.theme != WidgetTheme.System) {
+    val colors = GlanceTheme.colors
+    views.setTextColor(R.id.clock_date, colors.onSurfaceVariant.getColor(context).toArgb())
+    views.setTextColor(R.id.clock_time, colors.onSurface.getColor(context).toArgb())
+  }
   Box(
     modifier =
       GlanceModifier.clickable(actionStartActivity(clockIntent(context))).semantics {
         contentDescription = description
       }
   ) {
-    AndroidRemoteViews(RemoteViews(context.packageName, R.layout.widget_clock))
+    AndroidRemoteViews(views)
   }
 }
+
+private const val PERCENT = 100f
+
+/* The sizes in widget_clock.xml, which the style scales. */
+private const val CLOCK_DATE_SP = 16f
+private const val CLOCK_TIME_SP = 52f
 
 @Composable
 private fun ColumnScope.Gap() {

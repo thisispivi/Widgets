@@ -33,6 +33,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Opened by the launcher when a widget is placed or reconfigured. -->
+        <activity
+            android:name=".widgets.configure.WidgetConfigureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".widgets.dashboard.DashboardReceiver"
             android:exported="true"

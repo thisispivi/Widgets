@@ -45,7 +45,6 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
-import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -53,12 +52,13 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dev.pivi.widgets.core.common.RefreshWidgets
 import dev.pivi.widgets.core.common.firstResolvable
+import dev.pivi.widgets.core.designsystem.LocalWidgetStyle
 import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionCard
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.designsystem.WidgetIcon
 import dev.pivi.widgets.core.designsystem.WidgetTokens
-import dev.pivi.widgets.core.designsystem.captionStyle
+import dev.pivi.widgets.core.designsystem.widgetTextStyle
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
 import java.time.DayOfWeek
@@ -119,9 +119,9 @@ public fun CalendarSection(
             Text(
               text = it.getDisplayName(DateTextStyle.SHORT, locale).take(1).uppercase(locale),
               style =
-                TextStyle(
+                widgetTextStyle(
+                  WidgetTokens.tiny,
                   color = weekdayColor(it) ?: GlanceTheme.colors.onSurfaceVariant,
-                  fontSize = WidgetTokens.tiny,
                   fontWeight = FontWeight.Bold,
                   textAlign = TextAlign.Center,
                 ),
@@ -169,17 +169,12 @@ private fun MonthHeader(grid: MonthGrid) {
           grid.month.month.getDisplayName(DateTextStyle.FULL_STANDALONE, locale).replaceFirstChar {
             it.titlecase(locale)
           },
-        style =
-          TextStyle(
-            color = GlanceTheme.colors.onSurface,
-            fontSize = WidgetTokens.title,
-            fontWeight = FontWeight.Bold,
-          ),
+        style = widgetTextStyle(WidgetTokens.title, fontWeight = FontWeight.Bold),
         maxLines = 1,
       )
       Text(
         text = " " + grid.month.year,
-        style = captionStyle().copy(fontSize = WidgetTokens.title),
+        style = widgetTextStyle(WidgetTokens.title, color = GlanceTheme.colors.onSurfaceVariant),
         maxLines = 1,
       )
     }
@@ -236,14 +231,14 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     val number =
-      TextStyle(
+      widgetTextStyle(
+        WidgetTokens.caption,
         color =
           when {
             day.isToday -> colors.onPrimary
             !day.inMonth -> Faded
             else -> weekdayColor(day.date.dayOfWeek) ?: colors.onSurface
           },
-        fontSize = WidgetTokens.caption,
         fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Medium,
         textAlign = TextAlign.Center,
       )
@@ -254,19 +249,20 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
         GlanceModifier.width(26.dp)
       }
     Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
-    /* As many chips as a 6x6 week row holds; past that the last line says more are hidden. */
-    val shown = if (day.events.size > MAX_EVENTS) day.events.take(MAX_EVENTS - 1) else day.events
+    /* As many lines as the widget's style allows; past that the last line says more are hidden. */
+    val lines = LocalWidgetStyle.current.eventsPerDay
+    val shown = if (day.events.size > lines) day.events.take(lines - 1) else day.events
     shown.forEach { EventLine(it, faded = !day.inMonth) }
-    if (day.events.size > MAX_EVENTS) {
+    if (day.events.size > lines) {
       Text(
         text =
-          (day.events.size - (MAX_EVENTS - 1)).let {
+          (day.events.size - (lines - 1)).let {
             context.resources.getQuantityString(R.plurals.calendar_more, it, it)
           },
         style =
-          TextStyle(
+          widgetTextStyle(
+            WidgetTokens.tiny,
             color = colors.onSurfaceVariant,
-            fontSize = WidgetTokens.tiny,
             textAlign = TextAlign.Center,
           ),
         modifier = GlanceModifier.fillMaxWidth(),
@@ -296,9 +292,9 @@ private fun EventLine(event: CalendarEvent, faded: Boolean) {
     Text(
       text = event.title,
       style =
-        TextStyle(
+        widgetTextStyle(
+          WidgetTokens.tiny,
           color = if (faded) Faded else GlanceTheme.colors.onSurface,
-          fontSize = WidgetTokens.tiny,
         ),
       modifier = GlanceModifier.padding(start = 3.dp),
       maxLines = 1,
@@ -306,7 +302,6 @@ private fun EventLine(event: CalendarEvent, faded: Boolean) {
   }
 }
 
-private const val MAX_EVENTS = 4
 private val LOADING_BAR = 3.dp
 private const val FADED = 0.3f
 

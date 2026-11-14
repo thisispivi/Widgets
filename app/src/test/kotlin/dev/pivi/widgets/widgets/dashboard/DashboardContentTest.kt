@@ -3,7 +3,13 @@ package dev.pivi.widgets.widgets.dashboard
 import android.app.Application
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasContentDescriptionEqualTo
+import androidx.glance.testing.unit.hasText
+import androidx.glance.text.Text
 import androidx.test.core.app.ApplicationProvider
+import dev.pivi.widgets.core.designsystem.WidgetPart
+import dev.pivi.widgets.core.designsystem.WidgetStyle
+import dev.pivi.widgets.core.designsystem.WidgetStyleTheme
+import dev.pivi.widgets.core.designsystem.WidgetTheme
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +29,23 @@ class DashboardContentTest {
         provideComposable { DashboardContent(DashboardState()) {} }
         onNode(hasContentDescriptionEqualTo("Open the clock")).assertExists()
       }
+    }
+  }
+
+  @Test
+  fun `parts the style leaves out are not drawn`() {
+    val style =
+      WidgetStyle(theme = WidgetTheme.Dark, accent = WidgetStyle.Accents[0]).let {
+        it.copy(parts = it.parts - WidgetPart.Clock - WidgetPart.Calendar)
+      }
+    runGlanceAppWidgetUnitTest(timeout = 10.seconds) {
+      setContext(ApplicationProvider.getApplicationContext())
+      setAppWidgetSize(DashboardWidget.Large)
+      provideComposable {
+        WidgetStyleTheme(style) { DashboardContent(DashboardState()) { Text("calendar") } }
+      }
+      onNode(hasContentDescriptionEqualTo("Open the clock")).assertDoesNotExist()
+      onNode(hasText("calendar")).assertDoesNotExist()
     }
   }
 }

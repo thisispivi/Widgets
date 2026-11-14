@@ -131,6 +131,24 @@ seconds. A switch from the Hue remote or app shows up within 15 minutes, or
 straight away when you tap the bulb: a tap always reads the light first. If the bridge forgets the app (a reset, or the app removed
 in the Hue app), the Light row asks to connect again.
 
+## Customizing a widget
+
+Each placed widget has its own look. Long-press it and pick the launcher's
+**Customize** (or **Settings**) option, or set it right after placing it:
+
+- **Theme**: follow the phone, or always light or always dark.
+- **Accent color**: the wallpaper's, or one of eight colors. It marks today,
+  the loading bar and the rain drop.
+- **Background opacity**: from fully see-through (only the cards stay) to solid.
+- **Text size** from 85% to 130%, and the **font**: system, serif or monospace.
+  The clock keeps the system font, which a widget cannot change.
+- **Corners**: like the launcher, small, or square.
+- **Show**: which blocks the dashboard draws (clock, weather, health, light,
+  calendar), and how many **events per day** the calendar lists.
+
+Two copies of the same widget can look different. The defaults are the look
+the widget had before these options existed.
+
 ## Clock and weather apps
 
 Tapping the time opens the clock app. Tapping the weather opens Samsung Weather,

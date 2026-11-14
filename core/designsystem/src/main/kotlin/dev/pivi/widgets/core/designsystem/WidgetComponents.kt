@@ -37,16 +37,15 @@ import dev.pivi.widgets.core.model.SectionState
 /** Body text in the theme's on-surface color. */
 @Composable
 public fun bodyStyle(bold: Boolean = false): TextStyle =
-  TextStyle(
-    color = GlanceTheme.colors.onSurface,
-    fontSize = WidgetTokens.body,
+  widgetTextStyle(
+    WidgetTokens.body,
     fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
   )
 
 /** Secondary text, one step quieter than [bodyStyle]. */
 @Composable
 public fun captionStyle(): TextStyle =
-  TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = WidgetTokens.caption)
+  widgetTextStyle(WidgetTokens.caption, color = GlanceTheme.colors.onSurfaceVariant)
 
 /**
  * The frosted, rounded box every section sits in. Click handling comes before the inner padding so
