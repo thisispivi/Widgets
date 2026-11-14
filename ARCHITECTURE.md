@@ -62,7 +62,10 @@ flowchart TD
   its Glance section, its `ActionCallback`s, its settings or editor screens, and
   its Hilt module. It exposes only those; everything else is `internal`.
 - **`app`** wires it together. A widget is a composition of feature sections:
-  `DashboardWidget` lays out weather, light, calendar and health.
+  `DashboardWidget` lays out weather, light, calendar and health; the clock,
+  weather, month, agenda, activity and light widgets each show one or two of
+  them. They share `WidgetPanel`, `WidgetClock` and `WidgetsEntryPoint`, and
+  `WidgetConfigureActivity` edits each placed widget's style.
   `WidgetRefresher` is the single place that calls `GlanceAppWidget.updateAll`.
   The background jobs live here too (`RefreshScheduler`, `refresh/Workers.kt`),
   because the hourly job refreshes two features and a feature cannot call
@@ -119,9 +122,10 @@ optimistic toggle, the timeout and the picker are tested with a fake
 | A widget, its receiver, its `appwidget-provider` XML       | `app/widgets/<name>/`      |
 | Navigation, onboarding, anything that sees every feature   | `app`                      |
 
-A new widget is three small files in `app/widgets/<name>/`: a
-`GlanceAppWidget` that reuses one or more sections, its receiver, and its
-`appwidget-provider` XML. There is no registry.
+A new widget is a `GlanceAppWidget` that reuses one or more sections and its
+receiver in `app/widgets/<name>/`, its `appwidget-provider` XML, its manifest
+entry, and one line in `WidgetRefresher`'s list, which redraws every widget and
+publishes the picker previews.
 
 ## Dependency rules
 

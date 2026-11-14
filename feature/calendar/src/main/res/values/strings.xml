@@ -10,6 +10,10 @@
         <item quantity="one">+%1$d more</item>
         <item quantity="other">+%1$d more</item>
     </plurals>
+    <string name="calendar_agenda_title">Upcoming</string>
+    <string name="calendar_agenda_today">Today</string>
+    <string name="calendar_agenda_all_day">All day</string>
+    <string name="calendar_agenda_empty">Nothing in the next 7 days</string>
     <string name="calendar_picker_title">Calendars</string>
     <string name="calendar_picker_all">Every visible calendar</string>
 </resources>

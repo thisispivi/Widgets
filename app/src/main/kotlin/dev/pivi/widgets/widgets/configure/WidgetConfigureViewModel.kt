@@ -17,6 +17,8 @@ import dev.pivi.widgets.core.designsystem.WidgetStyle
 import dev.pivi.widgets.core.designsystem.setWidgetStyle
 import dev.pivi.widgets.core.designsystem.widgetStyle
 import dev.pivi.widgets.widgets.WidgetRefresher
+import dev.pivi.widgets.widgets.calendar.CalendarReceiver
+import dev.pivi.widgets.widgets.clock.ClockReceiver
 import dev.pivi.widgets.widgets.dashboard.DashboardReceiver
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,11 +30,13 @@ import kotlinx.coroutines.launch
  * One placed widget's style while it is edited.
  *
  * @property style `null` until the stored style is read.
- * @property parts the parts this kind of widget has, so the screen only offers those.
+ * @property parts the parts this kind of widget can leave out, so the screen only offers those.
+ * @property eventsPerDay this kind of widget draws the month grid, so the lines per day matter.
  */
 internal data class ConfigureUiState(
   val style: WidgetStyle? = null,
   val parts: List<WidgetPart> = emptyList(),
+  val eventsPerDay: Boolean = false,
 )
 
 /**
@@ -50,7 +54,7 @@ constructor(
   private val appWidgetId: Int =
     savedState[AppWidgetManager.EXTRA_APPWIDGET_ID] ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
-  private val mutableState = MutableStateFlow(ConfigureUiState(parts = partsOf(appWidgetId)))
+  private val mutableState = MutableStateFlow(optionsOf(appWidgetId))
 
   val state: StateFlow<ConfigureUiState> = mutableState.asStateFlow()
 
@@ -78,10 +82,14 @@ constructor(
 
   private fun glanceId() = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
 
-  /* Only the dashboard has parts to leave out; the others ignore the setting. */
-  private fun partsOf(id: Int): List<WidgetPart> {
-    val provider = AppWidgetManager.getInstance(context).getAppWidgetInfo(id)?.provider
-    return if (provider?.className == DashboardReceiver::class.java.name) WidgetPart.entries
-    else emptyList()
-  }
+  /* What each kind of widget can change beyond the look every widget shares. */
+  private fun optionsOf(id: Int): ConfigureUiState =
+    when (AppWidgetManager.getInstance(context).getAppWidgetInfo(id)?.provider?.className) {
+      DashboardReceiver::class.java.name ->
+        ConfigureUiState(parts = WidgetPart.entries, eventsPerDay = true)
+      ClockReceiver::class.java.name ->
+        ConfigureUiState(parts = listOf(WidgetPart.Clock, WidgetPart.Weather))
+      CalendarReceiver::class.java.name -> ConfigureUiState(eventsPerDay = true)
+      else -> ConfigureUiState()
+    }
 }

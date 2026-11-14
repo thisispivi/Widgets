@@ -145,7 +145,7 @@ internal fun WidgetConfigureScreen(
           }
         }
       }
-      if (WidgetPart.Calendar in state.parts) {
+      if (state.eventsPerDay && style.shows(WidgetPart.Calendar)) {
         Choice(
           R.string.configure_events_per_day,
           WidgetStyle.EventsPerDay,
@@ -241,7 +241,7 @@ private const val OPACITY_STEPS = 19
 private fun WidgetConfigureScreenPreview() {
   PiviTheme {
     WidgetConfigureScreen(
-      state = ConfigureUiState(WidgetStyle(), WidgetPart.entries),
+      state = ConfigureUiState(WidgetStyle(), WidgetPart.entries, eventsPerDay = true),
       onChange = {},
       onSave = {},
       onCancel = {},

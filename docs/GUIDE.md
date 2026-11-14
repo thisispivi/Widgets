@@ -29,13 +29,24 @@ A debug build and a release build are signed with different keys. Android
 refuses to install one over the other: uninstall first, and know that this
 deletes the app's settings.
 
-## Add the widget
+## Add a widget
 
 1. Long-press an empty area of the home screen and tap **Widgets**.
-2. Find **Pivi Widgets**, then drag **Dashboard** onto the home screen.
-3. It takes 6×6 cells. Long-press it and drag the handles to resize it down to
-   4×5; the smaller sizes drop the tomorrow row first, then shorten the hourly
-   strip.
+2. Find **Pivi Widgets** and drag one onto the home screen:
+
+   | Widget | Size | Shows |
+   | ------ | ---- | ----- |
+   | Dashboard | 6×6, down to 4×5 | everything below in one panel |
+   | Clock and weather | 4×2 | the date, the time and the current weather |
+   | Weather | 2×2, wider for more | the weather, the place and the chance of rain; from 4×2 also today's range |
+   | Month | 4×4 and up | the month grid with each day's events |
+   | Agenda | 4×3, down to 4×2 | the coming week's events, day by day |
+   | Activity | 4×1 | today's steps, active time and calories |
+   | Light switch | 1×1 | one tap switches the light |
+
+3. Each one opens its style screen when placed (see
+   [Customizing a widget](#customizing-a-widget)); skip it to keep the default
+   look.
 
 Any section that shows "needs setup" opens the app on the step that fixes it.
 
