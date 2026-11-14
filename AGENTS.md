@@ -31,12 +31,21 @@ which.
 
 ## Required verification
 
-Run `./gradlew check assembleDebug` from the repository root. `check` runs the
-Spotless format check, detekt, Android Lint (warnings are errors), and every
-unit test across all modules. Run `./gradlew spotlessApply` to fix formatting.
+Run `python3 scripts/dead_code.py` and `./gradlew check assembleDebug` from the
+repository root. `check` runs the Spotless format check, detekt, Android Lint
+(warnings are errors, unused resources included), and every unit test across
+all modules. `dead_code.py` fails on internal or public declarations and
+version-catalog entries nothing uses, which neither tool sees; delete what it
+reports. Run `./gradlew spotlessApply` to fix formatting.
 
 The first build points `core.hooksPath` at `.githooks/`: `pre-commit` runs
-`spotlessCheck`, `pre-push` runs `check assembleDebug`.
+`spotlessCheck`, `pre-push` runs the dead-code check and `check assembleDebug`.
+Gradle needs a JDK 21; without `java` on `PATH`, point `JAVA_HOME` at Android
+Studio's bundled JBR before committing, or the hooks fail.
+
+Before opening a pull request, review the branch against the guidelines: in
+Claude Code the `guidelines-reviewer` agent (`.claude/agents/`) does it; any
+other assistant follows the same steps by hand.
 
 Inspect every changed file before finishing and resolve all guideline
 violations introduced or exposed by the change. Behaviour on the phone (widget

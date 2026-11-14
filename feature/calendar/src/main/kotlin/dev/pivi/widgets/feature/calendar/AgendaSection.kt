@@ -32,6 +32,7 @@ import dev.pivi.widgets.core.designsystem.captionStyle
 import dev.pivi.widgets.core.designsystem.widgetTextStyle
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -42,10 +43,10 @@ import java.time.format.FormatStyle
  */
 @Composable
 public fun AgendaSection(
-  state: SectionState<List<CalendarDay>>,
+  state: SectionState<Agenda>,
   modifier: GlanceModifier = GlanceModifier,
 ) {
-  SectionStateContent(state, Section.Calendar, modifier) { days ->
+  SectionStateContent(state, Section.Calendar, modifier) { agenda ->
     val context = LocalContext.current
     SectionCard(modifier = modifier) {
       Column(modifier = GlanceModifier.fillMaxSize()) {
@@ -54,7 +55,7 @@ public fun AgendaSection(
           style = widgetTextStyle(WidgetTokens.title, fontWeight = FontWeight.Bold),
           maxLines = 1,
         )
-        val lines = agendaLines(days)
+        val lines = agendaLines(agenda.days)
         if (lines.isEmpty()) {
           Text(
             text = context.getString(R.string.calendar_agenda_empty),
@@ -66,7 +67,7 @@ public fun AgendaSection(
         shown.forEach { line ->
           when (line) {
             is AgendaLine.Day -> DayLine(line.day)
-            is AgendaLine.Event -> EventRow(line.day, line.event)
+            is AgendaLine.Event -> EventRow(line.day, line.event, agenda.zone)
           }
         }
         if (lines.size > MAX_LINES) {
@@ -117,7 +118,7 @@ private fun DayLine(day: CalendarDay) {
 }
 
 @Composable
-private fun EventRow(day: CalendarDay, event: CalendarEvent) {
+private fun EventRow(day: CalendarDay, event: CalendarEvent, zone: ZoneId) {
   val context = LocalContext.current
   val time =
     event.start?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
@@ -127,7 +128,7 @@ private fun EventRow(day: CalendarDay, event: CalendarEvent) {
     modifier =
       GlanceModifier.fillMaxWidth()
         .padding(top = 2.dp)
-        .clickable(actionStartActivity(openDayIntent(context, day)))
+        .clickable(actionStartActivity(openDayIntent(context, day, zone)))
         .semantics { contentDescription = description },
     verticalAlignment = Alignment.CenterVertically,
   ) {

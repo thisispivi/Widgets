@@ -377,7 +377,8 @@ cannot see.
 Prefer a check over a paragraph. This is what currently runs, so you know what
 review still has to catch.
 
-`./gradlew check` from the repository root runs, in every module:
+`./gradlew check` from the repository root runs, in every module, and CI runs
+`scripts/dead_code.py` before it:
 
 | Check      | Task            | Enforces                                                      |
 | ---------- | --------------- | ------------------------------------------------------------- |
@@ -385,6 +386,7 @@ review still has to catch.
 | Static     | `detekt`        | detekt defaults plus `config/detekt/detekt.yml`                |
 | Lint       | `lint`          | Android Lint with `warningsAsErrors = true`                    |
 | Tests      | `test`          | Every unit test (§15)                                          |
+| Dead code  | `scripts/dead_code.py` | Internal/public declarations and catalog entries nothing uses |
 
 The Kotlin compiler enforces explicit API mode. `.githooks/pre-commit` runs
 `spotlessCheck`; `.githooks/pre-push` runs `check assembleDebug`;
@@ -396,7 +398,11 @@ The Kotlin compiler enforces explicit API mode. `.githooks/pre-commit` runs
 - KDoc on public classes, functions and properties (detekt
   `UndocumentedPublic*`).
 - `core/model` has no Android dependency (`pivi.jvm.library`).
-- Formatting and import order (ktfmt).
+- Formatting and import order (ktfmt), unused imports included.
+- Unused code: private members (detekt), resources in any module (the app's
+  Lint run with `checkDependencies`), and internal or public declarations and
+  catalog entries (`scripts/dead_code.py`, a name match that errs towards
+  "used").
 
 **Deliberately off or relaxed, with reasons** (each also commented in
 `config/detekt/detekt.yml` or the build logic):

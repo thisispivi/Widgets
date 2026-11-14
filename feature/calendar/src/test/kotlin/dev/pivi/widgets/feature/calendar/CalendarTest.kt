@@ -32,10 +32,11 @@ import org.robolectric.Shadows.shadowOf
 @RunWith(RobolectricTestRunner::class)
 class CalendarTest {
   private val today = LocalDate.of(2026, 11, 13)
+  private val rome = ZoneId.of("Europe/Rome")
 
   @Test
   fun `a Monday-first November 2026 needs six rows`() {
-    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptyMap())
+    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptyMap(), rome)
     assertEquals(DayOfWeek.MONDAY, grid.weekdays.first())
     assertEquals(6, grid.weeks.size)
     /* October's last days fill the first week, dimmed. */
@@ -49,7 +50,7 @@ class CalendarTest {
 
   @Test
   fun `a Sunday-first locale starts November 2026 in the first cell`() {
-    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.SUNDAY, today, emptyMap())
+    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.SUNDAY, today, emptyMap(), rome)
     assertEquals(DayOfWeek.SUNDAY, grid.weekdays.first())
     assertEquals(LocalDate.of(2026, 11, 1), grid.weeks[0][0].date)
     assertEquals(5, grid.weeks.size)
@@ -59,11 +60,11 @@ class CalendarTest {
   fun `28 to 31 day months and leap years lay out fully`() {
     assertEquals(
       4,
-      monthGrid(YearMonth.of(2026, 2), DayOfWeek.SUNDAY, today, emptyMap()).weeks.size,
+      monthGrid(YearMonth.of(2026, 2), DayOfWeek.SUNDAY, today, emptyMap(), rome).weeks.size,
     )
-    val leap = monthGrid(YearMonth.of(2028, 2), DayOfWeek.MONDAY, today, emptyMap())
+    val leap = monthGrid(YearMonth.of(2028, 2), DayOfWeek.MONDAY, today, emptyMap(), rome)
     assertEquals(29, leap.weeks.flatten().count { it.inMonth })
-    val january = monthGrid(YearMonth.of(2027, 1), DayOfWeek.MONDAY, today, emptyMap())
+    val january = monthGrid(YearMonth.of(2027, 1), DayOfWeek.MONDAY, today, emptyMap(), rome)
     assertEquals(31, january.weeks.flatten().count { it.inMonth })
   }
 
@@ -75,6 +76,7 @@ class CalendarTest {
         DayOfWeek.MONDAY,
         today,
         mapOf(LocalDate.of(2026, 11, 3) to listOf(CalendarEvent("Dentist", 0))),
+        rome,
       )
     val days = grid.weeks.flatten()
     assertTrue(days.single { it.isToday }.date == today)
@@ -177,7 +179,7 @@ class CalendarTest {
 
   @Test
   fun `the section renders all four states`() {
-    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptyMap())
+    val grid = monthGrid(YearMonth.of(2026, 11), DayOfWeek.MONDAY, today, emptyMap(), rome)
     render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Calendar)) {
       onNode(hasContentDescriptionEqualTo("Allow calendar access")).assertExists()

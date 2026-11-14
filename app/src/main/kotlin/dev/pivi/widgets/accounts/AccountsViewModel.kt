@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
 /**
  * Each account and permission the widgets read, with what links or unlinks it. The status is
  * re-read when the owner returns from a system screen.
+ *
+ * @property health the health repository, which the route asks for access from its activity.
+ * @property light the light repository, whose bridge access decides the light row's button.
  */
 @HiltViewModel
 internal class AccountsViewModel

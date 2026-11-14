@@ -139,7 +139,7 @@ public fun CalendarSection(
                     .background(ImageProvider(DesignR.drawable.glass_divider))
               ) {}
               Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                week.forEach { day -> DayCell(day) }
+                week.forEach { day -> DayCell(day, grid.zone) }
               }
             }
           }
@@ -214,7 +214,7 @@ private fun PageButton(@DrawableRes icon: Int, delta: Int, description: String) 
 }
 
 @Composable
-private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
+private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay, zone: ZoneId) {
   val context = LocalContext.current
   val colors = GlanceTheme.colors
   val description =
@@ -225,7 +225,7 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay) {
     modifier =
       GlanceModifier.defaultWeight()
         .fillMaxHeight()
-        .clickable(actionStartActivity(openDayIntent(context, day)))
+        .clickable(actionStartActivity(openDayIntent(context, day, zone)))
         .semantics { contentDescription = description }
         .padding(horizontal = 1.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
@@ -325,8 +325,8 @@ private fun weekdayColor(day: DayOfWeek): ColorProvider? =
   }
 
 /** Opens [day] in Google Calendar, or in any other calendar app that handles the same URI. */
-internal fun openDayIntent(context: Context, day: CalendarDay): Intent {
-  val millis = day.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+internal fun openDayIntent(context: Context, day: CalendarDay, zone: ZoneId): Intent {
+  val millis = day.date.atStartOfDay(zone).toInstant().toEpochMilli()
   val uri = ("content://com.android.calendar/time/$millis").toUri()
   val google = Intent(Intent.ACTION_VIEW, uri).setPackage(GOOGLE_CALENDAR)
   return (context.firstResolvable(google) ?: Intent(Intent.ACTION_VIEW, uri)).addFlags(
