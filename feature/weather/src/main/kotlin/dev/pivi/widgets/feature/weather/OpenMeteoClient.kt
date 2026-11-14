@@ -17,14 +17,17 @@ import kotlinx.serialization.json.Json
 
 /** Open-Meteo's forecast and geocoding endpoints. Neither needs a key. */
 internal class OpenMeteoClient @Inject constructor(private val http: HttpClient) {
-  /** Current conditions and today's high and low; `timezone=auto` makes "today" the place's. */
+  /**
+   * Current conditions and today's high, low and chance of rain; `timezone=auto` makes "today" the
+   * place's.
+   */
   suspend fun forecast(latitude: Double, longitude: Double): ForecastResponse =
     http
       .get("https://api.open-meteo.com/v1/forecast") {
         parameter("latitude", latitude)
         parameter("longitude", longitude)
         parameter("current", "temperature_2m,weather_code,is_day")
-        parameter("daily", "temperature_2m_max,temperature_2m_min")
+        parameter("daily", "temperature_2m_max,temperature_2m_min,precipitation_probability_max")
         parameter("timezone", "auto")
         parameter("forecast_days", 1)
       }
@@ -74,6 +77,7 @@ internal data class ForecastResponse(
   data class Daily(
     @SerialName("temperature_2m_max") val max: List<Double?>,
     @SerialName("temperature_2m_min") val min: List<Double?>,
+    @SerialName("precipitation_probability_max") val rainChance: List<Int?> = emptyList(),
   )
 }
 

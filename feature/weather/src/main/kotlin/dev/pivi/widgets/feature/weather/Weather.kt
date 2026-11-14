@@ -17,12 +17,15 @@ public enum class WeatherCondition {
   Thunderstorm;
 
   internal companion object {
-    /** The WMO weather interpretation code Open-Meteo reports, grouped. */
+    /**
+     * The WMO weather interpretation code Open-Meteo reports, grouped as Samsung Weather draws it:
+     * "mainly clear" (1) already shows a cloud beside the sun there, so it is partly cloudy here.
+     */
     @Suppress("MagicNumber", "CyclomaticComplexMethod") /* The WMO code table. */
     fun fromWmo(code: Int): WeatherCondition =
       when (code) {
-        0,
-        1 -> Clear
+        0 -> Clear
+        1,
         2 -> PartlyCloudy
         3 -> Cloudy
         45,
@@ -45,6 +48,8 @@ public enum class WeatherCondition {
  * @property stale the snapshot is older than three hours, so the widget shows its age.
  * @property ageHours whole hours since the snapshot was fetched.
  * @property followsPhone the place is where the phone is, not one picked by name.
+ * @property rainChance today's highest chance of precipitation in percent; `null` when the model
+ *   has none for the place.
  */
 public data class WeatherReport(
   val place: String,
@@ -58,6 +63,7 @@ public data class WeatherReport(
   val stale: Boolean,
   val ageHours: Int,
   val followsPhone: Boolean = false,
+  val rainChance: Int? = null,
 )
 
 /** The persisted forecast for one place. */
@@ -72,6 +78,8 @@ internal data class WeatherSnapshot(
   val isDay: Boolean,
   val high: Double?,
   val low: Double?,
+  /* Defaulted, so a snapshot saved before the field existed still decodes. */
+  val rainChance: Int? = null,
 ) {
   /** Whether this snapshot was fetched for the place now in settings. */
   fun isFor(latitude: Double, longitude: Double): Boolean =
@@ -96,6 +104,7 @@ internal fun ForecastResponse.toSnapshot(
     isDay = current.isDay == 1,
     high = daily.max.firstOrNull(),
     low = daily.min.firstOrNull(),
+    rainChance = daily.rainChance.firstOrNull(),
   )
 
 /** The snapshot as of [now]: only its age depends on the time. */
@@ -113,6 +122,7 @@ internal fun WeatherSnapshot.toReport(
     temperature = temperature,
     high = high,
     low = low,
+    rainChance = rainChance,
     updatedAt = updatedAt,
     stale = Duration.between(updatedAt, now) > StaleAfter,
     ageHours = Duration.between(updatedAt, now).toHours().toInt(),

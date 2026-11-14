@@ -49,7 +49,10 @@ public fun WeatherHeader(
         report.place,
         context.getString(report.condition.label()),
         report.unit.format(report.temperature),
-      )
+      ) +
+        report.rainChance
+          ?.let { " " + context.getString(R.string.weather_rain_chance_description, it) }
+          .orEmpty()
     Column(
       modifier =
         GlanceModifier.clickable(openForecastAction(context, report.place)).semantics {
@@ -82,6 +85,18 @@ public fun WeatherHeader(
         }
       Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text = range, style = captionStyle(), maxLines = 1)
+        if (report.rainChance != null) {
+          WidgetIcon(
+            DesignR.drawable.ic_water_drop,
+            size = WidgetTokens.icon * 3 / 4,
+            color = GlanceTheme.colors.primary,
+          )
+          Text(
+            text = context.getString(R.string.weather_rain_chance, report.rainChance) + " · ",
+            style = captionStyle(),
+            maxLines = 1,
+          )
+        }
         if (report.followsPhone) {
           WidgetIcon(
             DesignR.drawable.ic_location_on,

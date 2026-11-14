@@ -7,6 +7,8 @@
         <item quantity="one">updated %d h ago</item>
         <item quantity="other">updated %d h ago</item>
     </plurals>
+    <string name="weather_rain_chance">%1$d%%</string>
+    <string name="weather_rain_chance_description">%1$d%% chance of rain today.</string>
     <string name="weather_header_description">Weather in %1$s: %2$s, %3$s. Opens the forecast.</string>
     <string name="weather_clear">clear</string>
     <string name="weather_partly_cloudy">partly cloudy</string>
