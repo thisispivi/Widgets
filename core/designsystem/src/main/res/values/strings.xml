@@ -5,5 +5,6 @@
     <string name="widget_setup_calendar">Allow calendar access</string>
     <string name="widget_setup_health">Connect a health app</string>
     <string name="widget_setup_light">Set up the light</string>
+    <string name="widget_setup_mail">Link a Google account</string>
     <string name="navigate_back">Back</string>
 </resources>

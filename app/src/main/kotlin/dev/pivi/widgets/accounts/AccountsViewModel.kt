@@ -13,6 +13,7 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.health.HealthRepository
+import dev.pivi.widgets.feature.mail.MailRepository
 import dev.pivi.widgets.feature.smarthome.BridgeAccess
 import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.refresh.RefreshScheduler
@@ -39,6 +40,7 @@ constructor(
   private val calendar: CalendarRepository,
   internal val health: HealthRepository,
   internal val light: LightRepository,
+  private val mail: MailRepository,
   private val scheduler: RefreshScheduler,
   private val refresher: WidgetRefresher,
 ) : ViewModel() {
@@ -47,8 +49,16 @@ constructor(
   /* While pairing, the light row says what to do on the bridge. */
   private val pairing = MutableStateFlow(false)
 
+  /* Google refused the last link, usually because the app is not registered with it. */
+  private val linkFailed = MutableStateFlow(false)
+
   val rows: StateFlow<List<SetupRow>> =
-    combine(settings.settings, checks, pairing) { settings, _, pairing ->
+    combine(settings.settings, checks, pairing, mail.accountsNeedingSignIn, linkFailed) {
+        settings,
+        _,
+        pairing,
+        signIn,
+        failed ->
         listOf(
           settings.location?.let {
             SetupRow(
@@ -83,6 +93,7 @@ constructor(
           },
           healthRow(health.provider(), health.access()),
           lightRow(light.access(), settings.light?.name, pairing),
+          mailRow(settings.mailAccounts, signIn, failed),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -144,6 +155,41 @@ constructor(
     val forget =
       string(R.string.accounts_forget).takeIf { access == BridgeAccess.Paired && !pairing }
     return SetupRow(Section.Light, status, detail, fix?.let(::string), forget)
+  }
+
+  private fun mailRow(accounts: Set<String>, signIn: Set<String>, failed: Boolean): SetupRow {
+    val again = signIn intersect accounts
+    val (status, detail) =
+      when {
+        accounts.isEmpty() && failed -> SetupStatus.Missing to string(R.string.setup_mail_failed)
+        accounts.isEmpty() -> SetupStatus.NotSetUp to string(R.string.setup_mail_missing)
+        again.isNotEmpty() ->
+          SetupStatus.Missing to
+            context.getString(R.string.setup_mail_sign_in, again.joinToString(", "))
+        else -> SetupStatus.Ready to string(R.string.setup_mail_ready)
+      }
+    val fix =
+      if (accounts.isEmpty()) R.string.accounts_link_account else R.string.accounts_add_account
+    return SetupRow(Section.Mail, status, detail, string(fix), linked = accounts.sorted())
+  }
+
+  /**
+   * Links [address], picked in the system's account chooser, after Google's consent from
+   * [activity]; picking an account that needs access again renews it.
+   */
+  fun linkMail(activity: Activity, address: String) {
+    viewModelScope.launch {
+      linkFailed.value = !mail.link(activity, address)
+      permissionsChanged()
+    }
+  }
+
+  /** Unlinks [address] and deletes its mail from the phone. */
+  fun unlinkMail(address: String) {
+    viewModelScope.launch {
+      mail.unlink(address)
+      permissionsChanged()
+    }
   }
 
   /**

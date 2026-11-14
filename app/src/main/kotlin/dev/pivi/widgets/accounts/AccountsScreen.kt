@@ -1,6 +1,7 @@
 package dev.pivi.widgets.accounts
 
 import android.Manifest
+import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Intent
 import android.provider.Settings
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,6 +61,8 @@ internal enum class SetupStatus {
 /**
  * One account row: a section, its status, a line of detail, the label of its fix, and the label of
  * the action that unlinks it once it is linked.
+ *
+ * @property linked the accounts of a section that links several (mail), each unlinked on its own.
  */
 internal data class SetupRow(
   val section: Section,
@@ -66,12 +70,16 @@ internal data class SetupRow(
   val detail: String,
   val fixLabel: String?,
   val disconnectLabel: String? = null,
+  val linked: List<String> = emptyList(),
 )
 
-/** What each row's buttons do; the route wires them to permission launchers and screens. */
+/**
+ * What each row's buttons do; the route wires them to permission launchers and screens. The account
+ * is set when one of a row's [SetupRow.linked] accounts is unlinked.
+ */
 internal data class SetupActions(
   val fix: (Section) -> Unit,
-  val disconnect: (Section) -> Unit,
+  val disconnect: (Section, String?) -> Unit,
 )
 
 /**
@@ -105,6 +113,12 @@ internal fun AccountsRoute(
     }
   val scope = rememberCoroutineScope()
   val activity = context as? Activity
+  /* The system's own account chooser: the app sees only the account the owner picks. */
+  val chooseAccount =
+    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+      val address = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+      if (address != null && activity != null) viewModel.linkMail(activity, address)
+    }
   AccountsScreen(
     rows = rows,
     highlighted = highlighted,
@@ -128,25 +142,46 @@ internal fun AccountsRoute(
                   BridgeAccess.Paired -> onOpenLightPicker()
                 }
               }
-          }
-        },
-        disconnect = { section ->
-          when (section) {
-            Section.Weather -> viewModel.clearWeather()
-            /* A granted runtime permission can only be revoked from the app's system page. */
-            Section.Calendar ->
-              context.startActivity(
-                Intent(
-                  Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                  "package:${context.packageName}".toUri(),
+            Section.Mail ->
+              chooseAccount.launch(
+                AccountManager.newChooseAccountIntent(
+                  null,
+                  null,
+                  arrayOf(GOOGLE_ACCOUNT),
+                  null,
+                  null,
+                  null,
+                  null,
                 )
               )
-            Section.Health -> activity?.let(viewModel::disconnectHealth)
-            Section.Light -> viewModel.forgetLight()
           }
         },
+        disconnect = { section, account -> disconnect(section, account, viewModel, activity) },
       ),
   )
+}
+
+/* Unlinking: each source has its own way, from forgetting a setting to the system's own page. */
+private fun disconnect(
+  section: Section,
+  account: String?,
+  viewModel: AccountsViewModel,
+  activity: Activity?,
+) {
+  when (section) {
+    Section.Weather -> viewModel.clearWeather()
+    /* A granted runtime permission can only be revoked from the app's system page. */
+    Section.Calendar ->
+      activity?.startActivity(
+        Intent(
+          Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+          "package:${activity.packageName}".toUri(),
+        )
+      )
+    Section.Health -> activity?.let(viewModel::disconnectHealth)
+    Section.Light -> viewModel.forgetLight()
+    Section.Mail -> account?.let(viewModel::unlinkMail)
+  }
 }
 
 /** The account cards for [rows]. */
@@ -205,13 +240,24 @@ private fun AccountCard(row: SetupRow, highlighted: Boolean, actions: SetupActio
         )
       }
     }
+    row.linked.forEach { account ->
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(account, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        TextButton(onClick = { actions.disconnect(row.section, account) }) {
+          Text(stringResource(R.string.accounts_unlink))
+        }
+      }
+    }
     if (row.fixLabel != null || row.disconnectLabel != null) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
       ) {
         if (row.disconnectLabel != null) {
-          OutlinedButton(onClick = { actions.disconnect(row.section) }) {
+          OutlinedButton(onClick = { actions.disconnect(row.section, null) }) {
             Text(row.disconnectLabel)
           }
         }
@@ -237,6 +283,7 @@ private fun Section.title(): Int =
     Section.Calendar -> R.string.section_calendar
     Section.Health -> R.string.section_health
     Section.Light -> R.string.section_light
+    Section.Mail -> R.string.section_mail
   }
 
 private fun Section.icon(): Int =
@@ -245,7 +292,10 @@ private fun Section.icon(): Int =
     Section.Calendar -> DesignR.drawable.ic_event
     Section.Health -> DesignR.drawable.ic_h_directions_walk
     Section.Light -> DesignR.drawable.ic_bulb_on
+    Section.Mail -> DesignR.drawable.ic_mail
   }
+
+private const val GOOGLE_ACCOUNT = "com.google"
 
 /** One card in each status. */
 @Preview
@@ -261,7 +311,7 @@ private fun AccountsScreenPreview() {
         ),
       highlighted = Section.Calendar,
       contentPadding = PaddingValues(16.dp),
-      actions = SetupActions({}, {}),
+      actions = SetupActions({}, { _, _ -> }),
     )
   }
 }

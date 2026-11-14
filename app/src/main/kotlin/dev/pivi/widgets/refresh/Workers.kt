@@ -8,6 +8,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthRepository
+import dev.pivi.widgets.feature.mail.MailRepository
 import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.feature.weather.WeatherRepository
 import dev.pivi.widgets.widgets.WidgetRefresher
@@ -30,12 +31,14 @@ constructor(
   private val weather: WeatherRepository,
   private val health: HealthRepository,
   private val light: LightRepository,
+  private val mail: MailRepository,
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
     weather.refresh()
     light.refresh()
     health.refresh()
+    mail.refresh()
     refresher.refresh()
     return Result.success()
   }
@@ -91,6 +94,23 @@ constructor(
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
     health.refresh()
+    refresher.refresh()
+    return Result.success()
+  }
+}
+
+/** The linked inboxes every 15 minutes, so new mail reaches the widget about as Gmail's does. */
+@HiltWorker
+internal class MailRefreshWorker
+@AssistedInject
+constructor(
+  @Assisted context: Context,
+  @Assisted params: WorkerParameters,
+  private val mail: MailRepository,
+  private val refresher: WidgetRefresher,
+) : CoroutineWorker(context, params) {
+  override suspend fun doWork(): Result {
+    mail.refresh()
     refresher.refresh()
     return Result.success()
   }

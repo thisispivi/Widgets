@@ -16,4 +16,10 @@ public object DeepLinks {
    * ones there.
    */
   public fun accounts(section: Section): String = "$ACCOUNTS?section=${section.name}"
+
+  /** The mail reader. */
+  public const val MAIL: String = "$SCHEME://mail"
+
+  /** The mail reader on the message with Gmail id [id]. */
+  public fun mail(id: String): String = "$MAIL?id=$id"
 }

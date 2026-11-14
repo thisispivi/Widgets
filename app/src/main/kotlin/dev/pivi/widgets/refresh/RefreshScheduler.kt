@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
 import dev.pivi.widgets.feature.health.HealthRepository
@@ -21,6 +22,7 @@ import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
 
 /**
  * Every background job the app runs, in one place, so the battery cost is readable at a glance:
@@ -29,7 +31,9 @@ import javax.inject.Singleton
  *   app shows up (the bridge cannot push to a widget, and 15 minutes is WorkManager's minimum);
  * - calendar: a content-URI trigger on events and instances, re-armed after each run;
  * - just after midnight: "today" moves on the calendar and the hourly strip;
- * - every 30 minutes, once access is granted: Samsung Health totals.
+ * - every 30 minutes, once access is granted: the health totals;
+ * - every 15 minutes, on network, while a Google account is linked: the inboxes, so new mail shows
+ *   up about as soon as in Gmail's own widget (15 minutes is WorkManager's minimum).
  */
 @Singleton
 public class RefreshScheduler
@@ -39,6 +43,7 @@ constructor(
   private val calendar: CalendarRepository,
   private val health: HealthRepository,
   private val light: LightRepository,
+  private val settings: SettingsRepository,
   private val clock: Clock,
 ) {
   private val workManager
@@ -63,6 +68,17 @@ constructor(
       )
     } else {
       workManager.cancelUniqueWork(HEALTH)
+    }
+    if (settings.settings.first().mailAccounts.isNotEmpty()) {
+      workManager.enqueueUniquePeriodicWork(
+        MAIL,
+        ExistingPeriodicWorkPolicy.KEEP,
+        PeriodicWorkRequestBuilder<MailRefreshWorker>(MAIL_MINUTES, TimeUnit.MINUTES)
+          .setConstraints(networkConstraint)
+          .build(),
+      )
+    } else {
+      workManager.cancelUniqueWork(MAIL)
     }
     /* A request to the bridge on the home network: unmetered, so it never runs on mobile data. */
     if (light.access() == BridgeAccess.Paired) {
@@ -127,6 +143,8 @@ constructor(
     const val HEALTH_MINUTES = 30L
     const val LIGHT = "refresh-light"
     const val LIGHT_MINUTES = 15L
+    const val MAIL = "refresh-mail"
+    const val MAIL_MINUTES = 15L
     val networkConstraint =
       Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
   }
