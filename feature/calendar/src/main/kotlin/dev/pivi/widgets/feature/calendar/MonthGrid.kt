@@ -3,6 +3,7 @@ package dev.pivi.widgets.feature.calendar
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -40,11 +41,13 @@ public data class CalendarDay(
 }
 
 /**
- * An event as a day cell shows it.
+ * An event as a day cell or the agenda shows it.
  *
  * @property color the calendar's or event's ARGB display color, as the calendar app shows it.
+ * @property start the local start time on the day it begins; `null` for all-day events and for the
+ *   following days of an event that spans several.
  */
-public data class CalendarEvent(val title: String, val color: Int)
+public data class CalendarEvent(val title: String, val color: Int, val start: LocalTime? = null)
 
 private const val DAYS_IN_WEEK = 7
 
@@ -81,6 +84,20 @@ internal fun monthGrid(
     eventsLoaded = events != null,
   )
 }
+
+/**
+ * The days from [today] to [last] that have events, in order, for the agenda: days without events
+ * are left out, so the list starts at the next busy day.
+ */
+internal fun agendaDays(
+  today: LocalDate,
+  last: LocalDate,
+  events: Map<LocalDate, List<CalendarEvent>>,
+): List<CalendarDay> =
+  generateSequence(today) { it.plusDays(1) }
+    .takeWhile { !it.isAfter(last) }
+    .mapNotNull { date -> events[date]?.let { CalendarDay(date, date == today, it) } }
+    .toList()
 
 /**
  * The local dates an event instance covers. All-day events are stored as UTC midnights, so they are

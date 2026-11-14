@@ -14,6 +14,7 @@ import dev.pivi.widgets.core.model.SectionState
 import dev.pivi.widgets.core.model.Settings
 import java.time.Clock
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.WeekFields
@@ -47,6 +48,9 @@ public data class CalendarInfo(
 }
 
 private const val HOLIDAY_FEED = "#holiday@group.v.calendar.google.com"
+
+/* A week ahead: what fits a 4x3 widget, and as far as anyone plans from the home screen. */
+private const val AGENDA_DAYS = 7
 
 /**
  * Days with events, from every account synced on the phone through `CalendarContract`, so there is
@@ -113,6 +117,24 @@ internal constructor(
   }
 
   private fun localeFirstDay(): DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+
+  /**
+   * The days with events from today through the next [AGENDA_DAYS] days, for the agenda widget.
+   * Each event carries its start time on the day it begins.
+   */
+  public fun agenda(): Flow<SectionState<List<CalendarDay>>> =
+    combine(settings.settings, invalidations) { settings, _ ->
+      if (!hasPermission()) return@combine SectionState.NeedsSetup(Section.Calendar)
+      catchingCancellable {
+          val today = LocalDate.now(clock)
+          val last = today.plusDays(AGENDA_DAYS - 1L)
+          agendaDays(today, last, events(today..last, shownCalendars(settings)))
+        }
+        .fold(
+          onSuccess = { SectionState.Ready(it) },
+          onFailure = { SectionState.Error(context.getString(R.string.calendar_error)) },
+        )
+    }
 
   /** Every calendar on the phone except public-holiday feeds, which have their own setting. */
   public suspend fun calendars(): List<CalendarInfo> = allCalendars().filterNot { it.isHoliday }
@@ -241,19 +263,23 @@ internal constructor(
           val byDay = mutableMapOf<LocalDate, MutableList<CalendarEvent>>()
           while (cursor.moveToNext()) {
             if (cursor.getLong(calendarColumn) !in calendarIds) continue
+            val begin = cursor.getLong(beginColumn)
+            val allDay = cursor.getInt(allDayColumn) == 1
             val event =
               CalendarEvent(
                 cursor.getString(titleColumn).orEmpty().ifBlank { untitled },
                 cursor.getInt(colorColumn),
               )
-            daysCovered(
-                cursor.getLong(beginColumn),
-                cursor.getLong(endColumn),
-                cursor.getInt(allDayColumn) == 1,
-                zone,
-              )
-              .filter { it in days }
-              .forEach { byDay.getOrPut(it) { mutableListOf() }.add(event) }
+            /* The start time belongs to the first day only; later days of the event are all-day. */
+            val start = if (allDay) null else Instant.ofEpochMilli(begin).atZone(zone).toLocalTime()
+            daysCovered(begin, cursor.getLong(endColumn), allDay, zone).forEachIndexed { index, day
+              ->
+              if (day in days) {
+                byDay
+                  .getOrPut(day) { mutableListOf() }
+                  .add(if (index == 0) event.copy(start = start) else event)
+              }
+            }
           }
           byDay
         }

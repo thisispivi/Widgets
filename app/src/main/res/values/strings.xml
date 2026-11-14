@@ -52,6 +52,18 @@
     <string name="dashboard_preview_time">08:52</string>
     <string name="dashboard_preview_body">14° · light · calendar · steps</string>
     <string name="dashboard_open_clock">Open the clock</string>
+    <string name="weather_widget_label">Weather</string>
+    <string name="weather_widget_description">The current weather, today\'s range and the chance of rain.</string>
+    <string name="calendar_widget_label">Month</string>
+    <string name="calendar_widget_description">The month grid with each day\'s events.</string>
+    <string name="agenda_widget_label">Agenda</string>
+    <string name="agenda_widget_description">The coming week\'s events as a list.</string>
+    <string name="health_widget_label">Activity</string>
+    <string name="health_widget_description">Today\'s steps, active time and calories.</string>
+    <string name="light_widget_label">Light switch</string>
+    <string name="light_widget_description">One tap switches your Hue light.</string>
+    <string name="clock_widget_label">Clock and weather</string>
+    <string name="clock_widget_description">The date, the time and the current weather.</string>
 
     <string name="configure_title">Customize widget</string>
     <string name="configure_theme">Theme</string>

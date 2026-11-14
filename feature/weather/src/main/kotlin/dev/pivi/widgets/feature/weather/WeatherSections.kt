@@ -43,16 +43,7 @@ public fun WeatherHeader(
 ) {
   SectionStateContent(state, Section.Weather, modifier) { report ->
     val context = LocalContext.current
-    val description =
-      context.getString(
-        R.string.weather_header_description,
-        report.place,
-        context.getString(report.condition.label()),
-        report.unit.format(report.temperature),
-      ) +
-        report.rainChance
-          ?.let { " " + context.getString(R.string.weather_rain_chance_description, it) }
-          .orEmpty()
+    val description = description(context, report)
     Column(
       modifier =
         GlanceModifier.clickable(openForecastAction(context, report.place)).semantics {
@@ -121,6 +112,56 @@ public fun WeatherHeader(
     }
   }
 }
+
+/**
+ * The current weather for a 2x2 widget: the condition icon over the temperature, and the place and
+ * chance of rain below. Tapping opens the forecast, as the header does.
+ */
+@Composable
+public fun WeatherCompact(
+  state: SectionState<WeatherReport>,
+  modifier: GlanceModifier = GlanceModifier,
+) {
+  SectionStateContent(state, Section.Weather, modifier) { report ->
+    val context = LocalContext.current
+    val description = description(context, report)
+    Column(
+      modifier =
+        modifier.clickable(openForecastAction(context, report.place)).semantics {
+          contentDescription = description
+        },
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        WidgetIcon(
+          report.condition.icon(report.isDay),
+          size = WidgetTokens.displayIcon,
+          color = null,
+        )
+        Text(
+          text = report.unit.format(report.temperature),
+          style = widgetTextStyle(WidgetTokens.display),
+          maxLines = 1,
+        )
+      }
+      val rain =
+        report.rainChance?.let { " · " + context.getString(R.string.weather_rain_chance, it) }
+      Text(text = report.place + rain.orEmpty(), style = captionStyle(), maxLines = 1)
+    }
+  }
+}
+
+private fun description(context: Context, report: WeatherReport): String =
+  context.getString(
+    R.string.weather_header_description,
+    report.place,
+    context.getString(report.condition.label()),
+    report.unit.format(report.temperature),
+  ) +
+    report.rainChance
+      ?.let { " " + context.getString(R.string.weather_rain_chance_description, it) }
+      .orEmpty()
 
 private fun TemperatureUnit.format(celsius: Double): String =
   "${fromCelsius(celsius).roundToInt()}°"

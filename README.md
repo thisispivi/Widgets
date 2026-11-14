@@ -49,6 +49,14 @@ the build has its SDK and Health Connect otherwise ([guide](./docs/GUIDE.md#heal
 - **Health**: today's steps, active time and calories from Samsung Health or
   Health Connect, as settings choose (see the [guide](./docs/GUIDE.md#health)).
 
+### More widgets
+
+Each block also comes as its own widget: **Clock and weather** (4×2),
+**Weather** (2×2, more from 4×2), **Month** (4×4), **Agenda** for the coming
+week (4×3), **Activity** (4×1) and a 1×1 **Light switch**. Every widget can be
+customized on its own: theme, accent, opacity, font, text size, corners and
+which blocks it shows.
+
 ### The app
 
 - A setup screen that lists what each section still needs and fixes it in one

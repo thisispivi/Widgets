@@ -324,8 +324,8 @@ private fun weekdayColor(day: DayOfWeek): ColorProvider? =
     else -> null
   }
 
-/* Google Calendar opens a day from this URI; any other calendar app that handles it also works. */
-private fun openDayIntent(context: Context, day: CalendarDay): Intent {
+/** Opens [day] in Google Calendar, or in any other calendar app that handles the same URI. */
+internal fun openDayIntent(context: Context, day: CalendarDay): Intent {
   val millis = day.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
   val uri = ("content://com.android.calendar/time/$millis").toUri()
   val google = Intent(Intent.ACTION_VIEW, uri).setPackage(GOOGLE_CALENDAR)
