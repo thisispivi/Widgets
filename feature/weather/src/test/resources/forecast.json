@@ -180,7 +180,8 @@
  "daily_units": {
   "time": "unixtime",
   "temperature_2m_max": "°C",
-  "temperature_2m_min": "°C"
+  "temperature_2m_min": "°C",
+  "precipitation_probability_max": "%"
  },
  "daily": {
   "time": [
@@ -194,6 +195,10 @@
   "temperature_2m_min": [
    9.1,
    10.2
+  ],
+  "precipitation_probability_max": [
+   35,
+   10
   ]
  }
 }

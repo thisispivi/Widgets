@@ -23,6 +23,9 @@ import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,10 +49,34 @@ class WeatherTest {
         .toSnapshot(0.0, 0.0, clock.instant())
         .toReport("Cagliari", TemperatureUnit.Celsius, clock.instant())
 
-    assertEquals(WeatherCondition.Clear, report.condition)
+    /* Cagliari at 09:50 with WMO 1, which Samsung Weather draws as cloud with sun. */
+    assertEquals(WeatherCondition.PartlyCloudy, report.condition)
+    assertEquals(35, report.rainChance)
     assertEquals(18.4, report.high)
     assertEquals(9.1, report.low)
     assertFalse(report.stale)
+  }
+
+  @Test
+  fun `the WMO table matches Samsung Weather's icons`() {
+    assertEquals(WeatherCondition.Clear, WeatherCondition.fromWmo(0))
+    assertEquals(WeatherCondition.PartlyCloudy, WeatherCondition.fromWmo(1))
+    assertEquals(WeatherCondition.PartlyCloudy, WeatherCondition.fromWmo(2))
+    assertEquals(WeatherCondition.Cloudy, WeatherCondition.fromWmo(3))
+    assertEquals(WeatherCondition.Rain, WeatherCondition.fromWmo(81))
+    assertEquals(WeatherCondition.Thunderstorm, WeatherCondition.fromWmo(95))
+  }
+
+  @Test
+  fun `a snapshot saved before the chance of rain existed still decodes`() = runTest {
+    val snapshots = SnapshotStore(FakePreferencesDataStore())
+    val old =
+      """{"latitude":1.0,"longitude":2.0,"zone":"Europe/Rome","fetchedAt":0,""" +
+        """"temperature":14.2,"weatherCode":1,"isDay":true,"high":null,"low":null}"""
+    snapshots.save("weather", JsonObject.serializer(), Json.parseToJsonElement(old).jsonObject)
+    val snapshot = snapshots.flow("weather", WeatherSnapshot.serializer()).first()
+    assertEquals(null, snapshot?.rainChance)
+    assertEquals(1, snapshot?.weatherCode)
   }
 
   @Test
@@ -99,6 +126,7 @@ class WeatherTest {
         updatedAt = clock.instant(),
         stale = true,
         ageHours = 4,
+        rainChance = 40,
       )
     header(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     header(SectionState.NeedsSetup(Section.Weather)) {
@@ -110,6 +138,10 @@ class WeatherTest {
     header(SectionState.Ready(report)) {
       onNode(hasText("14°")).assertExists()
       onNode(hasText("updated 4 h ago")).assertExists()
+      onNode(hasText("40%")).assertExists()
+    }
+    header(SectionState.Ready(report.copy(rainChance = null))) {
+      onNode(hasText("%")).assertDoesNotExist()
     }
   }
 

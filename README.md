@@ -39,7 +39,7 @@ the build ([guide](./docs/GUIDE.md#health)).
 ### Dashboard widget (6×6, resizable to 4×5)
 
 - **Header**: the date and a ticking clock (tap for the clock app), the current
-  weather where you are, with today's high and low (tap for Samsung Weather),
+  weather where you are, with today's high, low and chance of rain (tap for Samsung Weather),
   and a light switch.
 - **Calendar**: a month grid in Google Calendar's style: up to four events per
   day as chips in their calendar's color, the neighbouring months' days dimmed,
