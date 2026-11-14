@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The bulb's container on the one render after a tap: its layout animation is the pop. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/light_bulb_switch"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layoutAnimation="@anim/light_bulb_layout" />

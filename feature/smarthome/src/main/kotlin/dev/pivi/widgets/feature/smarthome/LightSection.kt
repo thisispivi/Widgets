@@ -1,13 +1,10 @@
 package dev.pivi.widgets.feature.smarthome
 
 import android.content.Context
-import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -15,11 +12,9 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -48,7 +43,6 @@ import dev.pivi.widgets.core.model.SectionState
 public fun LightButton(
   state: SectionState<LightState>,
   modifier: GlanceModifier = GlanceModifier,
-  switching: Boolean = false,
 ) {
   SectionStateContent(state, Section.Light, modifier) { light ->
     val context = LocalContext.current
@@ -69,17 +63,7 @@ public fun LightButton(
         on -> DesignR.drawable.ic_bulb_on to ColorProvider(OnBulb)
         else -> DesignR.drawable.ic_bulb_off to GlanceTheme.colors.onSurface
       }
-    /* Only the render right after a tap gets the container whose layout animation pops the bulb. */
-    if (switching) {
-      AndroidRemoteViews(
-        remoteViews = RemoteViews(context.packageName, R.layout.light_bulb_switch),
-        containerViewId = R.id.light_bulb_switch,
-      ) {
-        BulbButton(modifier, on, icon, color, description)
-      }
-    } else {
-      BulbButton(modifier, on, icon, color, description)
-    }
+    BulbButton(modifier, on, icon, color, description)
   }
 }
 
@@ -116,10 +100,11 @@ private val BulbOn = Color(0xFFFFC83D)
 private val OnBulb = Color(0xFF3D2A00)
 private val BULB = 28.dp
 
-/** Set for the one render after a tap on the bulb, which plays its switch animation. */
-public val BulbSwitchKey: Preferences.Key<Boolean> = booleanPreferencesKey("light_bulb_switch")
-
-/** Switches the light from the widget: redraw at once, then again with the light's answer. */
+/**
+ * Switches the light from the widget: redraw at once, then again with the light's answer. Nothing
+ * here writes Glance state: the old bulb-pop flag was set and cleared around the optimistic redraw,
+ * and the clear could beat the render and leave the widget on the old frame.
+ */
 public class ToggleLightAction : ActionCallback {
   override suspend fun onAction(
     context: Context,
@@ -127,16 +112,7 @@ public class ToggleLightAction : ActionCallback {
     parameters: ActionParameters,
   ) {
     val entry = EntryPointAccessors.fromApplication<SmartHomeEntryPoint>(context)
-    entry
-      .lightRepository()
-      .toggle(
-        onOptimistic = {
-          updateAppWidgetState(context, glanceId) { it[BulbSwitchKey] = true }
-          entry.refreshWidgets().refresh()
-          /* Drawn with the pop; the answer's redraw must not replay it. */
-          updateAppWidgetState(context, glanceId) { it[BulbSwitchKey] = false }
-        }
-      )
+    entry.lightRepository().toggle(onOptimistic = { entry.refreshWidgets().refresh() })
     entry.refreshWidgets().refresh()
   }
 }

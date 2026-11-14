@@ -143,6 +143,36 @@ class CalendarTest {
     val back = repository.month(-12).first() as SectionState.Ready
     assertEquals(YearMonth.of(2025, 12), back.value.month)
     assertNull(next.value.weeks.flatten().firstOrNull { it.isToday })
+    assertTrue(next.value.eventsLoaded)
+  }
+
+  @Test
+  fun `the placeholder draws the new month at once, without events`() {
+    val app = ApplicationProvider.getApplicationContext<Application>()
+    val repository =
+      CalendarRepository(
+        app,
+        SettingsRepository(FakePreferencesDataStore()),
+        fixedClock("2026-12-20T10:00"),
+        Dispatchers.Unconfined,
+      )
+    assertEquals(SectionState.NeedsSetup(Section.Calendar), repository.placeholder(1))
+
+    shadowOf(app).grantPermissions(Manifest.permission.READ_CALENDAR)
+    val grid = (repository.placeholder(1) as SectionState.Ready).value
+    assertEquals(YearMonth.of(2027, 1), grid.month)
+    assertFalse(grid.eventsLoaded)
+    assertTrue(grid.weeks.flatten().none { it.hasEvents })
+  }
+
+  @Test
+  fun `every tap pages from the stored offset, and the title goes back to this month`() {
+    assertEquals(1, nextOffset(0, 1))
+    assertEquals(-2, nextOffset(-1, -1))
+    assertEquals(0, nextOffset(5, 0))
+    /* Ten fast taps, each reading the previous one's write, end ten months on. */
+    val afterTen = (1..10).fold(0) { offset, _ -> nextOffset(offset, 1) }
+    assertEquals(10, afterTen)
   }
 
   @Test
@@ -157,6 +187,11 @@ class CalendarTest {
     }
     render(SectionState.Ready(grid)) {
       onNode(hasContentDescriptionEqualTo("Next month")).assertExists()
+      onNode(hasText("13")).assertExists()
+      onNode(hasContentDescriptionEqualTo("Loading events…")).assertDoesNotExist()
+    }
+    render(SectionState.Ready(grid.copy(eventsLoaded = false))) {
+      onNode(hasContentDescriptionEqualTo("Loading events…")).assertExists()
       onNode(hasText("13")).assertExists()
     }
   }
