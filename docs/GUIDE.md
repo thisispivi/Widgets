@@ -49,6 +49,7 @@ Nothing is requested in the background.
 | Approximate location, all the time | Weather | Only when you tap "Follow my location": the hourly refresh moves the forecast to where the phone is. Picking a place by name needs nothing. |
 | Calendar | Calendar | Reads event titles and colors for the month grid. Nothing about the events leaves the phone. |
 | Samsung Health: steps and activity summary, read only | Health | Today's totals, refreshed while the app is closed. |
+| Health Connect: steps, exercise and active calories, read only, also in the background | Health | The same totals when Health Connect is the source. |
 | Devices on your Wi-Fi (Android 17+), Hue Bridge link button once | Light | Turns the chosen light or room on and off over the home Wi-Fi. |
 
 ## Set up each section
@@ -74,7 +75,23 @@ if several Google accounts subscribe to their own copy.
 
 ### Health
 
-The widget reads Samsung Health directly, through the Samsung Health Data SDK,
+The health block reads one of two sources. **Settings → Health source** picks
+it; **Automatic** (the default) uses Samsung Health when the phone has it and
+Health Connect otherwise.
+
+#### Health Connect
+
+Health Connect is built into Android 14 and later and is on the Play Store for
+older versions. Google Fit, Samsung Health and most fitness apps write into it,
+so this works on any phone. Tap **Allow** on the Health row and grant steps,
+exercise and active calories; also allow reading in the background, so the
+widget refreshes while the app is closed. Active time here is the sum of the
+day's exercise sessions, which can differ from Samsung Health's own number.
+Tapping the health block opens Google Fit, or Health Connect without it.
+
+#### Samsung Health
+
+The widget can read Samsung Health directly, through the Samsung Health Data SDK,
 so its numbers are the ones the Samsung Health app shows, active time
 included. The SDK is a manual download, and until Samsung approves the app as
 a partner it reads only with Samsung Health's developer mode on:
@@ -90,8 +107,8 @@ a partner it reads only with Samsung Health's developer mode on:
 3. In Pivi Widgets, tap **Allow** on the Health row and grant steps and
    activity in Samsung Health's own screen.
 
-The release APK from GitHub is built without the SDK, so on it the health row
-says the SDK is missing. Steps, active time and active calories are the same
+The release APK from GitHub is built without the SDK, so on it Automatic uses
+Health Connect, and choosing Samsung Health says the SDK is missing. Steps, active time and active calories are the same
 three numbers as Samsung Health's own widget, in its colors. Health data never
 leaves the phone.
 
@@ -118,7 +135,8 @@ in the Hue app), the Light row asks to connect again.
 
 Tapping the time opens the clock app. Tapping the weather opens Samsung Weather,
 or a web forecast for your location if Samsung Weather is not installed.
-Tapping the health block opens Samsung Health.
+Tapping the health block opens Samsung Health, or Google Fit when the totals
+come from Health Connect.
 
 ## For the maintainer: release signing
 

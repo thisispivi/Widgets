@@ -27,6 +27,7 @@ androidComponents.onVariants { variant ->
 }
 
 dependencies {
+  implementation(libs.androidx.health.connect)
   implementation(libs.kotlinx.serialization.json)
   if (samsungHealthSdk != null) compileOnly(files(samsungHealthSdk))
 }

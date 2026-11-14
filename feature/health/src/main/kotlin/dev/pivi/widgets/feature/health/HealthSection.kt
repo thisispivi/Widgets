@@ -22,6 +22,8 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.unit.ColorProvider
+import androidx.health.connect.client.HealthConnectClient
+import dev.pivi.widgets.core.common.firstResolvable
 import dev.pivi.widgets.core.common.launchIntentFor
 import dev.pivi.widgets.core.designsystem.R as DesignR
 import dev.pivi.widgets.core.designsystem.SectionCard
@@ -32,7 +34,7 @@ import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
 import java.text.NumberFormat
 
-/** Today's steps, active time and active calories; tapping opens Samsung Health. */
+/** Today's steps, active time and active calories; tapping opens the app the data came from. */
 @Composable
 public fun HealthSection(
   state: SectionState<HealthSummary>,
@@ -44,8 +46,17 @@ public fun HealthSection(
     val steps = numbers.format(summary.steps)
     val minutes = context.getString(R.string.health_minutes, numbers.format(summary.activeMinutes))
     val calories = context.getString(R.string.health_kcal, numbers.format(summary.calories))
-    val description = context.getString(R.string.health_description, steps, minutes, calories)
-    SectionCard(modifier, onClick = openSamsungHealth(context), contentDescription = description) {
+    val app =
+      context.getString(
+        if (summary.healthConnect) R.string.health_health_connect
+        else R.string.health_samsung_health
+      )
+    val description = context.getString(R.string.health_description, steps, minutes, calories, app)
+    SectionCard(
+      modifier,
+      onClick = openHealthApp(context, summary.healthConnect),
+      contentDescription = description,
+    ) {
       Row(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -80,9 +91,19 @@ private val ActiveTimeColor = Color(0xFF16C0FF)
 private val CaloriesColor = Color(0xFFA130ED)
 private const val DISC = 24
 
-private fun openSamsungHealth(context: Context): Action? =
-  context.launchIntentFor(SAMSUNG_HEALTH)?.let {
-    actionStartActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-  }
+/* Health Connect has no launcher entry: Google Fit when installed, else Health Connect's screen. */
+private fun openHealthApp(context: Context, healthConnect: Boolean): Action? {
+  val intent =
+    if (healthConnect) {
+      context.firstResolvable(
+        context.launchIntentFor(GOOGLE_FIT),
+        Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS),
+      )
+    } else {
+      context.launchIntentFor(SAMSUNG_HEALTH)
+    }
+  return intent?.let { actionStartActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
 
 private const val SAMSUNG_HEALTH = "com.sec.android.app.shealth"
+private const val GOOGLE_FIT = "com.google.android.apps.fitness"

@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.datastore.SettingsRepository
+import dev.pivi.widgets.core.model.HealthProvider
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthAccess
@@ -69,24 +70,43 @@ constructor(
               string(R.string.setup_allow),
             )
           },
-          healthRow(health.access()),
+          healthRow(health.provider(), health.access()),
           lightRow(light.access(), settings.light?.name, pairing),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-  private fun healthRow(access: HealthAccess): SetupRow {
+  private fun healthRow(provider: HealthProvider, access: HealthAccess): SetupRow {
+    val name =
+      string(
+        if (provider == HealthProvider.HealthConnect) R.string.provider_health_connect
+        else R.string.provider_samsung_health
+      )
+    val unavailable =
+      if (provider == HealthProvider.HealthConnect) {
+        Triple(
+          SetupStatus.NotSetUp,
+          string(R.string.setup_health_connect_unavailable),
+          R.string.setup_install,
+        )
+      } else {
+        Triple(SetupStatus.NotSetUp, string(R.string.setup_health_unavailable), R.string.setup_fix)
+      }
     val (status, detail, fix) =
       when (access) {
         HealthAccess.SdkMissing ->
-          Triple(SetupStatus.NotSetUp, R.string.setup_health_sdk_missing, null)
-        HealthAccess.Unavailable ->
-          Triple(SetupStatus.NotSetUp, R.string.setup_health_unavailable, R.string.setup_fix)
+          Triple(SetupStatus.NotSetUp, string(R.string.setup_health_sdk_missing), null)
+        HealthAccess.Unavailable -> unavailable
         HealthAccess.NotGranted ->
-          Triple(SetupStatus.Missing, R.string.setup_health_missing, R.string.setup_allow)
-        HealthAccess.Granted -> Triple(SetupStatus.Ready, R.string.setup_health_ready, null)
+          Triple(
+            SetupStatus.Missing,
+            context.getString(R.string.setup_health_missing, name),
+            R.string.setup_allow,
+          )
+        HealthAccess.Granted ->
+          Triple(SetupStatus.Ready, context.getString(R.string.setup_health_ready, name), null)
       }
-    return SetupRow(Section.Health, status, string(detail), fix?.let(::string))
+    return SetupRow(Section.Health, status, detail, fix?.let(::string))
   }
 
   private fun lightRow(access: BridgeAccess, chosen: String?, pairing: Boolean): SetupRow {

@@ -21,8 +21,14 @@
     <string name="setup_light_choose">Pick the light to switch</string>
     <string name="setup_health_sdk_missing">This build has no Samsung Health Data SDK; see docs/GUIDE.md</string>
     <string name="setup_health_unavailable">Samsung Health is missing, needs an update, or its developer mode is off</string>
-    <string name="setup_health_missing">Samsung Health access is off</string>
-    <string name="setup_health_ready">Steps, active time and calories from Samsung Health, every 30 minutes</string>
+    <string name="setup_health_connect_unavailable">Health Connect is missing or needs an update</string>
+    <string name="setup_health_missing">%1$s access is off</string>
+    <string name="setup_health_ready">Steps, active time and calories from %1$s, every 30 minutes</string>
+    <string name="setup_install">Install</string>
+    <string name="provider_samsung_health">Samsung Health</string>
+    <string name="provider_health_connect">Health Connect</string>
+    <string name="settings_health">Health source</string>
+    <string name="settings_health_auto">Automatic</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_weather_location">Weather location</string>
