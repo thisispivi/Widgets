@@ -2,12 +2,12 @@
 # Dependabot keeps them current; bump by hand only to fix a break.
 [versions]
 gson = "2.15.0"
-agp = "9.5.1"
+agp = "9.5.3"
 kotlin = "2.4.21"
-ksp = "2.3.13"
+ksp = "2.3.14"
 hilt = "2.60.1"
 androidxActivity = "1.13.0"
-androidxComposeBom = "2026.09.00"
+androidxComposeBom = "2026.11.01"
 androidxLifecycle = "2.11.0"
 androidxGlance = "1.2.0"
 androidxHilt = "1.4.0"
@@ -19,13 +19,13 @@ androidxTest = "1.7.0"
 androidxWork = "2.12.0"
 coroutines = "1.11.0"
 ktor = "3.6.1"
-robolectric = "4.17"
+robolectric = "4.18.1"
 serialization = "1.13.0"
 turbine = "1.2.1"
 detekt = "1.23.8"
 junit = "4.13.2"
 ktfmt = "0.64"
-spotless = "8.11.0"
+spotless = "8.12.0"
 
 [libraries]
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
