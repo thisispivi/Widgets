@@ -12,15 +12,16 @@ public enum class Tone {
 }
 
 /**
- * The container and content colors of a tone, theme roles only: done is the accent's container,
- * attention the error's, neutral the variant's.
+ * The container and content colors of a tone, all in the accent's family so the app keeps one
+ * color: what needs the owner is the solid accent, what is done its soft container, the rest the
+ * neutral variant. The status words say the same, so no state rests on color alone.
  */
 @Composable
 internal fun Tone.colors(): Pair<Color, Color> {
   val scheme = MaterialTheme.colorScheme
   return when (this) {
     Tone.Positive -> scheme.primaryContainer to scheme.onPrimaryContainer
-    Tone.Attention -> scheme.errorContainer to scheme.onErrorContainer
+    Tone.Attention -> scheme.primary to scheme.onPrimary
     Tone.Neutral -> scheme.surfaceVariant to scheme.onSurfaceVariant
   }
 }

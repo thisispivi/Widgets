@@ -76,7 +76,9 @@ internal fun StylePreview(style: WidgetStyle, modifier: Modifier = Modifier) {
         .fillMaxWidth()
         .height(PREVIEW_HEIGHT.dp)
         .clip(RoundedCornerShape(28.dp))
-        .background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer)))
+        .background(
+          Brush.verticalGradient(listOf(scheme.primaryContainer, scheme.surfaceContainerLowest))
+        )
         .padding(16.dp),
     contentAlignment = Alignment.Center,
   ) {

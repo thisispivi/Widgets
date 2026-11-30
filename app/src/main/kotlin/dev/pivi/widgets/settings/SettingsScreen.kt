@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -65,6 +66,7 @@ internal fun SettingsRoute(
   val viewModel: SettingsViewModel = hiltViewModel()
   val settings by viewModel.state.collectAsStateWithLifecycle()
   val unrestricted by viewModel.unrestricted.collectAsStateWithLifecycle()
+  val avatar by viewModel.avatar.collectAsStateWithLifecycle()
   val context = LocalContext.current
   /* The exemption is granted in a system dialog; re-read it whenever the screen comes back. */
   LifecycleResumeEffect(Unit) {
@@ -74,6 +76,8 @@ internal fun SettingsRoute(
   SettingsScreen(
     settings = settings,
     unrestricted = unrestricted,
+    avatar = avatar,
+    buildLine = viewModel.buildLine,
     contentPadding = contentPadding,
     actions =
       SettingsActions(
@@ -98,6 +102,8 @@ internal fun SettingsRoute(
 internal fun SettingsScreen(
   settings: Settings,
   unrestricted: Boolean,
+  avatar: ImageBitmap?,
+  buildLine: String,
   contentPadding: PaddingValues,
   actions: SettingsActions,
   modifier: Modifier = Modifier,
@@ -180,6 +186,7 @@ internal fun SettingsScreen(
       }
     }
     item { About(unrestricted, actions) }
+    item { AboutCard(avatar, buildLine) }
   }
 }
 
@@ -213,8 +220,6 @@ private fun BackgroundBanner(onAllow: () -> Unit) {
 @Composable
 private fun About(unrestricted: Boolean, actions: SettingsActions) {
   val uri = LocalUriHandler.current
-  val context = LocalContext.current
-  val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
   Group(R.string.settings_group_app) {
     if (unrestricted) {
       SettingRow(
@@ -228,11 +233,6 @@ private fun About(unrestricted: Boolean, actions: SettingsActions) {
       R.string.settings_guide,
       stringResource(R.string.settings_guide_detail),
       onClick = { uri.openUri(GUIDE_URL) },
-    )
-    SettingRow(
-      DesignR.drawable.ic_info,
-      R.string.app_name,
-      stringResource(R.string.settings_version, version),
     )
     FilledTonalButton(
       onClick = actions.onRefresh,
@@ -332,6 +332,8 @@ private fun SettingsScreenPreview() {
     SettingsScreen(
       settings = Settings(),
       unrestricted = false,
+      avatar = null,
+      buildLine = "v3.1.0 · abc1234 · 30 Nov 2026",
       contentPadding = PaddingValues(16.dp),
       actions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}),
     )

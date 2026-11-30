@@ -60,17 +60,18 @@ which blocks it shows.
 ### The app
 
 A showcase of the widgets, on frosted glass over an aurora of the wallpaper's
-colors, with large headers and a floating tab bar:
+main color (one accent throughout), with large headers and a floating tab bar:
 
-- **Widgets**: every widget with its live preview, its size and what it
-  shows; add it to the home screen from there, or customize each copy you
-  placed.
+- **Widgets**: one widget at a time on a home screen, swiped through like the
+  launcher's picker, with its size and what it shows; add it to the home
+  screen from there, or customize each copy you placed.
 - **Accounts**: each source the widgets read (weather place, calendar access,
   the health app, the Hue Bridge) with its status and the button that links
   or unlinks it.
 - **Settings**: the weather location, the calendars, public holidays, the
   light, the health source, the temperature unit and the first day of the
-  week, plus "refresh everything now", the version and the guide.
+  week, plus "refresh everything now" and the guide. An About card closes it:
+  the author, the build (version, commit, date), the source and the credits.
 
 ## Getting Started
 
