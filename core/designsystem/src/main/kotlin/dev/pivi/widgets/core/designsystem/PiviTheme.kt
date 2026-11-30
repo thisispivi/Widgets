@@ -3,6 +3,7 @@ package dev.pivi.widgets.core.designsystem
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -28,7 +29,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 public fun PiviTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
   val context = LocalContext.current
-  val scheme = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+  val dynamic = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+  val scheme = dynamic.oneAccent()
   val glass =
     GlassColors(
       fill = scheme.surfaceContainer.copy(alpha = if (darkTheme) DARK_FILL else LIGHT_FILL),
@@ -41,8 +43,8 @@ public fun PiviTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Compo
       glows =
         listOf(
           scheme.primary.copy(alpha = PRIMARY_GLOW),
-          scheme.tertiary.copy(alpha = TERTIARY_GLOW),
-          scheme.secondary.copy(alpha = SECONDARY_GLOW),
+          scheme.primaryContainer.copy(alpha = CONTAINER_GLOW),
+          scheme.primary.copy(alpha = FAINT_GLOW),
         ),
     )
   MaterialTheme(
@@ -62,6 +64,23 @@ public fun PiviTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Compo
     }
   }
 }
+
+/*
+ * One accent across the app: the wallpaper's primary. Material's secondary and tertiary roles are
+ * other hues of the wallpaper, so buttons, chips, glows and states came out in two or three colors
+ * that did not read as one theme; they now take the primary's.
+ */
+private fun ColorScheme.oneAccent(): ColorScheme =
+  copy(
+    secondary = primary,
+    onSecondary = onPrimary,
+    secondaryContainer = primaryContainer,
+    onSecondaryContainer = onPrimaryContainer,
+    tertiary = primary,
+    onTertiary = onPrimary,
+    tertiaryContainer = primaryContainer,
+    onTertiaryContainer = onPrimaryContainer,
+  )
 
 /*
  * The system font (One UI's on the phone) with a firmer hierarchy: large headings bold and a touch
@@ -97,6 +116,6 @@ private const val LIGHT_RIM_LIT = 0.85f
 private const val LIGHT_RIM_SHADE = 0.2f
 private const val DARK_RIM_LIT = 0.24f
 private const val DARK_RIM_SHADE = 0.04f
-private const val PRIMARY_GLOW = 0.5f
-private const val TERTIARY_GLOW = 0.42f
-private const val SECONDARY_GLOW = 0.3f
+private const val PRIMARY_GLOW = 0.45f
+private const val CONTAINER_GLOW = 0.5f
+private const val FAINT_GLOW = 0.2f

@@ -19,7 +19,6 @@
     <string name="settings_group_sources">Sources</string>
     <string name="settings_group_display">Display</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_version">Version %1$s</string>
     <string name="settings_guide">User guide</string>
     <string name="settings_guide_detail">Setup notes for every widget and data source</string>
     <string name="settings_background">Keep widgets up to date</string>
@@ -41,6 +40,16 @@
     </plurals>
     <string name="accounts_all_linked">Every source is ready.</string>
     <string name="accounts_waiting">Still to set up: %1$s</string>
+    <string name="about_title">About</string>
+    <string name="about_author" translatable="false">Andrea Piras (Pivi)</string>
+    <string name="about_version">Version</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_link">Pivi Widgets on GitHub</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_credit_open_meteo">Weather data by Open-Meteo (CC BY 4.0)</string>
+    <string name="about_credit_fluent">Fluent Emoji Flat by Microsoft (MIT)</string>
+    <string name="about_credit_material">Material Symbols by Google (Apache 2.0)</string>
+    <string name="about_opens">Open %1$s in the browser</string>
     <string name="settings_refresh">Refresh everything now</string>
 
     <string name="section_weather">Weather</string>
