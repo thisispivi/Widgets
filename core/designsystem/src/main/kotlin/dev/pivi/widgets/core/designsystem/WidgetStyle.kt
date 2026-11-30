@@ -2,8 +2,6 @@ package dev.pivi.widgets.core.designsystem
 
 import android.content.Context
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -212,8 +210,8 @@ private inline fun <reified T : Enum<T>> enumOrNull(name: String?): T? =
 /* The return type is left to inference: Glance's ColorProviders class and glance-material3's
  * factory function share the name. */
 private fun WidgetStyle.colors(context: Context) =
-  dynamicLightColorScheme(context).accented(accent).let { light ->
-    val dark = dynamicDarkColorScheme(context).accented(accent)
+  wallpaperColorScheme(context, dark = false).accented(accent).let { light ->
+    val dark = wallpaperColorScheme(context, dark = true).accented(accent)
     when (theme) {
       WidgetTheme.System -> ColorProviders(light = light, dark = dark)
       WidgetTheme.Light -> ColorProviders(light = light, dark = light)

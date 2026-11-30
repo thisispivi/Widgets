@@ -75,14 +75,19 @@ internal fun AboutCard(avatar: ImageBitmap?, buildLine: String, modifier: Modifi
   }
 }
 
-/* The author's picture, or their initials on the accent while it loads or offline. Decorative. */
+/*
+ * The author's picture on an accent disc (the picture is cut out, with a transparent background),
+ * or their initials on it while it loads or offline. Decorative.
+ */
 @Composable
 private fun Avatar(picture: ImageBitmap?) {
-  val modifier = Modifier.size(AVATAR).clip(CircleShape)
-  if (picture != null) {
-    Image(picture, contentDescription = null, modifier = modifier)
-  } else {
-    Box(modifier.background(MaterialTheme.colorScheme.primaryContainer), Alignment.Center) {
+  Box(
+    Modifier.size(AVATAR).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+    Alignment.Center,
+  ) {
+    if (picture != null) {
+      Image(picture, contentDescription = null, modifier = Modifier.matchParentSize())
+    } else {
       Text(
         "AP",
         style = MaterialTheme.typography.titleMedium,
