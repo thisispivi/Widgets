@@ -30,4 +30,8 @@ dependencies {
   implementation(libs.androidx.health.connect)
   implementation(libs.kotlinx.serialization.json)
   if (samsungHealthSdk != null) compileOnly(files(samsungHealthSdk))
+  constraints {
+    /* Health Connect's client pulls Guava 32.0.0, open to GHSA-xxph-c9ww-hj94; fixed from 33.7.2. */
+    implementation(libs.guava) { because("GHSA-xxph-c9ww-hj94 in the Guava Health Connect pulls") }
+  }
 }
