@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.CircularProgressIndicator
@@ -66,7 +65,7 @@ public fun Loading(modifier: GlanceModifier = GlanceModifier) {
   ) {
     CircularProgressIndicator(
       modifier = GlanceModifier.size(WidgetTokens.displayIcon),
-      color = GlanceTheme.colors.primary,
+      color = widgetLoadingColor(),
     )
   }
 }

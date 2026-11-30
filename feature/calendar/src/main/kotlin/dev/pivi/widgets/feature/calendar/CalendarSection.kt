@@ -58,6 +58,7 @@ import dev.pivi.widgets.core.designsystem.SectionCard
 import dev.pivi.widgets.core.designsystem.SectionStateContent
 import dev.pivi.widgets.core.designsystem.WidgetIcon
 import dev.pivi.widgets.core.designsystem.WidgetTokens
+import dev.pivi.widgets.core.designsystem.widgetLoadingColor
 import dev.pivi.widgets.core.designsystem.widgetTextStyle
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
@@ -109,7 +110,7 @@ public fun CalendarSection(
               GlanceModifier.fillMaxWidth().height(LOADING_BAR).semantics {
                 contentDescription = context.getString(R.string.calendar_loading)
               },
-            color = GlanceTheme.colors.primary,
+            color = widgetLoadingColor(),
             backgroundColor = GlanceTheme.colors.surfaceVariant,
           )
         }

@@ -35,7 +35,7 @@ import dev.pivi.widgets.core.designsystem.WidgetTheme
 
 /**
  * A Compose stand-in for the widget panel: the real widget is RemoteViews and cannot be drawn here,
- * but opacity, corners, accent, theme, font and size read the same.
+ * but opacity, corners, accent, loading bar, theme, font and size read the same.
  */
 @Composable
 internal fun StylePreview(style: WidgetStyle, modifier: Modifier = Modifier) {
@@ -57,6 +57,7 @@ internal fun StylePreview(style: WidgetStyle, modifier: Modifier = Modifier) {
       if (dark) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900
     )
   val accent = style.accent?.let(::Color) ?: scheme.primary
+  val loading = style.loadingColor?.let(::Color) ?: accent
   val shape =
     when (style.corners) {
       WidgetCorners.System -> RoundedCornerShape(24.dp)
@@ -86,6 +87,7 @@ internal fun StylePreview(style: WidgetStyle, modifier: Modifier = Modifier) {
       modifier = Modifier.fillMaxSize().background(panel, shape).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+      Box(Modifier.fillMaxWidth().height(4.dp).background(loading, CircleShape))
       Text(
         "12:30",
         color = text,
