@@ -3,27 +3,35 @@ package dev.pivi.widgets.settings
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings as SystemSettings
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,7 +42,12 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.GlassCard
+import dev.pivi.widgets.core.designsystem.IconDisc
 import dev.pivi.widgets.core.designsystem.PiviTheme
+import dev.pivi.widgets.core.designsystem.R as DesignR
+import dev.pivi.widgets.core.designsystem.ScreenHeader
+import dev.pivi.widgets.core.designsystem.SectionLabel
+import dev.pivi.widgets.core.designsystem.Tone
 import dev.pivi.widgets.core.model.HealthProvider
 import dev.pivi.widgets.core.model.Settings
 import dev.pivi.widgets.core.model.TemperatureUnit
@@ -78,8 +91,8 @@ internal fun SettingsRoute(
 }
 
 /**
- * Settings in three glass groups: what the widgets show, how they show it, and the app itself with
- * a refresh button and the version.
+ * Settings: a header, the battery banner while updates can be paused, then three glass groups of
+ * icon rows: where the data comes from, how it is shown, and the app itself.
  */
 @Composable
 internal fun SettingsScreen(
@@ -96,65 +109,65 @@ internal fun SettingsScreen(
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     item {
+      ScreenHeader(
+        title = stringResource(R.string.settings_title),
+        subtitle = stringResource(R.string.settings_intro),
+      )
+    }
+    if (!unrestricted) item { BackgroundBanner(actions.onUnrestrict) }
+    item {
       Group(R.string.settings_group_sources) {
-        ListItem(
-          headlineContent = { Text(stringResource(R.string.settings_weather_location)) },
-          supportingContent = {
-            Text(settings.location?.name ?: stringResource(R.string.settings_not_set))
-          },
-          modifier = Modifier.clickable(onClick = actions.onOpenWeatherLocation),
+        SettingRow(
+          DesignR.drawable.ic_location_on,
+          R.string.settings_weather_location,
+          settings.location?.name ?: stringResource(R.string.settings_not_set),
+          onClick = actions.onOpenWeatherLocation,
         )
-        ListItem(
-          headlineContent = { Text(stringResource(R.string.settings_calendars)) },
-          supportingContent = {
-            Text(
-              settings.calendarIds?.let {
-                pluralStringResource(R.plurals.settings_calendars_some, it.size, it.size)
-              } ?: stringResource(R.string.settings_calendars_all)
-            )
-          },
-          modifier = Modifier.clickable(onClick = actions.onOpenCalendars),
+        SettingRow(
+          DesignR.drawable.ic_event,
+          R.string.settings_calendars,
+          settings.calendarIds?.let {
+            pluralStringResource(R.plurals.settings_calendars_some, it.size, it.size)
+          } ?: stringResource(R.string.settings_calendars_all),
+          onClick = actions.onOpenCalendars,
         )
-        ListItem(
-          headlineContent = { Text(stringResource(R.string.settings_holidays)) },
-          supportingContent = { Text(stringResource(R.string.settings_holidays_detail)) },
-          trailingContent = {
+        SettingRow(
+          DesignR.drawable.ic_event,
+          R.string.settings_holidays,
+          stringResource(R.string.settings_holidays_detail),
+          onClick = { actions.onShowHolidays(!settings.showHolidays) },
+          trailing = {
             Switch(checked = settings.showHolidays, onCheckedChange = actions.onShowHolidays)
           },
-          modifier = Modifier.clickable { actions.onShowHolidays(!settings.showHolidays) },
         )
-        ListItem(
-          headlineContent = { Text(stringResource(R.string.settings_light)) },
-          supportingContent = {
-            Text(settings.light?.name ?: stringResource(R.string.settings_not_set))
-          },
-          modifier = Modifier.clickable(onClick = actions.onOpenLight),
+        SettingRow(
+          DesignR.drawable.ic_bulb_on,
+          R.string.settings_light,
+          settings.light?.name ?: stringResource(R.string.settings_not_set),
+          onClick = actions.onOpenLight,
         )
         Chips(
+          DesignR.drawable.ic_h_directions_walk,
           R.string.settings_health,
           HealthProvider.entries,
           settings.healthProvider,
-          {
-            stringResource(it.label())
-          },
-        ) {
-          actions.onHealthProvider(it)
-        }
+          { stringResource(it.label()) },
+          actions.onHealthProvider,
+        )
       }
     }
     item {
       Group(R.string.settings_group_display) {
         Chips(
+          DesignR.drawable.ic_thermostat,
           R.string.settings_unit,
           TemperatureUnit.entries,
           settings.temperatureUnit,
-          {
-            if (it == TemperatureUnit.Celsius) "°C" else "°F"
-          },
-        ) {
-          actions.onUnit(it)
-        }
+          { if (it == TemperatureUnit.Celsius) "°C" else "°F" },
+          actions.onUnit,
+        )
         Chips(
+          DesignR.drawable.ic_event,
           R.string.settings_first_day,
           listOf(null, DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY),
           settings.firstDayOfWeek,
@@ -162,12 +175,38 @@ internal fun SettingsScreen(
             it?.getDisplayName(TextStyle.FULL, locale)
               ?: stringResource(R.string.settings_first_day_locale)
           },
-        ) {
-          actions.onFirstDay(it)
-        }
+          actions.onFirstDay,
+        )
       }
     }
     item { About(unrestricted, actions) }
+  }
+}
+
+/*
+ * Shown only while battery optimization can freeze the widgets: the one setting that decides
+ * whether they keep refreshing, so it comes first and in the attention color.
+ */
+@Composable
+private fun BackgroundBanner(onAllow: () -> Unit) {
+  GlassCard(modifier = Modifier.fillMaxWidth()) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      IconDisc(DesignR.drawable.ic_battery, Tone.Attention)
+      Column(Modifier.weight(1f).padding(start = 14.dp)) {
+        Text(
+          stringResource(R.string.settings_background),
+          style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+          stringResource(R.string.settings_background_optimized),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    Button(onClick = onAllow, modifier = Modifier.align(Alignment.End).padding(top = 12.dp)) {
+      Text(stringResource(R.string.settings_background_allow))
+    }
   }
 }
 
@@ -177,40 +216,34 @@ private fun About(unrestricted: Boolean, actions: SettingsActions) {
   val context = LocalContext.current
   val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
   Group(R.string.settings_group_app) {
-    ListItem(
-      headlineContent = { Text(stringResource(R.string.settings_background)) },
-      supportingContent = {
-        Text(
-          stringResource(
-            if (unrestricted) R.string.settings_background_unrestricted
-            else R.string.settings_background_optimized
-          )
-        )
-      },
-      trailingContent = {
-        if (!unrestricted) {
-          FilledTonalButton(onClick = actions.onUnrestrict) {
-            Text(stringResource(R.string.settings_background_allow))
-          }
-        }
-      },
+    if (unrestricted) {
+      SettingRow(
+        DesignR.drawable.ic_battery,
+        R.string.settings_background,
+        stringResource(R.string.settings_background_unrestricted),
+      )
+    }
+    SettingRow(
+      DesignR.drawable.ic_menu_book,
+      R.string.settings_guide,
+      stringResource(R.string.settings_guide_detail),
+      onClick = { uri.openUri(GUIDE_URL) },
     )
-    ListItem(
-      headlineContent = { Text(stringResource(R.string.app_name)) },
-      supportingContent = {
-        Text(stringResource(R.string.settings_version, version))
-      },
-    )
-    ListItem(
-      headlineContent = { Text(stringResource(R.string.settings_guide)) },
-      supportingContent = { Text(stringResource(R.string.settings_guide_detail)) },
-      modifier = Modifier.clickable { uri.openUri(GUIDE_URL) },
+    SettingRow(
+      DesignR.drawable.ic_info,
+      R.string.app_name,
+      stringResource(R.string.settings_version, version),
     )
     FilledTonalButton(
       onClick = actions.onRefresh,
       modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-      Text(stringResource(R.string.settings_refresh))
+      Icon(
+        painterResource(DesignR.drawable.ic_refresh),
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Text(stringResource(R.string.settings_refresh), Modifier.padding(start = 8.dp))
     }
   }
 }
@@ -218,18 +251,45 @@ private fun About(unrestricted: Boolean, actions: SettingsActions) {
 @Composable
 private fun Group(title: Int, content: @Composable ColumnScope.() -> Unit) {
   GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 8.dp) {
-    Text(
+    SectionLabel(
       stringResource(title),
-      style = MaterialTheme.typography.titleMedium,
-      color = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+      Modifier.padding(start = 16.dp, top = 10.dp, bottom = 2.dp),
     )
     content()
   }
 }
 
+/* One setting: its icon, its name, its current value; a chevron when it opens another screen. */
+@Composable
+private fun SettingRow(
+  @DrawableRes icon: Int,
+  title: Int,
+  value: String,
+  onClick: (() -> Unit)? = null,
+  trailing: (@Composable () -> Unit)? = null,
+) {
+  ListItem(
+    leadingContent = { IconDisc(icon, Tone.Neutral, size = ROW_ICON) },
+    headlineContent = { Text(stringResource(title)) },
+    supportingContent = { Text(value) },
+    trailingContent =
+      trailing
+        ?: onClick?.let {
+          {
+            Icon(
+              painterResource(DesignR.drawable.ic_chevron_right),
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        },
+    modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+  )
+}
+
 @Composable
 private fun <T> Chips(
+  @DrawableRes icon: Int,
   title: Int,
   options: List<T>,
   selected: T,
@@ -237,6 +297,7 @@ private fun <T> Chips(
   onPick: (T) -> Unit,
 ) {
   ListItem(
+    leadingContent = { IconDisc(icon, Tone.Neutral, size = ROW_ICON) },
     headlineContent = { Text(stringResource(title)) },
     supportingContent = {
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,6 +312,8 @@ private fun <T> Chips(
     },
   )
 }
+
+private val ROW_ICON = 40.dp
 
 private fun HealthProvider.label(): Int =
   when (this) {

@@ -225,6 +225,10 @@ that each need the others to be understood.
   low alpha with a light rim (`core/designsystem/res/color*/glass_*.xml`).
   RemoteViews cannot blur what is behind a widget, so translucency carries the
   effect.
+- App screens build on the design system's pieces instead of their own:
+  `ScreenHeader` opens a tab, `GlassCard` holds content, `SectionLabel`,
+  `IconDisc` and `StatusPill` (with a `Tone`) mark rows and states. A status
+  always has words, never only a tone.
 - Every widget composes inside `WidgetStyleTheme` and draws text with
   `widgetTextStyle`, so the per-widget theme, accent, font and text size reach
   every section. The only fixed colors are user data (`WidgetStyle.Accents`)

@@ -15,7 +15,6 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Row
-import androidx.glance.layout.RowScope
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.size
@@ -61,8 +60,14 @@ public fun HealthSection(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        /*
+         * Each stat takes what its text needs and the gaps share the rest: equal thirds cut
+         * "140 kcal" short at large text sizes while "21" steps left room unused.
+         */
         Stat(DesignR.drawable.ic_h_directions_walk, StepsColor, steps)
+        Spacer(GlanceModifier.defaultWeight())
         Stat(DesignR.drawable.ic_h_timer, ActiveTimeColor, minutes)
+        Spacer(GlanceModifier.defaultWeight())
         Stat(DesignR.drawable.ic_h_local_fire_department, CaloriesColor, calories)
       }
     }
@@ -71,8 +76,8 @@ public fun HealthSection(
 
 /* A white Material glyph on a disc in Samsung Health's own color for the metric, as its widget. */
 @Composable
-private fun RowScope.Stat(@DrawableRes icon: Int, color: Color, text: String) {
-  Row(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+private fun Stat(@DrawableRes icon: Int, color: Color, text: String) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
     Box(
       modifier =
         GlanceModifier.size(DISC.dp).background(ColorProvider(color)).cornerRadius((DISC / 2).dp),

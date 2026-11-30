@@ -18,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -73,7 +75,8 @@ internal fun StylePreview(style: WidgetStyle, modifier: Modifier = Modifier) {
       modifier
         .fillMaxWidth()
         .height(PREVIEW_HEIGHT.dp)
-        .background(scheme.primaryContainer, RoundedCornerShape(16.dp))
+        .clip(RoundedCornerShape(28.dp))
+        .background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer)))
         .padding(16.dp),
     contentAlignment = Alignment.Center,
   ) {

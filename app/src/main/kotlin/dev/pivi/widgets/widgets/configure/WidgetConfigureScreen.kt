@@ -38,8 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pivi.widgets.R
+import dev.pivi.widgets.core.designsystem.GlassCard
 import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.PiviTopBar
+import dev.pivi.widgets.core.designsystem.SectionLabel
 import dev.pivi.widgets.core.designsystem.WidgetCorners
 import dev.pivi.widgets.core.designsystem.WidgetFont
 import dev.pivi.widgets.core.designsystem.WidgetPart
@@ -227,8 +229,8 @@ private fun <T> Choice(
 
 @Composable
 private fun Option(title: Int, content: @Composable () -> Unit) {
-  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+  GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+    SectionLabel(stringResource(title), Modifier.padding(bottom = 8.dp))
     content()
   }
 }

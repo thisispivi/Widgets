@@ -7,13 +7,12 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,9 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -33,8 +31,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,8 +44,12 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.GlassCard
+import dev.pivi.widgets.core.designsystem.IconDisc
 import dev.pivi.widgets.core.designsystem.PiviTheme
 import dev.pivi.widgets.core.designsystem.R as DesignR
+import dev.pivi.widgets.core.designsystem.ScreenHeader
+import dev.pivi.widgets.core.designsystem.StatusPill
+import dev.pivi.widgets.core.designsystem.Tone
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.feature.smarthome.BridgeAccess
 import dev.pivi.widgets.feature.smarthome.LOCAL_NETWORK_PERMISSION
@@ -184,7 +188,7 @@ private fun disconnect(
   }
 }
 
-/** The account cards for [rows]. */
+/** The accounts tab: a header, how many sources are linked, then one card per source. */
 @Composable
 internal fun AccountsScreen(
   rows: List<SetupRow>,
@@ -196,53 +200,97 @@ internal fun AccountsScreen(
   LazyColumn(
     modifier = modifier.fillMaxSize(),
     contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     item {
-      Text(
-        stringResource(R.string.accounts_intro),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      ScreenHeader(
+        title = stringResource(R.string.tab_accounts),
+        subtitle = stringResource(R.string.accounts_intro),
       )
     }
+    if (rows.isNotEmpty()) item { Summary(rows) }
     items(rows, key = { it.section }) { row ->
-      AccountCard(row, row.section == highlighted, actions)
+      AccountCard(row, row.section == highlighted, actions, Modifier.animateItem())
     }
   }
 }
 
+/* A ring of the linked sources and, in words, which ones still need the owner. */
 @Composable
-private fun AccountCard(row: SetupRow, highlighted: Boolean, actions: SetupActions) {
-  val colors = MaterialTheme.colorScheme
+private fun Summary(rows: List<SetupRow>) {
+  val linked = rows.count { it.status == SetupStatus.Ready }
+  val waiting =
+    rows.filter { it.status != SetupStatus.Ready }.map { stringResource(it.section.title()) }
   GlassCard(modifier = Modifier.fillMaxWidth()) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-      /* The highlighted row, the one a widget tap asked for, gets the filled disc. */
-      Box(
-        modifier =
-          Modifier.size(44.dp)
-            .background(if (highlighted) colors.primary else colors.primaryContainer, CircleShape),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(
-          painterResource(row.section.icon()),
-          contentDescription = null,
-          tint = if (highlighted) colors.onPrimary else colors.onPrimaryContainer,
-          modifier = Modifier.size(24.dp),
-        )
-      }
-      Spacer(Modifier.width(16.dp))
-      Column(Modifier.weight(1f)) {
-        Text(stringResource(row.section.title()), style = MaterialTheme.typography.titleMedium)
+      Ring(linked, rows.size)
+      Column(Modifier.padding(start = 20.dp)) {
         Text(
-          text = stringResource(row.status.label()) + " · " + row.detail,
+          pluralStringResource(R.plurals.accounts_linked_count, rows.size, linked, rows.size),
+          style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+          if (waiting.isEmpty()) stringResource(R.string.accounts_all_linked)
+          else stringResource(R.string.accounts_waiting, waiting.joinToString(", ")),
           style = MaterialTheme.typography.bodyMedium,
-          color = if (row.status == SetupStatus.Ready) colors.onSurfaceVariant else colors.error,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
+  }
+}
+
+/* Decorative: the summary's text says the same. */
+@Composable
+private fun Ring(done: Int, total: Int) {
+  val track = MaterialTheme.colorScheme.surfaceVariant
+  val progress = MaterialTheme.colorScheme.primary
+  Canvas(Modifier.size(RING_SIZE)) {
+    val stroke = Stroke(width = RING_STROKE.toPx(), cap = StrokeCap.Round)
+    drawArc(track, startAngle = 0f, sweepAngle = FULL_TURN, useCenter = false, style = stroke)
+    drawArc(
+      progress,
+      startAngle = START_ANGLE,
+      sweepAngle = FULL_TURN * done / total.coerceAtLeast(1),
+      useCenter = false,
+      style = stroke,
+    )
+  }
+}
+
+@Composable
+private fun AccountCard(
+  row: SetupRow,
+  highlighted: Boolean,
+  actions: SetupActions,
+  modifier: Modifier = Modifier,
+) {
+  val tone =
+    when (row.status) {
+      SetupStatus.Ready -> Tone.Positive
+      SetupStatus.Missing -> Tone.Attention
+      SetupStatus.NotSetUp -> Tone.Neutral
+    }
+  /* The card a widget tap asked for is outlined in the accent, so it is found at once. */
+  val outline =
+    if (highlighted) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CARD_SHAPE)
+    else Modifier
+  GlassCard(modifier = modifier.fillMaxWidth().then(outline)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      IconDisc(row.section.icon(), tone)
+      Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+        Text(stringResource(row.section.title()), style = MaterialTheme.typography.titleMedium)
+        Text(
+          text = row.detail,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      StatusPill(stringResource(row.status.label()), tone)
+    }
     row.linked.forEach { account ->
       Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(account, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -253,7 +301,7 @@ private fun AccountCard(row: SetupRow, highlighted: Boolean, actions: SetupActio
     }
     if (row.fixLabel != null || row.disconnectLabel != null) {
       Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
       ) {
         if (row.disconnectLabel != null) {
@@ -262,14 +310,14 @@ private fun AccountCard(row: SetupRow, highlighted: Boolean, actions: SetupActio
           }
         }
         if (row.fixLabel != null) {
-          FilledTonalButton(onClick = { actions.fix(row.section) }) { Text(row.fixLabel) }
+          Button(onClick = { actions.fix(row.section) }) { Text(row.fixLabel) }
         }
       }
     }
   }
 }
 
-/* The status as a word too, so it is never conveyed by the detail's color alone. */
+/* The status as a word, so it is never conveyed by color alone. */
 private fun SetupStatus.label(): Int =
   when (this) {
     SetupStatus.Ready -> R.string.accounts_status_ready
@@ -296,6 +344,11 @@ private fun Section.icon(): Int =
   }
 
 private const val GOOGLE_ACCOUNT = "com.google"
+private val CARD_SHAPE = RoundedCornerShape(28.dp)
+private val RING_SIZE = 64.dp
+private val RING_STROKE = 8.dp
+private const val FULL_TURN = 360f
+private const val START_ANGLE = -90f
 
 /** One card in each status. */
 @Preview
