@@ -16,13 +16,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -42,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -120,7 +121,7 @@ internal fun GalleryScreen(
       pageSpacing = 16.dp,
       modifier = Modifier.fillMaxWidth(),
     ) { page ->
-      HomeScreen(state.items[page])
+      HomeScreen(state.items[page], state.cell)
     }
     Dots(pager, state.items)
     Details(state.items[pager.currentPage], state.canPin, onPin, onCustomize)
@@ -128,12 +129,13 @@ internal fun GalleryScreen(
 }
 
 /*
- * A home screen in the wallpaper's color with the widget on it at the launcher's proportions:
- * as wide as its columns (a 1x1 is not stretched) and as tall as its cells. Decorative: the
- * details below say what the widget is, so TalkBack skips the drawn copy of it.
+ * A home screen in the wallpaper's color with the widget on it as the launcher draws it: laid out
+ * at its real size on the grid, so text and layout keep their home-screen proportions, then shrunk
+ * as one picture only when it does not fit. Decorative: the details below say what the widget is,
+ * so TalkBack skips the drawn copy of it.
  */
 @Composable
-private fun HomeScreen(item: GalleryItem) {
+private fun HomeScreen(item: GalleryItem, cell: DpSize?) {
   val scheme = MaterialTheme.colorScheme
   BoxWithConstraints(
     modifier =
@@ -147,14 +149,22 @@ private fun HomeScreen(item: GalleryItem) {
     contentAlignment = Alignment.Center,
   ) {
     val preview = item.preview ?: return@BoxWithConstraints
-    val ratio = (item.columns * CELL_WIDTH) / (item.rows * CELL_HEIGHT)
-    /* Fit inside the screen's padded area by width or by height, whichever runs out first. */
-    val room = maxWidth - SCREEN_PADDING * 2
-    val width = minOf(room * (item.columns / FULL_ROW), (maxHeight - SCREEN_PADDING * 2) * ratio)
-    val shape = RoundedCornerShape(24.dp)
+    if (cell == null) return@BoxWithConstraints
+    val size = DpSize(cell.width * item.columns, cell.height * item.rows)
+    val scale =
+      minOf(
+        1f,
+        (maxWidth - SCREEN_PADDING * 2) / size.width,
+        (maxHeight - SCREEN_PADDING * 2) / size.height,
+      )
     WidgetPreview(
       preview,
-      Modifier.width(width).aspectRatio(ratio).clip(shape),
+      Modifier.requiredSize(size).graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+        shape = WidgetShape
+        clip = true
+      },
     )
   }
 }
@@ -267,12 +277,9 @@ private fun WidgetPreview(views: RemoteViews, modifier: Modifier) {
   )
 }
 
-/* A cell on the phone's launcher grid, in dp: its 6x6 is about 320 x 460. */
-private const val CELL_WIDTH = 53f
-private const val CELL_HEIGHT = 77f
-private const val FULL_ROW = 6f
-private val SCREEN_HEIGHT = 440.dp
-private val SCREEN_PADDING = 24.dp
+private val SCREEN_HEIGHT = 540.dp
+private val SCREEN_PADDING = 16.dp
+private val WidgetShape = RoundedCornerShape(24.dp)
 private val DOT = 8.dp
 private val DOT_SELECTED = 22.dp
 private val DOT_TARGET_WIDTH = 28.dp
@@ -299,6 +306,7 @@ private fun GalleryScreenPreview() {
               )
             ),
           canPin = true,
+          cell = DpSize(61.dp, 88.dp),
         ),
       contentPadding = PaddingValues(16.dp),
       onPin = {},

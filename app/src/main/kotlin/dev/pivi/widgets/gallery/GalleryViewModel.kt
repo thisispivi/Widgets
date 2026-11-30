@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.widget.RemoteViews
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,10 +43,13 @@ internal data class GalleryItem(
  * The gallery's content.
  *
  * @property canPin the launcher accepts "add to home screen" requests from apps.
+ * @property cell one cell of the launcher's grid, so a preview is drawn at the size it has on the
+ *   home screen; `null` until loaded.
  */
 internal data class GalleryUiState(
   val items: List<GalleryItem> = emptyList(),
   val canPin: Boolean = false,
+  val cell: DpSize? = null,
 )
 
 /**
@@ -69,12 +74,11 @@ constructor(
     viewModelScope.launch {
       mutableState.value =
         withContext(io) {
+          val providers = manager.getInstalledProvidersForPackage(context.packageName, null)
           GalleryUiState(
-            items =
-              manager.getInstalledProvidersForPackage(context.packageName, null).map {
-                it.toItem()
-              },
+            items = providers.map { it.toItem() },
             canPin = manager.isRequestPinAppWidgetSupported,
+            cell = providers.firstNotNullOfOrNull { it.placedCell() } ?: estimatedCell(),
           )
         }
     }
@@ -96,7 +100,33 @@ constructor(
       placed = manager.getAppWidgetIds(provider).toList(),
     )
 
+  /*
+   * The launcher reports a placed widget's size in dp: portrait is the minimum width by the maximum
+   * height. Divided by its default span, that is the grid's cell. shortcut: a copy resized away
+   * from its default span skews the cell, upgrade by reading the span when Android reports it.
+   */
+  private fun AppWidgetProviderInfo.placedCell(): DpSize? =
+    manager.getAppWidgetIds(provider).firstOrNull()?.let { id ->
+      val options = manager.getAppWidgetOptions(id)
+      val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+      val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+      DpSize((width / targetCellWidth).dp, (height / targetCellHeight).dp).takeIf {
+        width > 0 && height > 0
+      }
+    }
+
+  /* Without a placed widget: six columns across most of the screen, cells taller than wide. */
+  private fun estimatedCell(): DpSize {
+    val width = context.resources.configuration.screenWidthDp * GRID_SHARE / GRID_COLUMNS
+    return DpSize(width.dp, (width * CELL_ASPECT).dp)
+  }
+
   private suspend fun AppWidgetProviderInfo.preview(): RemoteViews? =
     catchingCancellable { refresher.preview(this) }.getOrNull()
       ?: previewLayout.takeIf { it != 0 }?.let { RemoteViews(context.packageName, it) }
 }
+
+/* One UI's grid on the test phone: 6 columns of 61 x 88 dp across 411 dp. */
+private const val GRID_COLUMNS = 6
+private const val GRID_SHARE = 0.89f
+private const val CELL_ASPECT = 1.44f
