@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today's circle in the Month preview, in the wallpaper accent as the widget draws it. Centered at
+     a fixed size, so the day cell's width does not stretch it into an oval. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="26dp"
+        android:height="26dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/widget_accent" />
+        </shape>
+    </item>
+</layer-list>

@@ -5,24 +5,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/widget_surface"
+    android:background="@drawable/widget_preview_background"
     android:orientation="vertical"
     android:padding="12dp"
     tools:ignore="Overdraw">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/dashboard_preview_date"
-        android:textColor="@color/widget_on_surface_variant"
-        android:textSize="14sp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/dashboard_preview_time"
-        android:textColor="@color/widget_on_surface"
-        android:textSize="36sp" />
+    <include layout="@layout/widget_clock" />
 
     <TextView
         android:layout_width="wrap_content"

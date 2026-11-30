@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Health widget in the launcher's picker and Add dialog, with sample values. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    tools:ignore="Overdraw">
+
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawablePadding="4dp"
+        android:drawableStart="@drawable/ic_h_directions_walk"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:text="@string/preview_health_steps"
+        android:textColor="@color/widget_on_surface"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawablePadding="4dp"
+        android:drawableStart="@drawable/ic_h_timer"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:text="@string/preview_health_active"
+        android:textColor="@color/widget_on_surface"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawablePadding="4dp"
+        android:drawableStart="@drawable/ic_h_local_fire_department"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:text="@string/preview_health_energy"
+        android:textColor="@color/widget_on_surface"
+        android:textSize="13sp" />
+</LinearLayout>
