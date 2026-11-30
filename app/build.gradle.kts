@@ -47,7 +47,6 @@ dependencies {
   implementation(projects.core.model)
   implementation(projects.feature.calendar)
   implementation(projects.feature.health)
-  implementation(projects.feature.mail)
   implementation(projects.feature.smarthome)
   implementation(projects.feature.weather)
   implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

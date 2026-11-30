@@ -78,16 +78,6 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     store.edit { it[Health] = provider.name }
   }
 
-  /** Adds [address] to the linked mail accounts. */
-  public suspend fun addMailAccount(address: String) {
-    store.edit { it[MailAccounts] = it[MailAccounts].orEmpty() + address }
-  }
-
-  /** Removes [address] from the linked mail accounts. */
-  public suspend fun removeMailAccount(address: String) {
-    store.edit { it[MailAccounts] = it[MailAccounts].orEmpty() - address }
-  }
-
   private companion object {
     val LocationName = stringPreferencesKey("location_name")
     val LocationLatitude = doublePreferencesKey("location_latitude")
@@ -102,7 +92,6 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     val Unit = stringPreferencesKey("temperature_unit")
     val FirstDayOfWeek = stringPreferencesKey("first_day_of_week")
     val Health = stringPreferencesKey("health_provider")
-    val MailAccounts = stringSetPreferencesKey("mail_accounts")
 
     fun Preferences.toSettings(): Settings {
       val name = this[LocationName]
@@ -128,7 +117,6 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
         firstDayOfWeek = DayOfWeek.entries.firstOrNull { it.name == this[FirstDayOfWeek] },
         healthProvider =
           HealthProvider.entries.firstOrNull { it.name == this[Health] } ?: HealthProvider.Auto,
-        mailAccounts = this[MailAccounts].orEmpty(),
       )
     }
 

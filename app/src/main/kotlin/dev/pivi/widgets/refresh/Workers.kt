@@ -8,7 +8,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.pivi.widgets.feature.calendar.CalendarRepository
 import dev.pivi.widgets.feature.health.HealthRepository
-import dev.pivi.widgets.feature.mail.MailRepository
 import dev.pivi.widgets.feature.smarthome.LightRepository
 import dev.pivi.widgets.feature.weather.WeatherRepository
 import dev.pivi.widgets.widgets.WidgetRefresher
@@ -24,8 +23,8 @@ import dev.pivi.widgets.widgets.WidgetRefresher
  */
 
 /**
- * Weather, then the light's state, health and mail, so opening the app shows everything fresh. A
- * failed fetch is not retried: the widget keeps the last snapshot and the next run tries again.
+ * Weather, then the light's state and health, so opening the app shows everything fresh. A failed
+ * fetch is not retried: the widget keeps the last snapshot and the next run tries again.
  */
 @HiltWorker
 internal class HourlyRefreshWorker
@@ -36,7 +35,6 @@ constructor(
   private val weather: WeatherRepository,
   private val health: HealthRepository,
   private val light: LightRepository,
-  private val mail: MailRepository,
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
@@ -44,7 +42,7 @@ constructor(
     weather.refresh()
     light.refresh()
     health.refresh()
-    if (mail.refresh()) refresher.refresh()
+    refresher.refresh()
     return Result.success()
   }
 }
@@ -99,23 +97,6 @@ constructor(
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
     if (health.refresh().getOrDefault(false)) refresher.refresh()
-    return Result.success()
-  }
-}
-
-/** The linked inboxes every 15 minutes, so new mail reaches the widget about as Gmail's does. */
-@HiltWorker
-internal class MailRefreshWorker
-@AssistedInject
-constructor(
-  @Assisted context: Context,
-  @Assisted params: WorkerParameters,
-  private val mail: MailRepository,
-  private val refresher: WidgetRefresher,
-) : CoroutineWorker(context, params) {
-  override suspend fun doWork(): Result {
-    mail.refresh()
-    refresher.refresh()
     return Result.success()
   }
 }

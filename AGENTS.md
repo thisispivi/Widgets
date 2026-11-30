@@ -20,7 +20,7 @@ drift apart.
 - `core/` contains the modules every feature may use: `model` (pure Kotlin),
   `common`, `designsystem`, `datastore`, and `testing`.
 - `feature/` contains one module per data source: `weather`, `calendar`,
-  `health`, `smarthome`, and `mail`.
+  `health`, and `smarthome`.
 - `build-logic/convention/` contains the Gradle convention plugins every module
   applies.
 - `config/detekt/` holds the detekt overrides; `.githooks/` the git hooks.
@@ -93,8 +93,7 @@ following [Semantic Versioning](https://semver.org/):
 Dependabot alerts and security updates are on for Gradle and GitHub Actions;
 actions are pinned by commit SHA with the version in a comment.
 
-- Health data and mail never leave the device (beyond Google's own API) and
-  are never logged.
+- Health data never leaves the device and is never logged.
 - The release keystore and its passwords live only in GitHub secrets and the
   owner's password manager. Never commit a keystore, `local.properties`, the
   Samsung Health SDK, or a Hue Bridge key.
