@@ -21,7 +21,12 @@ public class WidgetConfigureActivity : ComponentActivity() {
       intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
     val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
     setResult(RESULT_CANCELED, result)
-    if (id == AppWidgetManager.INVALID_APPWIDGET_ID) {
+    /*
+     * Exported for the launcher, so any app can start it: only a widget of this app is styled, and
+     * an id that belongs to someone else's widget, or to none, closes the screen.
+     */
+    val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)?.provider
+    if (provider?.packageName != packageName) {
       finish()
       return
     }

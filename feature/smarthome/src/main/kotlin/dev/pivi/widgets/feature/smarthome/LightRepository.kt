@@ -167,9 +167,12 @@ internal constructor(
   private suspend fun save(state: LightState): Boolean =
     snapshots.save(KEY, LightState.serializer(), state)
 
-  /* The bridge is a device at home, not a server: say why a command did not reach it. */
+  /*
+   * The bridge is a device at home, not a server: say why a command did not reach it, by the
+   * error's type only. Its message can be the request URL, which carries the bridge's key.
+   */
   private fun logFailure(error: Throwable) {
-    Log.w(TAG, "Hue Bridge unreachable: $error")
+    Log.w(TAG, "Hue Bridge unreachable: ${error::class.simpleName}")
   }
 
   private companion object {
