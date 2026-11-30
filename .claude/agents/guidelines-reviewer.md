@@ -21,7 +21,7 @@ You review one branch of the Pivi Widgets repository. You do not edit files.
    - data: external data parsed once at the edge into immutable types;
    - accessibility: content descriptions that say what a tap does, 48dp
      targets, `sp` text, state not by color alone;
-   - privacy: health data and mail never logged, not even in an exception;
+   - privacy: health data never logged, not even in an exception;
    - battery: a new periodic job or wakeup has a stated reason;
    - KDoc: every new `internal` declaration has one that says something the
      name does not; stale comments in touched files are gone;

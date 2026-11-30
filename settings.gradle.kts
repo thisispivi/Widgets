@@ -28,7 +28,6 @@ include(
   ":core:testing",
   ":feature:calendar",
   ":feature:health",
-  ":feature:mail",
   ":feature:smarthome",
   ":feature:weather",
 )

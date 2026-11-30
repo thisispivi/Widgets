@@ -37,7 +37,7 @@ core/
   datastore/          Settings over Preferences DataStore
   testing/            Fakes, rules, fixed clock (tests only)
 feature/
-  weather/ calendar/ health/ smarthome/ mail/
+  weather/ calendar/ health/ smarthome/
 config/detekt/        detekt overrides
 docs/                 The user guide and setup notes
 ```
@@ -264,8 +264,8 @@ that each need the others to be understood.
   stale instead of replacing it with an error.
 - Catch exceptions at the source boundary (network, provider, Hue Bridge) and
   turn them into a state. Do not catch `CancellationException`.
-- Health data and mail are never logged, not even in an exception message:
-  log the exception's type only.
+- Health data is never logged, not even in an exception message: log the
+  exception's type only.
 
 ---
 

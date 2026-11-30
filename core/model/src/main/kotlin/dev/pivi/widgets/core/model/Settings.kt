@@ -53,7 +53,6 @@ public data class HueBridge(val address: String, val key: String)
  * @property firstDayOfWeek `null` follows the locale.
  * @property followLocation the weather place follows the phone: each refresh replaces [location]
  *   with where the phone is.
- * @property mailAccounts the Google accounts whose inbox the mail widget shows, by address.
  * @property showHolidays the month grid includes one public-holidays calendar. Off by default:
  *   every Google account subscribes to its own copy, so they would otherwise fill the grid.
  */
@@ -67,5 +66,4 @@ public data class Settings(
   val temperatureUnit: TemperatureUnit = TemperatureUnit.Celsius,
   val firstDayOfWeek: DayOfWeek? = null,
   val healthProvider: HealthProvider = HealthProvider.Auto,
-  val mailAccounts: Set<String> = emptySet(),
 )

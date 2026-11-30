@@ -9,7 +9,6 @@ public enum class Section {
   Calendar,
   Health,
   Light,
-  Mail,
 }
 
 /**
