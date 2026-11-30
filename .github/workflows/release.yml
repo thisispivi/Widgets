@@ -106,7 +106,8 @@ jobs:
           if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::RELEASE_KEYSTORE_BASE64 is not set; see docs/GUIDE.md"; exit 1; fi
           export RELEASE_KEYSTORE="$RUNNER_TEMP/release.jks"
           base64 -d <<< "$KEYSTORE_BASE64" > "$RELEASE_KEYSTORE"
-          ./gradlew assembleRelease
+          # No build cache, as in CI: a restored KSP output once dropped a module's Hilt bindings.
+          ./gradlew assembleRelease --no-build-cache
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/pivi-widgets-${{ steps.version.outputs.tag }}.apk"
       - name: Tag and publish the release
         if: steps.version.outputs.new == 'true'
