@@ -208,7 +208,7 @@ private fun CreditRow(credit: Credit) {
         .padding(vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    IconDisc(credit.icon, Tone.Positive, size = 40.dp)
+    IconDisc(credit.icon, Tone.Neutral, size = 40.dp)
     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
       Text(name, style = MaterialTheme.typography.titleSmall)
       Text(
