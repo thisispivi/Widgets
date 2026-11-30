@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Light widget in the launcher's picker and Add dialog: the bulb, lit. A one-cell preview
+     is drawn narrow, so the padding is small and the bulb a little under its 48dp. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="4dp"
+    tools:ignore="Overdraw">
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/widget_preview_bulb"
+        android:importantForAccessibility="no"
+        android:padding="8dp"
+        android:src="@drawable/ic_bulb_on" />
+</LinearLayout>

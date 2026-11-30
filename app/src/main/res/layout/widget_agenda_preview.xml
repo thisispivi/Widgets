@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Agenda widget in the launcher's picker and Add dialog, with sample events. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    android:orientation="vertical"
+    android:padding="12dp"
+    tools:ignore="Overdraw">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:text="@string/preview_agenda_today"
+        android:textColor="@color/widget_on_surface"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/widget_preview_event"
+        android:maxLines="1"
+        android:text="@string/preview_agenda_first"
+        android:textColor="@color/widget_on_surface_variant"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/widget_preview_event"
+        android:maxLines="1"
+        android:text="@string/preview_agenda_second"
+        android:textColor="@color/widget_on_surface_variant"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/widget_preview_event"
+        android:maxLines="1"
+        android:text="@string/preview_agenda_third"
+        android:textColor="@color/widget_on_surface_variant"
+        android:textSize="14sp" />
+</LinearLayout>

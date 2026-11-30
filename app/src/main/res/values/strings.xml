@@ -97,9 +97,18 @@
 
     <string name="dashboard_label">Dashboard</string>
     <string name="dashboard_description">Clock, weather, light, calendar and today\'s activity.</string>
-    <string name="dashboard_preview_date">Fri 13 November</string>
-    <string name="dashboard_preview_time">08:52</string>
     <string name="dashboard_preview_body">14° · light · calendar · steps</string>
+    <!-- Sample values in the launcher's picker previews. -->
+    <string name="preview_weather_temperature">14°</string>
+    <string name="preview_weather_range">H 18° L 9°</string>
+    <string name="preview_health_steps">6,240</string>
+    <string name="preview_health_active">42 min</string>
+    <string name="preview_health_energy">310 kcal</string>
+    <string name="preview_agenda_today">Today</string>
+    <string name="preview_agenda_first">09:30  Team call</string>
+    <string name="preview_agenda_second">13:00  Lunch with Sara</string>
+    <string name="preview_agenda_third">18:00  Gym</string>
+    <string name="preview_calendar_month">December</string>
     <string name="dashboard_open_clock">Open the clock</string>
     <string name="weather_widget_label">Weather</string>
     <string name="weather_widget_description">The current weather, today\'s range and the chance of rain.</string>
