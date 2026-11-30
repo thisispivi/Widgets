@@ -40,16 +40,24 @@ internal data class GalleryItem(
 )
 
 /**
+ * How the launcher draws widgets.
+ *
+ * @property cell one grid cell as the widget is laid out, in dp.
+ * @property scale the factor the launcher draws that layout at; One UI shrinks widgets below 1.
+ */
+internal data class LauncherGrid(val cell: DpSize, val scale: Float)
+
+/**
  * The gallery's content.
  *
  * @property canPin the launcher accepts "add to home screen" requests from apps.
- * @property cell one cell of the launcher's grid, so a preview is drawn at the size it has on the
- *   home screen; `null` until loaded.
+ * @property grid the launcher's grid, so a preview is drawn as the home screen draws it; `null`
+ *   until loaded.
  */
 internal data class GalleryUiState(
   val items: List<GalleryItem> = emptyList(),
   val canPin: Boolean = false,
-  val cell: DpSize? = null,
+  val grid: LauncherGrid? = null,
 )
 
 /**
@@ -78,7 +86,7 @@ constructor(
           GalleryUiState(
             items = providers.map { it.toItem() },
             canPin = manager.isRequestPinAppWidgetSupported,
-            cell = providers.firstNotNullOfOrNull { it.placedCell() } ?: estimatedCell(),
+            grid = providers.firstNotNullOfOrNull { it.placedGrid() } ?: estimatedGrid(),
           )
         }
     }
@@ -89,42 +97,56 @@ constructor(
     manager.requestPinAppWidget(provider, null, null)
   }
 
-  private suspend fun AppWidgetProviderInfo.toItem() =
-    GalleryItem(
+  private suspend fun AppWidgetProviderInfo.toItem(): GalleryItem {
+    val placed = manager.getAppWidgetIds(provider).toList()
+    return GalleryItem(
       provider = provider,
       label = loadLabel(context.packageManager),
       description = loadDescription(context)?.toString().orEmpty(),
       columns = targetCellWidth,
       rows = targetCellHeight,
-      preview = preview(),
-      placed = manager.getAppWidgetIds(provider).toList(),
+      preview = preview(placed.firstOrNull()),
+      placed = placed,
     )
+  }
 
   /*
    * The launcher reports a placed widget's size in dp: portrait is the minimum width by the maximum
-   * height. Divided by its default span, that is the grid's cell. shortcut: a copy resized away
-   * from its default span skews the cell, upgrade by reading the span when Android reports it.
+   * height. Divided by its span, that is the grid's cell. One UI also reports the span it really
+   * has, and lays the widget out at that size before shrinking it by its resize ratio; other
+   * launchers report neither, so the default span and no shrinking stand in.
    */
-  private fun AppWidgetProviderInfo.placedCell(): DpSize? =
+  private fun AppWidgetProviderInfo.placedGrid(): LauncherGrid? =
     manager.getAppWidgetIds(provider).firstOrNull()?.let { id ->
       val options = manager.getAppWidgetOptions(id)
       val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
       val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-      DpSize((width / targetCellWidth).dp, (height / targetCellHeight).dp).takeIf {
-        width > 0 && height > 0
-      }
+      val columns = options.getInt(ONE_UI_COLUMNS, targetCellWidth).coerceAtLeast(1)
+      val rows = options.getInt(ONE_UI_ROWS, targetCellHeight).coerceAtLeast(1)
+      LauncherGrid(
+          cell = DpSize((width.toFloat() / columns).dp, (height.toFloat() / rows).dp),
+          scale = options.getFloat(ONE_UI_RESIZE_RATIO, 1f),
+        )
+        .takeIf { width > 0 && height > 0 }
     }
 
-  /* Without a placed widget: six columns across most of the screen, cells taller than wide. */
-  private fun estimatedCell(): DpSize {
+  /* shortcut: without a placed widget, six columns across most of the screen at full scale, which
+   * One UI draws at a different scale; upgrade if previews look off before anything is placed. */
+  private fun estimatedGrid(): LauncherGrid {
     val width = context.resources.configuration.screenWidthDp * GRID_SHARE / GRID_COLUMNS
-    return DpSize(width.dp, (width * CELL_ASPECT).dp)
+    return LauncherGrid(DpSize(width.dp, (width * CELL_ASPECT).dp), scale = 1f)
   }
 
-  private suspend fun AppWidgetProviderInfo.preview(): RemoteViews? =
-    catchingCancellable { refresher.preview(this) }.getOrNull()
+  /* A placed widget is drawn as its first copy, so the gallery shows it as the home screen does. */
+  private suspend fun AppWidgetProviderInfo.preview(placed: Int?): RemoteViews? =
+    catchingCancellable { refresher.preview(this, placed) }.getOrNull()
       ?: previewLayout.takeIf { it != 0 }?.let { RemoteViews(context.packageName, it) }
 }
+
+/* One UI's options for a placed widget's span and the factor it draws the widget at. */
+private const val ONE_UI_COLUMNS = "semAppWidgetColumnSpan"
+private const val ONE_UI_ROWS = "semAppWidgetRowSpan"
+private const val ONE_UI_RESIZE_RATIO = "hsResizeRatio"
 
 /* One UI's grid on the test phone: 6 columns of 61 x 88 dp across 411 dp. */
 private const val GRID_COLUMNS = 6

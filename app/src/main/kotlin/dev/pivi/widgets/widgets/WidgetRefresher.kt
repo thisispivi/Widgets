@@ -1,6 +1,7 @@
 package dev.pivi.widgets.widgets
 
 import android.annotation.SuppressLint
+import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.os.Build
@@ -8,7 +9,9 @@ import android.widget.RemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.compose
 import androidx.glance.appwidget.composeForPreview
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.updateAll
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.core.common.RefreshWidgets
@@ -57,14 +60,27 @@ constructor(@param:ApplicationContext private val context: Context) : RefreshWid
   }
 
   /**
-   * [info]'s widget drawn as its picker preview, with the stored data, for the in-app gallery. It
-   * does not depend on the system's generated previews, which are rate limited and may be absent.
+   * [info]'s widget drawn with the stored data, for the in-app gallery. With [placed], the id of a
+   * copy on the home screen, it is drawn as that copy: its size and its own style, accent included.
+   * Otherwise it is the picker preview in the default style. It does not depend on the system's
+   * generated previews, which are rate limited and may be absent.
    */
-  internal suspend fun preview(info: AppWidgetProviderInfo): RemoteViews? =
+  internal suspend fun preview(info: AppWidgetProviderInfo, placed: Int?): RemoteViews? =
     widgets
       .firstOrNull { (_, receiver) -> receiver.java.name == info.provider.className }
-      ?.let { (widget, _) ->
-        widget().composeForPreview(context, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, info)
+      ?.let { (factory, _) ->
+        val widget = factory()
+        if (placed == null) {
+          widget.composeForPreview(context, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, info)
+        } else {
+          val id = GlanceAppWidgetManager(context).getGlanceIdBy(placed)
+          widget.compose(
+            context,
+            id = id,
+            options = AppWidgetManager.getInstance(context).getAppWidgetOptions(placed),
+            state = widget.stateDefinition?.let { getAppWidgetState(context, it, id) },
+          )
+        }
       }
 
   private companion object {

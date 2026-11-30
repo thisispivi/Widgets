@@ -121,7 +121,7 @@ internal fun GalleryScreen(
       pageSpacing = 16.dp,
       modifier = Modifier.fillMaxWidth(),
     ) { page ->
-      HomeScreen(state.items[page], state.cell)
+      HomeScreen(state.items[page], state.grid)
     }
     Dots(pager, state.items)
     Details(state.items[pager.currentPage], state.canPin, onPin, onCustomize)
@@ -130,12 +130,12 @@ internal fun GalleryScreen(
 
 /*
  * A home screen in the wallpaper's color with the widget on it as the launcher draws it: laid out
- * at its real size on the grid, so text and layout keep their home-screen proportions, then shrunk
- * as one picture only when it does not fit. Decorative: the details below say what the widget is,
- * so TalkBack skips the drawn copy of it.
+ * at its size on the grid and drawn at the launcher's scale, so text and layout keep their
+ * home-screen proportions, then shrunk further as one picture only when it does not fit.
+ * Decorative: the details below say what the widget is, so TalkBack skips the drawn copy of it.
  */
 @Composable
-private fun HomeScreen(item: GalleryItem, cell: DpSize?) {
+private fun HomeScreen(item: GalleryItem, grid: LauncherGrid?) {
   val scheme = MaterialTheme.colorScheme
   BoxWithConstraints(
     modifier =
@@ -149,11 +149,11 @@ private fun HomeScreen(item: GalleryItem, cell: DpSize?) {
     contentAlignment = Alignment.Center,
   ) {
     val preview = item.preview ?: return@BoxWithConstraints
-    if (cell == null) return@BoxWithConstraints
-    val size = DpSize(cell.width * item.columns, cell.height * item.rows)
+    if (grid == null) return@BoxWithConstraints
+    val size = DpSize(grid.cell.width * item.columns, grid.cell.height * item.rows)
     val scale =
       minOf(
-        1f,
+        grid.scale,
         (maxWidth - SCREEN_PADDING * 2) / size.width,
         (maxHeight - SCREEN_PADDING * 2) / size.height,
       )
@@ -306,7 +306,7 @@ private fun GalleryScreenPreview() {
               )
             ),
           canPin = true,
-          cell = DpSize(61.dp, 88.dp),
+          grid = LauncherGrid(DpSize(85.dp, 123.dp), scale = 0.71f),
         ),
       contentPadding = PaddingValues(16.dp),
       onPin = {},
