@@ -1,6 +1,17 @@
 package dev.pivi.widgets.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +36,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -34,6 +49,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -53,6 +70,7 @@ import dev.pivi.widgets.feature.smarthome.LightPickerRoute as LightPickerScreen
 import dev.pivi.widgets.feature.weather.WeatherLocationRoute
 import dev.pivi.widgets.gallery.GalleryRoute as GalleryScreenRoute
 import dev.pivi.widgets.settings.SettingsRoute as SettingsScreenRoute
+import kotlin.math.sign
 import kotlin.reflect.KClass
 import kotlinx.serialization.Serializable
 
@@ -101,9 +119,19 @@ internal fun AppNavHost(navController: NavHostController) {
   val back: () -> Unit = { navController.popBackStack() }
   val entry by navController.currentBackStackEntryAsState()
   val tab = Tab.entries.firstOrNull { entry?.destination?.hasRoute(it.type) == true }
+  /* The bar keeps showing the last tab while it slides away under a picker. */
+  var lastTab by remember { mutableStateOf(Tab.Widgets) }
+  LaunchedEffect(tab) { if (tab != null) lastTab = tab }
   val content = tabPadding()
   Box(Modifier.fillMaxSize()) {
-    NavHost(navController = navController, startDestination = GalleryRoute) {
+    NavHost(
+      navController = navController,
+      startDestination = GalleryRoute,
+      enterTransition = { enter() },
+      exitTransition = { exit() },
+      popEnterTransition = { enter() },
+      popExitTransition = { exit() },
+    ) {
       composable<GalleryRoute> { GalleryScreenRoute(contentPadding = content) }
       composable<AccountsRoute>(
         deepLinks = listOf(navDeepLink<AccountsRoute>(basePath = DeepLinks.ACCOUNTS))
@@ -128,10 +156,15 @@ internal fun AppNavHost(navController: NavHostController) {
       composable<CalendarPickerRoute> { CalendarPickerRoute(onBack = back) }
       composable<LightPickerRoute> { LightPickerScreen(onBack = back) }
     }
-    if (tab != null) {
-      StatusBarScrim(Modifier.align(Alignment.TopCenter))
+    if (tab != null) StatusBarScrim(Modifier.align(Alignment.TopCenter))
+    AnimatedVisibility(
+      visible = tab != null,
+      enter = slideInVertically(tween(MOTION_MS)) { it } + fadeIn(tween(MOTION_MS)),
+      exit = slideOutVertically(tween(MOTION_MS)) { it } + fadeOut(tween(MOTION_MS)),
+      modifier = Modifier.align(Alignment.BottomCenter),
+    ) {
       TabBar(
-        selected = tab,
+        selected = tab ?: lastTab,
         onSelect = { item ->
           navController.navigate(item.route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -139,10 +172,38 @@ internal fun AppNavHost(navController: NavHostController) {
             restoreState = true
           }
         },
-        modifier = Modifier.align(Alignment.BottomCenter),
       )
     }
   }
+}
+
+/*
+ * Screens slide a little and fade, in the direction of travel: towards a tab to the right or into
+ * a picker comes from the right, back to a tab on the left or out of a picker from the left. A
+ * short slide, not a full page, so the floating glass does not sweep across the screen.
+ */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.direction(): Int {
+  val from = initialState.destination.tabIndex()
+  val to = targetState.destination.tabIndex()
+  return when {
+    from >= 0 && to >= 0 -> (to - from).sign
+    to < 0 -> 1
+    else -> -1
+  }
+}
+
+private fun NavDestination.tabIndex(): Int = Tab.entries.indexOfFirst { hasRoute(it.type) }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.enter(): EnterTransition {
+  val direction = direction()
+  return fadeIn(tween(MOTION_MS)) +
+    slideInHorizontally(tween(MOTION_MS)) { it / SLIDE_FRACTION * direction }
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.exit(): ExitTransition {
+  val direction = direction()
+  return fadeOut(tween(MOTION_MS)) +
+    slideOutHorizontally(tween(MOTION_MS)) { -it / SLIDE_FRACTION * direction }
 }
 
 /*
@@ -174,7 +235,11 @@ private fun TabItem(tab: Tab, selected: Boolean, onClick: () -> Unit) {
   val scheme = MaterialTheme.colorScheme
   val container by
     animateColorAsState(if (selected) scheme.primaryContainer else Color.Transparent, label = "tab")
-  val content = if (selected) scheme.onPrimaryContainer else scheme.onSurface
+  val content by
+    animateColorAsState(
+      if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+      label = "tab content",
+    )
   Surface(
     shape = RoundedCornerShape(BAR_CORNER),
     color = container,
@@ -190,7 +255,7 @@ private fun TabItem(tab: Tab, selected: Boolean, onClick: () -> Unit) {
         tint = content,
         modifier = Modifier.size(24.dp),
       )
-      if (selected) {
+      AnimatedVisibility(visible = selected) {
         Text(
           stringResource(tab.title),
           style = MaterialTheme.typography.labelLarge,
@@ -232,3 +297,5 @@ private val BAR_SPACE = 104.dp
 private val BAR_CORNER = 32.dp
 private const val TAB_BAR_ALPHA = 0.97f
 private const val SCRIM_END = 0.6f
+private const val MOTION_MS = 300
+private const val SLIDE_FRACTION = 6

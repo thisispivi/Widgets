@@ -1,5 +1,6 @@
 package dev.pivi.widgets.core.designsystem
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -105,7 +106,8 @@ public fun GlassCard(
   val shape = RoundedCornerShape(CARD_CORNER)
   val border = BorderStroke(1.dp, Brush.linearGradient(glass.rim))
   val inner: @Composable () -> Unit = {
-    Column(Modifier.padding(contentPadding), content = content)
+    /* A card that gains or loses a row grows smoothly instead of jumping. */
+    Column(Modifier.animateContentSize().padding(contentPadding), content = content)
   }
   if (onClick != null) {
     val interaction = remember { MutableInteractionSource() }
