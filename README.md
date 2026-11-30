@@ -62,7 +62,8 @@ which blocks it shows.
 
 ### The app
 
-A showcase of the widgets, on frosted glass over the wallpaper's colors:
+A showcase of the widgets, on frosted glass over an aurora of the wallpaper's
+colors, with large headers and a floating tab bar:
 
 - **Widgets**: every widget with its live preview, its size and what it
   shows; add it to the home screen from there, or customize each copy you

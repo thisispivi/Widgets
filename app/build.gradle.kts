@@ -27,7 +27,11 @@ android {
       }
     }
   }
-  buildTypes { release { signingConfig = signingConfigs.findByName("release") } }
+  buildTypes {
+    release { signingConfig = signingConfigs.findByName("release") }
+    /* Installs next to the release app on the phone, so a debug build never replaces its data. */
+    debug { applicationIdSuffix = ".debug" }
+  }
 }
 
 tasks.named("preBuild") { dependsOn(":installGitHooks") }

@@ -26,6 +26,21 @@
     <string name="settings_background_optimized">Battery optimization can pause the widgets when the app is not opened for a while</string>
     <string name="settings_background_unrestricted">Unrestricted: the widgets refresh on time</string>
     <string name="settings_background_allow">Allow</string>
+    <string name="settings_intro">Where the widgets get their data, and how they show it.</string>
+    <plurals name="gallery_placed_count">
+        <item quantity="one">%1$d widget on your home screen. Customize it, or add another.</item>
+        <item quantity="other">%1$d widgets on your home screen. Customize them, or add another.</item>
+    </plurals>
+    <plurals name="gallery_on_home">
+        <item quantity="one">On your home screen</item>
+        <item quantity="other">%1$d on your home screen</item>
+    </plurals>
+    <plurals name="accounts_linked_count">
+        <item quantity="one">%1$d of %2$d linked</item>
+        <item quantity="other">%1$d of %2$d linked</item>
+    </plurals>
+    <string name="accounts_all_linked">Every source is ready.</string>
+    <string name="accounts_waiting">Still to set up: %1$s</string>
     <string name="settings_refresh">Refresh everything now</string>
 
     <string name="section_weather">Weather</string>
