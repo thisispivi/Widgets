@@ -41,7 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -155,7 +154,7 @@ private fun HomeScreen(item: GalleryItem) {
     val shape = RoundedCornerShape(24.dp)
     WidgetPreview(
       preview,
-      Modifier.width(width).aspectRatio(ratio).shadow(PREVIEW_ELEVATION, shape).clip(shape),
+      Modifier.width(width).aspectRatio(ratio).clip(shape),
     )
   }
 }
@@ -274,7 +273,6 @@ private const val CELL_HEIGHT = 77f
 private const val FULL_ROW = 6f
 private val SCREEN_HEIGHT = 440.dp
 private val SCREEN_PADDING = 24.dp
-private val PREVIEW_ELEVATION = 18.dp
 private val DOT = 8.dp
 private val DOT_SELECTED = 22.dp
 private val DOT_TARGET_WIDTH = 28.dp
