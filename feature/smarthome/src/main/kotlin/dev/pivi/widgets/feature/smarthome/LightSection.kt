@@ -101,9 +101,11 @@ private val OnBulb = Color(0xFF3D2A00)
 private val BULB = 28.dp
 
 /**
- * Switches the light from the widget: redraw at once, then again with the light's answer. Nothing
- * here writes Glance state: the old bulb-pop flag was set and cleared around the optimistic redraw,
- * and the clear could beat the render and leave the widget on the old frame.
+ * Switches the light from the widget: the bulb flips at once, and [ToggleLightWorker] asks the
+ * bridge. The request cannot run here: a widget tap is a broadcast, and Android blocks the network
+ * of an app in the background (`blocked=APP_BACKGROUND`), with a grace period after the app was in
+ * use. The tap worked right after opening the app and failed once it had been idle for a while; a
+ * job keeps its network.
  */
 public class ToggleLightAction : ActionCallback {
   override suspend fun onAction(
@@ -112,8 +114,9 @@ public class ToggleLightAction : ActionCallback {
     parameters: ActionParameters,
   ) {
     val entry = EntryPointAccessors.fromApplication<SmartHomeEntryPoint>(context)
-    entry.lightRepository().toggle(onOptimistic = { entry.refreshWidgets().refresh() })
+    if (!entry.lightRepository().showToggle()) return
     entry.refreshWidgets().refresh()
+    ToggleLightWorker.enqueue(context)
   }
 }
 

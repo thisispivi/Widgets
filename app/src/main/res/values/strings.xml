@@ -22,6 +22,10 @@
     <string name="settings_version">Version %1$s</string>
     <string name="settings_guide">User guide</string>
     <string name="settings_guide_detail">Setup notes for every widget and data source</string>
+    <string name="settings_background">Keep widgets up to date</string>
+    <string name="settings_background_optimized">Battery optimization can pause the widgets when the app is not opened for a while</string>
+    <string name="settings_background_unrestricted">Unrestricted: the widgets refresh on time</string>
+    <string name="settings_background_allow">Allow</string>
     <string name="settings_refresh">Refresh everything now</string>
 
     <string name="section_weather">Weather</string>

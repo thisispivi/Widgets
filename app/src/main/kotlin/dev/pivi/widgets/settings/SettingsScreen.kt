@@ -1,5 +1,8 @@
 package dev.pivi.widgets.settings
 
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.provider.Settings as SystemSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -25,7 +28,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.pivi.widgets.R
 import dev.pivi.widgets.core.designsystem.GlassCard
@@ -46,8 +51,16 @@ internal fun SettingsRoute(
 ) {
   val viewModel: SettingsViewModel = hiltViewModel()
   val settings by viewModel.state.collectAsStateWithLifecycle()
+  val unrestricted by viewModel.unrestricted.collectAsStateWithLifecycle()
+  val context = LocalContext.current
+  /* The exemption is granted in a system dialog; re-read it whenever the screen comes back. */
+  LifecycleResumeEffect(Unit) {
+    viewModel.recheckBattery()
+    onPauseOrDispose {}
+  }
   SettingsScreen(
     settings = settings,
+    unrestricted = unrestricted,
     contentPadding = contentPadding,
     actions =
       SettingsActions(
@@ -59,6 +72,7 @@ internal fun SettingsRoute(
         onUnit = viewModel::setUnit,
         onFirstDay = viewModel::setFirstDay,
         onRefresh = viewModel::refreshNow,
+        onUnrestrict = { context.startActivity(unrestrictIntent(context.packageName)) },
       ),
   )
 }
@@ -70,6 +84,7 @@ internal fun SettingsRoute(
 @Composable
 internal fun SettingsScreen(
   settings: Settings,
+  unrestricted: Boolean,
   contentPadding: PaddingValues,
   actions: SettingsActions,
   modifier: Modifier = Modifier,
@@ -152,16 +167,34 @@ internal fun SettingsScreen(
         }
       }
     }
-    item { About(actions.onRefresh) }
+    item { About(unrestricted, actions) }
   }
 }
 
 @Composable
-private fun About(onRefresh: () -> Unit) {
+private fun About(unrestricted: Boolean, actions: SettingsActions) {
   val uri = LocalUriHandler.current
   val context = LocalContext.current
   val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
   Group(R.string.settings_group_app) {
+    ListItem(
+      headlineContent = { Text(stringResource(R.string.settings_background)) },
+      supportingContent = {
+        Text(
+          stringResource(
+            if (unrestricted) R.string.settings_background_unrestricted
+            else R.string.settings_background_optimized
+          )
+        )
+      },
+      trailingContent = {
+        if (!unrestricted) {
+          FilledTonalButton(onClick = actions.onUnrestrict) {
+            Text(stringResource(R.string.settings_background_allow))
+          }
+        }
+      },
+    )
     ListItem(
       headlineContent = { Text(stringResource(R.string.app_name)) },
       supportingContent = {
@@ -174,7 +207,7 @@ private fun About(onRefresh: () -> Unit) {
       modifier = Modifier.clickable { uri.openUri(GUIDE_URL) },
     )
     FilledTonalButton(
-      onClick = onRefresh,
+      onClick = actions.onRefresh,
       modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
       Text(stringResource(R.string.settings_refresh))
@@ -235,8 +268,18 @@ private fun SettingsScreenPreview() {
   PiviTheme {
     SettingsScreen(
       settings = Settings(),
+      unrestricted = false,
       contentPadding = PaddingValues(16.dp),
-      actions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}),
+      actions = SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}),
     )
   }
 }
+
+/*
+ * Lint's BatteryLife check is about Play policy, which limits this dialog to apps that need it. The
+ * app is installed from GitHub, and it is the case the dialog exists for: a widget that must keep
+ * refreshing while its app is never opened.
+ */
+@SuppressLint("BatteryLife")
+private fun unrestrictIntent(packageName: String): Intent =
+  Intent(SystemSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri())

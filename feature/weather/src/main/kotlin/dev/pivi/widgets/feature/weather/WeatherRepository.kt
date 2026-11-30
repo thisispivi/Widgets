@@ -73,6 +73,7 @@ internal constructor(
         WeatherSnapshot.serializer(),
         response.toSnapshot(location.latitude, location.longitude, clock.instant()),
       )
+      Unit
     }
       .onSuccess { lastError.value = null }
       .onFailure { lastError.value = context.getString(R.string.weather_error) }

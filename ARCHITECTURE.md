@@ -78,12 +78,19 @@ flowchart TD
 | --- | ------- | ---- |
 | Hourly | WorkManager, every 60 min, network | weather, the light's state, a health read, the inboxes |
 | Light | WorkManager, every 15 min, unmetered, once paired | the light's state, so the Hue remote's switches show up |
+| Light switch | WorkManager, expedited, once per widget tap | sends the tap to the Hue Bridge: a tap's broadcast has no network once the app is idle |
 | Mail | WorkManager, every 15 min, network, while a Google account is linked | the linked inboxes, as Gmail's own widget would show them |
 | Refresh now | WorkManager, once, network | the hourly job when the app opens |
 | Calendar change | WorkManager content-URI trigger on `Events` and `Instances`, re-armed each run | re-reads the shown months |
 | Midnight | WorkManager, one-off just after 00:00, re-armed | "today" moves on the grid and the strip |
 | Health | WorkManager, every 30 min, once the health source's access is granted | today's totals |
 | System changes | `LOCALE_CHANGED`, `TIMEZONE_CHANGED`, `TIME_SET` | redraw, re-time midnight |
+
+A periodic job redraws only when its data changed (`SnapshotStore.save` says
+so). A redraw is a Glance session, a job of about 45 seconds, and Android gives
+an app it sees as unused, which a widget app always is, minutes of job time per
+hours or per day; redrawing on every run spent it and froze the widget until
+the app was opened. Settings offers the battery exemption that lifts the limit.
 
 Nothing else wakes the app: the clock ticks inside the launcher (`TextClock`),
 and `updatePeriodMillis` is 0.

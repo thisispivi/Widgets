@@ -16,6 +16,11 @@ import dev.pivi.widgets.widgets.WidgetRefresher
 /*
  * The workers live in the app, not in the features: they refresh features and redraw the widget,
  * and a feature cannot call another feature or the app.
+ *
+ * A periodic worker redraws only when its data changed. A redraw is a Glance session, itself a job
+ * of about 45 seconds, and Android gives an app it sees as idle (a widget app always looks idle)
+ * minutes of job time per hours or per day. Redrawing every 15 minutes regardless spent that quota,
+ * after which even a tap's redraw waited, and the widget froze until the app was opened.
  */
 
 /**
@@ -35,11 +40,11 @@ constructor(
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
+    /* The weather's age is on the widget, so the hourly run always redraws. */
     weather.refresh()
     light.refresh()
     health.refresh()
-    mail.refresh()
-    refresher.refresh()
+    if (mail.refresh()) refresher.refresh()
     return Result.success()
   }
 }
@@ -93,8 +98,7 @@ constructor(
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
-    health.refresh()
-    refresher.refresh()
+    if (health.refresh().getOrDefault(false)) refresher.refresh()
     return Result.success()
   }
 }
@@ -127,8 +131,7 @@ constructor(
   private val refresher: WidgetRefresher,
 ) : CoroutineWorker(context, params) {
   override suspend fun doWork(): Result {
-    light.refresh()
-    refresher.refresh()
+    if (light.refresh()) refresher.refresh()
     return Result.success()
   }
 }

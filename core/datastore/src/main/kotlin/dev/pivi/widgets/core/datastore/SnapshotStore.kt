@@ -31,9 +31,19 @@ public class SnapshotStore(private val store: DataStore<Preferences>) {
       }
     }
 
-  /** Replaces the snapshot under [key]. */
-  public suspend fun <T> save(key: String, serializer: KSerializer<T>, value: T) {
-    store.edit { it[stringPreferencesKey(key)] = json.encodeToString(serializer, value) }
+  /**
+   * Replaces the snapshot under [key]; `true` when it differs from the one stored. Workers redraw
+   * only then: each redraw is a background job, and Android rations an idle app's job time, so
+   * redrawing unchanged data used the quota up and froze the widget until the app was opened.
+   */
+  public suspend fun <T> save(key: String, serializer: KSerializer<T>, value: T): Boolean {
+    val encoded = json.encodeToString(serializer, value)
+    var changed = false
+    store.edit {
+      changed = it[stringPreferencesKey(key)] != encoded
+      it[stringPreferencesKey(key)] = encoded
+    }
+    return changed
   }
 
   private companion object {

@@ -115,12 +115,13 @@ internal constructor(
   }
 
   /**
-   * Reads every linked inbox and persists it. An account that fails keeps its last messages; one
-   * Google wants allowed again is marked for the accounts screen.
+   * Reads every linked inbox and persists it; `true` when the stored mail changed. An account that
+   * fails keeps its last messages; one Google wants allowed again is marked for the accounts
+   * screen.
    */
-  public suspend fun refresh(): Result<Unit> {
+  public suspend fun refresh(): Boolean {
     val accounts = settings.settings.first().mailAccounts
-    if (accounts.isEmpty()) return Result.success(Unit)
+    if (accounts.isEmpty()) return false
     val previous = snapshots.flow(KEY, MailSnapshot.serializer()).first()?.accounts.orEmpty()
     val read = mutableMapOf<String, List<MailMessage>>()
     var anyFailed = false
@@ -141,9 +142,9 @@ internal constructor(
       }
     }
     val merged = accounts.associateWith { read[it] ?: previous[it].orEmpty() }
-    snapshots.save(KEY, MailSnapshot.serializer(), MailSnapshot(merged))
+    val changed = snapshots.save(KEY, MailSnapshot.serializer(), MailSnapshot(merged))
     failed.value = anyFailed && read.isEmpty()
-    return if (anyFailed) Result.failure(IllegalStateException("mail")) else Result.success(Unit)
+    return changed || failed.value
   }
 
   private suspend fun avatars(accounts: Set<String>): Map<String, Bitmap> =

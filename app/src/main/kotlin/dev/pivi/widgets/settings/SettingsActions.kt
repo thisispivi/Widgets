@@ -14,4 +14,5 @@ internal data class SettingsActions(
   val onUnit: (TemperatureUnit) -> Unit,
   val onFirstDay: (DayOfWeek?) -> Unit,
   val onRefresh: () -> Unit,
+  val onUnrestrict: () -> Unit,
 )

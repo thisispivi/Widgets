@@ -1,8 +1,11 @@
 package dev.pivi.widgets.settings
 
+import android.content.Context
+import android.os.PowerManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.pivi.widgets.core.datastore.SettingsRepository
 import dev.pivi.widgets.core.model.HealthProvider
 import dev.pivi.widgets.core.model.Settings
@@ -12,8 +15,10 @@ import dev.pivi.widgets.refresh.RefreshScheduler
 import dev.pivi.widgets.widgets.WidgetRefresher
 import java.time.DayOfWeek
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,6 +27,7 @@ import kotlinx.coroutines.launch
 internal class SettingsViewModel
 @Inject
 constructor(
+  @param:ApplicationContext private val context: Context,
   private val settings: SettingsRepository,
   private val health: HealthRepository,
   private val scheduler: RefreshScheduler,
@@ -33,6 +39,23 @@ constructor(
       SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
       Settings(),
     )
+
+  private val power = context.getSystemService(PowerManager::class.java)
+  private val mutableUnrestricted = MutableStateFlow(isUnrestricted())
+
+  /**
+   * Whether battery optimization leaves the app alone. Optimized, Android rations the background
+   * time of an app it sees as unused, which a widget-only app always is, and the widget can stop
+   * updating until the app is opened again.
+   */
+  val unrestricted: StateFlow<Boolean> = mutableUnrestricted.asStateFlow()
+
+  /** Re-reads [unrestricted] after the owner comes back from the system's dialog. */
+  fun recheckBattery() {
+    mutableUnrestricted.value = isUnrestricted()
+  }
+
+  private fun isUnrestricted() = power.isIgnoringBatteryOptimizations(context.packageName)
 
   fun setUnit(unit: TemperatureUnit) = save { settings.setTemperatureUnit(unit) }
 

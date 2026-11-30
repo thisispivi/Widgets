@@ -188,6 +188,14 @@ confirm), and **Customize** opens the style of each copy already placed.
 bridge** to unlink it; a widget section that needs setup opens this tab on its
 row. **Settings** holds the rest.
 
+## If the widgets stop updating
+
+Android rations the background time of apps you do not open, and a widget app
+is rarely opened. If the widgets freeze until you open the app, open
+**Settings → Keep widgets up to date → Allow** to exempt Pivi Widgets from
+battery optimization. On Samsung phones also check that it is not in **Settings
+→ Battery → Background usage limits → Sleeping apps**.
+
 ## Customizing a widget
 
 Each placed widget has its own look. Long-press it and pick the launcher's

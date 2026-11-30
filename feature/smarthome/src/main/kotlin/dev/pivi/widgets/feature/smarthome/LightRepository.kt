@@ -37,8 +37,8 @@ public data class LightState(
 
 /**
  * The light in settings, through the Hue Bridge on the home network. The widget switches at once
- * (optimistic), the command runs with a 5-second limit, and a failure (away from home, bridge off)
- * reverts the switch and marks the light unavailable.
+ * (optimistic, [showToggle]); the command ([toggle]) runs with a 5-second limit in a job, and a
+ * failure (away from home, bridge off) reverts the switch and marks the light unavailable.
  */
 @Singleton
 public class LightRepository
@@ -107,39 +107,48 @@ internal constructor(
     refresh()
   }
 
-  /** Re-reads the light's state (hourly, and after every toggle). */
-  public suspend fun refresh() {
-    val device = settings.settings.first().light ?: return
-    if (control.access() != BridgeAccess.Paired) return
+  /**
+   * Re-reads the light's state (every 15 minutes, and after every toggle); `true` if it changed.
+   */
+  public suspend fun refresh(): Boolean {
+    val device = settings.settings.first().light ?: return false
+    if (control.access() != BridgeAccess.Paired) return false
     val previous = current(device)
     val isOn =
       withTimeoutOrNull(TIMEOUT) {
         catchingCancellable { control.isOn(device.id) }.onFailure(::logFailure).getOrNull()
       }
-    save(
+    return save(
       if (isOn != null) LightState(device.id, device.name, isOn, available = true)
       else previous.copy(available = false, pending = false)
     )
   }
 
   /**
-   * Switches the light. [onOptimistic] runs after the new state is saved and before the command, so
-   * the widget can redraw without waiting for the bridge.
+   * Flips the light on the widget at once, before the bridge is asked: the switch the owner sees.
+   * It needs no network, so it runs in the widget tap itself. `false` when no light is chosen.
    */
-  public suspend fun toggle(onOptimistic: suspend () -> Unit) {
+  public suspend fun showToggle(): Boolean {
+    val device = settings.settings.first().light ?: return false
+    val shown = current(device)
+    save(shown.copy(isOn = !shown.isOn, pending = true))
+    return true
+  }
+
+  /**
+   * Switches the light at the bridge to the opposite of its real state, read first: the remote or
+   * the Hue app may have switched it since the widget last looked. Without an answer it aims for
+   * what [showToggle] drew. A failure (away from home, bridge off) reverts the switch and marks the
+   * light unavailable.
+   */
+  public suspend fun toggle() {
     val device = settings.settings.first().light ?: return
-    /*
-     * The remote or the Hue app may have switched the light since the last read, so ask the bridge
-     * first (a local request, a few milliseconds); the snapshot is the fallback.
-     */
+    val drawn = current(device)
     val actual =
       withTimeoutOrNull(TIMEOUT) {
         catchingCancellable { control.isOn(device.id) }.onFailure(::logFailure).getOrNull()
       }
-    val previous = current(device).let { if (actual != null) it.copy(isOn = actual) else it }
-    val target = !previous.isOn
-    save(previous.copy(isOn = target, pending = true))
-    onOptimistic()
+    val target = actual?.let { !it } ?: drawn.isOn
     val sent =
       withTimeoutOrNull(TIMEOUT) {
         catchingCancellable { control.setOn(device.id, target) }.onFailure(::logFailure).isSuccess
@@ -147,7 +156,7 @@ internal constructor(
     if (sent == true) {
       refresh()
     } else {
-      save(previous.copy(available = false, pending = false))
+      save(drawn.copy(isOn = !target, available = false, pending = false))
     }
   }
 
@@ -155,9 +164,8 @@ internal constructor(
     snapshots.flow(KEY, LightState.serializer()).first()?.takeIf { it.deviceId == device.id }
       ?: LightState(device.id, device.name, isOn = false, available = true)
 
-  private suspend fun save(state: LightState) {
+  private suspend fun save(state: LightState): Boolean =
     snapshots.save(KEY, LightState.serializer(), state)
-  }
 
   /* The bridge is a device at home, not a server: say why a command did not reach it. */
   private fun logFailure(error: Throwable) {

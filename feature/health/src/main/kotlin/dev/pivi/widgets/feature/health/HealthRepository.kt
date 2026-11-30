@@ -122,11 +122,14 @@ internal constructor(
     checks.update { it + 1 }
   }
 
-  /** Reads today's totals and persists them; a failure keeps the last snapshot. */
-  public suspend fun refresh(): Result<Unit> {
+  /**
+   * Reads today's totals and persists them; the result says whether they changed. A failure keeps
+   * the last snapshot.
+   */
+  public suspend fun refresh(): Result<Boolean> {
     val provider = provider()
     val source = source(provider)
-    if (source.access() != HealthAccess.Granted) return Result.success(Unit)
+    if (source.access() != HealthAccess.Granted) return Result.success(false)
     val now = LocalDateTime.now(clock)
     return catchingCancellable {
       val totals = source.totals(now.toLocalDate().atStartOfDay(), now)
