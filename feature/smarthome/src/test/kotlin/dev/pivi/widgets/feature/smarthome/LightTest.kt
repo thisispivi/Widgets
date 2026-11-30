@@ -15,6 +15,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -63,12 +65,15 @@ class LightTest {
     val control = FakeLightControl(delayMs = 1_000)
     val repository = LightRepository(control, settings, snapshots)
     repository.choose(Lamp)
-    var optimistic: SectionState<LightState>? = null
-    repository.toggle(onOptimistic = { optimistic = repository.state.first() })
+    /* The tap's part: no network, so it works however long the app has been idle. */
+    assertTrue(repository.showToggle())
     assertEquals(
       LightState("hue-1", "Lamp", isOn = true, available = true, pending = true),
-      (optimistic as SectionState.Ready).value,
+      (repository.state.first() as SectionState.Ready).value,
     )
+    assertEquals(false, control.on)
+    /* The job's part. */
+    repository.toggle()
     assertEquals(
       LightState("hue-1", "Lamp", isOn = true, available = true),
       (repository.state.first() as SectionState.Ready).value,
@@ -80,7 +85,8 @@ class LightTest {
     val control = FakeLightControl(delayMs = 10_000)
     val repository = LightRepository(control, settings, snapshots)
     repository.choose(Lamp)
-    repository.toggle(onOptimistic = {})
+    repository.showToggle()
+    repository.toggle()
     assertEquals(
       LightState("hue-1", "Lamp", isOn = false, available = false),
       (repository.state.first() as SectionState.Ready).value,
@@ -92,7 +98,8 @@ class LightTest {
     val control = FakeLightControl(refuse = true)
     val repository = LightRepository(control, settings, snapshots)
     repository.choose(Lamp)
-    repository.toggle(onOptimistic = {})
+    repository.showToggle()
+    repository.toggle()
     assertEquals(false, (repository.state.first() as SectionState.Ready).value.available)
     assertEquals(false, control.on)
   }
@@ -119,12 +126,30 @@ class LightTest {
     repository.choose(Lamp)
     /* The Hue remote switches the light on behind the widget's back. */
     control.on = true
-    repository.toggle(onOptimistic = {})
+    repository.showToggle()
+    repository.toggle()
     assertEquals(false, control.on)
     assertEquals(
       SectionState.Ready(LightState("hue-1", "Lamp", isOn = false, available = true)),
       repository.state.first(),
     )
+  }
+
+  @Test
+  fun `a periodic read reports a change only when the light changed`() = runTest {
+    val control = FakeLightControl(on = false)
+    val repository = LightRepository(control, settings, snapshots)
+    repository.choose(Lamp)
+    assertFalse(repository.refresh())
+    control.on = true
+    assertTrue(repository.refresh())
+    assertFalse(repository.refresh())
+  }
+
+  @Test
+  fun `without a chosen light a tap does nothing`() = runTest {
+    val repository = LightRepository(FakeLightControl(), settings, snapshots)
+    assertFalse(repository.showToggle())
   }
 
   private fun render(
