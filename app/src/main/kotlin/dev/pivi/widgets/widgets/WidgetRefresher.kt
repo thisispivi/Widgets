@@ -6,11 +6,12 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.os.Build
 import android.widget.RemoteViews
+import androidx.glance.ExperimentalGlanceApi
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.compose
 import androidx.glance.appwidget.composeForPreview
+import androidx.glance.appwidget.runComposition
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.updateAll
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -32,6 +33,12 @@ import dev.pivi.widgets.widgets.weather.WeatherWidget
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.reflect.KClass
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The single place that redraws widgets. Workers, receivers and widget actions all end here, so a
@@ -70,20 +77,41 @@ constructor(@param:ApplicationContext private val context: Context) : RefreshWid
       .firstOrNull { (_, receiver) -> receiver.java.name == info.provider.className }
       ?.let { (factory, _) ->
         val widget = factory()
-        if (placed == null) {
-          widget.composeForPreview(context, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, info)
-        } else {
-          val id = GlanceAppWidgetManager(context).getGlanceIdBy(placed)
-          widget.compose(
+        placed?.let { placedFrame(widget, it) }
+          ?: widget.composeForPreview(
             context,
-            id = id,
-            options = AppWidgetManager.getInstance(context).getAppWidgetOptions(placed),
-            state = widget.stateDefinition?.let { getAppWidgetState(context, it, id) },
+            AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
+            info,
           )
-        }
       }
 
+  /*
+   * The placed copy as its own session draws it: its options and stored state, so its style.
+   * The first frame shows the calendar's placeholder month; the frame once the events are in is
+   * the one the home screen shows, so the frames are left to settle. `null` past the time limit.
+   * runComposition is experimental in Glance 1.2; only the gallery uses it, and it falls
+   * back to the picker preview after the time limit.
+   */
+  @OptIn(FlowPreview::class, ExperimentalGlanceApi::class)
+  private suspend fun placedFrame(widget: GlanceAppWidget, placed: Int): RemoteViews? {
+    val id = GlanceAppWidgetManager(context).getGlanceIdBy(placed)
+    return withTimeoutOrNull(PREVIEW_LIMIT) {
+      widget
+        .runComposition(
+          context,
+          id = id,
+          options = AppWidgetManager.getInstance(context).getAppWidgetOptions(placed),
+          state = widget.stateDefinition?.let { getAppWidgetState(context, it, id) },
+        )
+        .debounce(PREVIEW_SETTLE)
+        .first()
+    }
+  }
+
   private companion object {
+    val PREVIEW_SETTLE = 300.milliseconds
+    val PREVIEW_LIMIT = 3.seconds
+
     /** Every widget the app offers, with the receiver the launcher knows it by. */
     val widgets: List<Pair<() -> GlanceAppWidget, KClass<out GlanceAppWidgetReceiver>>> =
       listOf(
