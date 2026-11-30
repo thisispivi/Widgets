@@ -57,8 +57,8 @@ public enum class WidgetPart {
  * How one placed widget looks, set on its configuration screen. It lives in that widget's Glance
  * state, so two copies of the same widget can look different.
  *
- * @property accent ARGB of the color that replaces the wallpaper's primary (today, progress, the
- *   rain drop); `null` keeps the wallpaper's.
+ * @property accent ARGB of the color that replaces the wallpaper's primary (today, the rain drop,
+ *   and the loading bar unless [loadingColor] is set); `null` keeps the wallpaper's.
  * @property loadingColor ARGB of the loading bar and spinner; `null` draws them in the accent.
  * @property backgroundOpacity the panel's opacity in percent; 0 leaves only the cards.
  * @property textScale every text size in percent of its default.
