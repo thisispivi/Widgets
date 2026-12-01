@@ -225,6 +225,14 @@ scripts/             The dead-code check
   (MIT).
 - Controls use [Material Symbols](https://fonts.google.com/icons) by Google
   (Apache 2.0).
+- Hue lights are reached through the Hue Bridge local API, with the
+  [Philips Hue discovery service](https://discovery.meethue.com/) as a fallback.
+- Activity comes from the
+  [Samsung Health Data SDK](https://developer.samsung.com/health/data) and
+  [Health Connect](https://developer.android.com/health-and-fitness/health-connect).
+- Philips Hue, Samsung Health, Google Calendar, and Health Connect are
+  trademarks of their owners. This project is independent and is not
+  affiliated with or endorsed by them.
 - Third-party artwork licenses are included in [LICENSES](./LICENSES/).
 - Made by [Andrea Piras (Pivi)](https://github.com/thisispivi) ·
   [Linktree](https://linktree.pivi.dev).
