@@ -166,8 +166,10 @@ Each placed widget has its own look. Long-press it and pick the launcher's
 **Customize** (or **Settings**) option, or set it right after placing it:
 
 - **Theme**: follow the phone, or always light or always dark.
-- **Accent color**: the wallpaper's, or one of eight colors. It marks today,
-  the loading bar and the rain drop.
+- **Accent color**: the wallpaper's, or one of eight colors. It marks today
+  and the rain drop.
+- **Loading bar color**: the accent, or one of the same eight colors, for the
+  calendar's loading bar and the spinner of a section that is loading.
 - **Background opacity**: from fully see-through (only the cards stay) to solid.
 - **Text size** from 85% to 130%, and the **font**: system, serif or monospace.
   The clock keeps the system font, which a widget cannot change.

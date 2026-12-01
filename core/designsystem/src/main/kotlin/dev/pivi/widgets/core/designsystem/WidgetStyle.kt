@@ -57,8 +57,9 @@ public enum class WidgetPart {
  * How one placed widget looks, set on its configuration screen. It lives in that widget's Glance
  * state, so two copies of the same widget can look different.
  *
- * @property accent ARGB of the color that replaces the wallpaper's primary (today, progress, the
- *   rain drop); `null` keeps the wallpaper's.
+ * @property accent ARGB of the color that replaces the wallpaper's primary (today, the rain drop,
+ *   and the loading bar unless [loadingColor] is set); `null` keeps the wallpaper's.
+ * @property loadingColor ARGB of the loading bar and spinner; `null` draws them in the accent.
  * @property backgroundOpacity the panel's opacity in percent; 0 leaves only the cards.
  * @property textScale every text size in percent of its default.
  * @property eventsPerDay calendar lines per day before the "+n more" line.
@@ -66,6 +67,7 @@ public enum class WidgetPart {
 public data class WidgetStyle(
   val theme: WidgetTheme = WidgetTheme.System,
   val accent: Int? = null,
+  val loadingColor: Int? = null,
   val backgroundOpacity: Int = DEFAULT_OPACITY,
   val textScale: Int = DEFAULT_TEXT_SCALE,
   val font: WidgetFont = WidgetFont.Default,
@@ -149,6 +151,12 @@ public fun WidgetStyleTheme(style: WidgetStyle, content: @Composable () -> Unit)
   }
 }
 
+/** The loading bar's and spinner's color: the style's own, or the accent. */
+@Composable
+public fun widgetLoadingColor(): ColorProvider =
+  LocalWidgetStyle.current.loadingColor?.let { ColorProvider(Color(it)) }
+    ?: GlanceTheme.colors.primary
+
 /**
  * A text style at [size] scaled by the widget's text size, in its font. Every widget text goes
  * through here, so the text-size and font settings reach all of them.
@@ -181,6 +189,7 @@ public fun Preferences.widgetStyle(): WidgetStyle {
   return WidgetStyle(
     theme = enumOrNull<WidgetTheme>(this[ThemeKey]) ?: defaults.theme,
     accent = this[AccentKey],
+    loadingColor = this[LoadingKey],
     backgroundOpacity =
       this[OpacityKey]?.coerceIn(0, PERCENT.toInt()) ?: defaults.backgroundOpacity,
     textScale = this[TextScaleKey] ?: defaults.textScale,
@@ -196,6 +205,7 @@ public fun Preferences.widgetStyle(): WidgetStyle {
 public fun MutablePreferences.setWidgetStyle(style: WidgetStyle) {
   this[ThemeKey] = style.theme.name
   if (style.accent == null) remove(AccentKey) else this[AccentKey] = style.accent
+  if (style.loadingColor == null) remove(LoadingKey) else this[LoadingKey] = style.loadingColor
   this[OpacityKey] = style.backgroundOpacity
   this[TextScaleKey] = style.textScale
   this[FontKey] = style.font.name
@@ -232,6 +242,7 @@ private const val PERCENT = 100f
 private const val HALF = 0.5f
 private val ThemeKey = stringPreferencesKey("style_theme")
 private val AccentKey = intPreferencesKey("style_accent")
+private val LoadingKey = intPreferencesKey("style_loading_color")
 private val OpacityKey = intPreferencesKey("style_opacity")
 private val TextScaleKey = intPreferencesKey("style_text_scale")
 private val FontKey = stringPreferencesKey("style_font")

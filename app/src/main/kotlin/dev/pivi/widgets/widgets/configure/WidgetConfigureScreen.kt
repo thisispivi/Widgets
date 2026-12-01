@@ -1,5 +1,6 @@
 package dev.pivi.widgets.widgets.configure
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,7 +92,22 @@ internal fun WidgetConfigureScreen(
       ) {
         onChange(style.copy(theme = it))
       }
-      AccentPicker(style.accent) { onChange(style.copy(accent = it)) }
+      ColorPicker(
+        R.string.configure_accent,
+        R.string.configure_accent_wallpaper,
+        MaterialTheme.colorScheme.primary,
+        style.accent,
+      ) {
+        onChange(style.copy(accent = it))
+      }
+      ColorPicker(
+        R.string.configure_loading_color,
+        R.string.configure_loading_color_accent,
+        style.accent?.let(::Color) ?: MaterialTheme.colorScheme.primary,
+        style.loadingColor,
+      ) {
+        onChange(style.copy(loadingColor = it))
+      }
       Option(R.string.configure_opacity) {
         Slider(
           value = style.backgroundOpacity.toFloat(),
@@ -164,15 +180,22 @@ internal fun WidgetConfigureScreen(
   }
 }
 
+/* The palette with a first swatch, [unsetColor], that clears the choice ([unsetLabel] names it). */
 @Composable
-private fun AccentPicker(selected: Int?, onPick: (Int?) -> Unit) {
+private fun ColorPicker(
+  @StringRes title: Int,
+  @StringRes unsetLabel: Int,
+  unsetColor: Color,
+  selected: Int?,
+  onPick: (Int?) -> Unit,
+) {
   val names = stringArrayResource(R.array.configure_accent_names)
-  Option(R.string.configure_accent) {
+  Option(title) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       Swatch(
-        color = MaterialTheme.colorScheme.primary,
+        color = unsetColor,
         selected = selected == null,
-        description = stringResource(R.string.configure_accent_wallpaper),
+        description = stringResource(unsetLabel),
       ) {
         onPick(null)
       }

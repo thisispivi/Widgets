@@ -130,6 +130,8 @@
     <string name="configure_theme_dark">Dark</string>
     <string name="configure_accent">Accent color</string>
     <string name="configure_accent_wallpaper">From the wallpaper</string>
+    <string name="configure_loading_color">Loading bar color</string>
+    <string name="configure_loading_color_accent">Same as the accent</string>
     <string-array name="configure_accent_names">
         <item>Blue</item>
         <item>Teal</item>

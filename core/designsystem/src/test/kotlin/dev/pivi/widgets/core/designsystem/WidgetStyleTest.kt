@@ -20,6 +20,7 @@ class WidgetStyleTest {
       WidgetStyle(
         theme = WidgetTheme.Dark,
         accent = WidgetStyle.Accents[2],
+        loadingColor = WidgetStyle.Accents[5],
         backgroundOpacity = 75,
         textScale = 115,
         font = WidgetFont.Monospace,
@@ -32,8 +33,9 @@ class WidgetStyleTest {
     assertFalse(prefs.widgetStyle().shows(WidgetPart.Health))
 
     /* Back to the wallpaper's accent removes the stored one. */
-    prefs.setWidgetStyle(style.copy(accent = null))
+    prefs.setWidgetStyle(style.copy(accent = null, loadingColor = null))
     assertEquals(null, prefs.widgetStyle().accent)
+    assertEquals(null, prefs.widgetStyle().loadingColor)
   }
 
   @Test
