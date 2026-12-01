@@ -1,8 +1,14 @@
-# Every version here is the latest stable release at the time it was written.
-# Dependabot keeps them current; bump by hand only to fix a break.
+# Dependency versions and patched minimums for transitive build tools.
+# Dependabot proposes updates; security constraints also cover isolated tool classpaths.
 [versions]
 gson = "2.15.0"
 guava = "33.8.0-android"
+buildGuava = "33.8.0-jre"
+bouncyCastle = "1.85"
+jose4j = "0.9.6"
+jdom = "2.0.6.1"
+commonsLang = "3.18.0"
+httpClient = "4.5.14"
 agp = "9.5.1"
 kotlin = "2.4.21"
 ksp = "2.3.13"
@@ -28,6 +34,14 @@ ktfmt = "0.64"
 spotless = "8.11.0"
 
 [libraries]
+build-guava = { group = "com.google.guava", name = "guava", version.ref = "buildGuava" }
+build-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncyCastle" }
+build-bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "bouncyCastle" }
+build-bcutil = { group = "org.bouncycastle", name = "bcutil-jdk18on", version.ref = "bouncyCastle" }
+build-jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }
+build-jdom = { group = "org.jdom", name = "jdom2", version.ref = "jdom" }
+build-commons-lang = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commonsLang" }
+build-httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "httpClient" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 kotlin-parcelize-runtime = { group = "org.jetbrains.kotlin", name = "kotlin-parcelize-runtime", version.ref = "kotlin" }

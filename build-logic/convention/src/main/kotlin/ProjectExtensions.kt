@@ -3,6 +3,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 
@@ -45,6 +46,33 @@ internal fun Project.configureAndroid(extension: CommonExtension) {
      * proposes the updates instead.
      */
     lint.disable += setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion")
+  }
+  /* Lint and annotation processors resolve outside the plugin classpath, with the same old jars. */
+  val buildSecurity =
+    configurations.create("buildSecurity") {
+      isCanBeConsumed = false
+      isCanBeResolved = false
+    }
+  dependencies {
+    constraints {
+      add(buildSecurity.name, libs.findLibrary("build-guava").get())
+      add(buildSecurity.name, libs.findLibrary("build-bcprov").get())
+      add(buildSecurity.name, libs.findLibrary("build-bcpkix").get())
+      add(buildSecurity.name, libs.findLibrary("build-bcutil").get())
+      add(buildSecurity.name, libs.findLibrary("build-jose4j").get())
+      add(buildSecurity.name, libs.findLibrary("build-jdom").get())
+      add(buildSecurity.name, libs.findLibrary("build-commons-lang").get())
+      add(buildSecurity.name, libs.findLibrary("build-httpclient").get())
+    }
+  }
+  configurations.configureEach {
+    if (
+      name == "androidLintTool" ||
+        name.startsWith("hiltAnnotationProcessor") ||
+        name.contains("ksp", ignoreCase = true)
+    ) {
+      extendsFrom(buildSecurity)
+    }
   }
   configureKotlin()
 }
