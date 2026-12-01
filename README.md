@@ -1,14 +1,8 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./logos/logo_dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./logos/logo_light.png">
-    <img alt="Pivi Widgets" src="./logos/logo_dark.png" height="75">
-  </picture>
+  <img alt="Pivi Widgets banner" src="./logos/Widgets.png" width="100%">
 </div>
 
 # [Pivi Widgets](https://github.com/thisispivi/Widgets/releases/latest)
-
-![Pivi Widgets](./logos/Widgets.png)
 
 Pivi Widgets puts your clock, weather, calendar, activity and Philips Hue lights
 on the Android home screen. Use the combined dashboard or individual widgets,
