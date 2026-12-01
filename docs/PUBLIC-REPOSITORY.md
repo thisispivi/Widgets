@@ -10,6 +10,25 @@
   were checked against OSV, with no known advisories returned. This does not
   cover the optional, locally supplied Samsung Health SDK or guarantee that
   undisclosed vulnerabilities do not exist.
+- After dependency submission, the wider graph contained 649 Maven coordinates
+  and exposed eight advisories in build and test dependencies. Security
+  constraints cover the plugin classpath, convention build, Lint, KSP, Hilt and
+  Robolectric and the formatter; these tool libraries are not added to the APK.
+  The patched per-project inventory contained 640 distinct Maven coordinates,
+  with no known advisories returned by OSV and no unresolved configurations.
+
+  | Tool dependency | Patched version |
+  | --- | --- |
+  | Guava (JVM tools) | 33.8.0-jre |
+  | Bouncy Castle provider, PKIX and utilities | 1.85 |
+  | jose4j | 0.9.6 |
+  | JDOM | 2.0.6.1 |
+  | Apache Commons Lang | 3.18.0 |
+  | Apache HttpClient | 4.5.14 |
+
+  Android and test configurations use Guava 33.8.0-android. Review these
+  constraints when upgrading AGP; remove them once upstream supplies patched
+  dependencies in every affected configuration.
 - Release workflows, exported Android components, backup exclusions, network
   calls and logging were reviewed. Hue redirects are now rejected and covered
   by a regression test. Hue's unencrypted local API remains a documented
