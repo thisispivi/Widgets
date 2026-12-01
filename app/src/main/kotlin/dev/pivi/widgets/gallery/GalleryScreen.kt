@@ -5,8 +5,12 @@ import android.content.ComponentName
 import android.content.Intent
 import android.widget.FrameLayout
 import android.widget.RemoteViews
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -124,7 +128,15 @@ internal fun GalleryScreen(
       HomeScreen(state.items[page], state.grid)
     }
     Dots(pager, state.items)
-    Details(state.items[pager.currentPage], state.canPin, onPin, onCustomize)
+    /* The card under the widget follows the swipe with a cross-fade, resizing to the new text. */
+    AnimatedContent(
+      targetState = state.items[pager.currentPage],
+      transitionSpec = { fadeIn() togetherWith fadeOut() },
+      contentKey = { it.provider },
+      label = "details",
+    ) { item ->
+      Details(item, state.canPin, onPin, onCustomize)
+    }
   }
 }
 
