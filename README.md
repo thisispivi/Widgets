@@ -69,16 +69,16 @@ opacity, font, text size, corners, and which blocks it shows.
 The widgets as Android renders them in the app's gallery. The captures are cropped to the widgets and use
 fictional weather, calendar, light and activity data in a disposable emulator.
 
-| Dashboard | Clock and weather |
-| --- | --- |
+| Dashboard                                                                                                                               | Clock and weather                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | <img src="./docs/screenshots/dashboard.png" alt="Dashboard widget with clock, weather, activity, light and month calendar" width="320"> | <img src="./docs/screenshots/clock.png" alt="Clock and weather widget in the gallery" width="320"> |
 
-| Weather | Month |
-| --- | --- |
+| Weather                                                                                                    | Month                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | <img src="./docs/screenshots/weather.png" alt="Weather widget showing Rome's sample forecast" width="320"> | <img src="./docs/screenshots/calendar.png" alt="Month widget with sample calendar events" width="320"> |
 
-| Agenda | Activity |
-| --- | --- |
+| Agenda                                                                                                | Activity                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | <img src="./docs/screenshots/agenda.png" alt="Agenda widget with upcoming sample events" width="320"> | <img src="./docs/screenshots/health.png" alt="Activity widget showing sample steps, active minutes and calories" width="320"> |
 
 <img src="./docs/screenshots/light.png" alt="Living room light switch widget in the gallery" width="320">
@@ -104,6 +104,31 @@ screens that slide and fade as you move between them:
   author with their links, the build (version, commit, date), the source code
   and the credits.
 
+## How it works
+
+```mermaid
+flowchart LR
+    Scheduler["RefreshScheduler and WorkManager"] --> Refresher["WidgetRefresher"]
+    Refresher --> Features["Feature modules"]
+    Features --> OpenMeteo["Open-Meteo"]
+    Features --> Calendar["Android calendars"]
+    Features --> Health["Samsung Health or Health Connect"]
+    Features <--> Hue["Hue Bridge (local network)"]
+    Settings[("DataStore settings")] --> Features
+    Refresher --> Widgets["Glance widgets"]
+```
+
+1. WorkManager jobs scheduled by the app ask `WidgetRefresher` to redraw the
+   placed widgets.
+2. Each feature module reads its source with the settings from DataStore:
+   weather from Open-Meteo, events from the phone's calendars, activity from
+   the chosen health app, and the light state from the Hue Bridge.
+3. Every section reports loading, ready, needs setup, or error, and the Glance
+   widgets render that state with each copy's own style.
+
+[ARCHITECTURE.md](./ARCHITECTURE.md) covers the modules and the direction of
+dependencies.
+
 ## Getting Started
 
 You need Android Studio (or JDK 21 and the Android SDK) and a phone running
@@ -118,16 +143,41 @@ cd pivi-widgets
 The debug build installs next to the release one, as `dev.pivi.widgets.debug`.
 The first build also points git at the repository hooks in `.githooks/`.
 
+### Commands
+
+Run them from the repository root.
+
+| Command                        | What it does                                                    |
+| ------------------------------ | --------------------------------------------------------------- |
+| `./gradlew installDebug`       | Builds and installs the debug app                               |
+| `./gradlew check`              | Spotless, detekt, Android Lint (warnings are errors), and tests |
+| `./gradlew assembleDebug`      | Builds the debug APK                                            |
+| `./gradlew spotlessApply`      | Fixes formatting                                                |
+| `python3 scripts/dead_code.py` | Fails on declarations and catalog entries nothing uses          |
+
 ## Development checks
 
-```bash
-python3 scripts/dead_code.py
-./gradlew check assembleDebug
-```
+Run `python3 scripts/dead_code.py` and `./gradlew check assembleDebug` before
+pushing. The hooks in `.githooks/` run the same checks on commit and push, and
+CI repeats them on every pull request.
 
-`check` runs the Spotless format check, detekt, Android Lint (warnings are
-errors) and every unit test; `dead_code.py` fails on declarations and catalog
-entries nothing uses. `./gradlew spotlessApply` fixes formatting.
+## Deployment
+
+Pivi Widgets ships as a signed APK attached to every
+[GitHub release](https://github.com/thisispivi/Widgets/releases/latest). The
+[user guide](./docs/GUIDE.md) covers installing it.
+
+## Security
+
+- Health totals and calendar data stay on the device and are excluded from
+  Android cloud backup and device transfer.
+- Weather coordinates and place searches go to Open-Meteo over HTTPS.
+- Hue's local API uses unencrypted HTTP on your network, so use it only on a
+  trusted network and never expose the bridge to the internet.
+- CI scans the Git history and the working tree for secrets.
+
+[SECURITY.md](./SECURITY.md) covers vulnerability reporting and the full data
+boundaries.
 
 ## Versioning and releases
 
@@ -138,15 +188,15 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 
 ## Documentation
 
-| Document                                             | What it covers                                        |
-| ---------------------------------------------------- | ----------------------------------------------------- |
-| [GUIDE.md](./docs/GUIDE.md)                          | Install, permissions, widgets, per-section setup      |
-| [ARCHITECTURE.md](./ARCHITECTURE.md)                 | The modules and which way dependencies run            |
-| [CODING_GUIDELINES.md](./CODING_GUIDELINES.md)       | Code, test, and architecture rules                    |
-| [AGENTS.md](./AGENTS.md)                             | Workflow, verification, versioning, and commits       |
-| [SECURITY.md](./SECURITY.md)                         | Vulnerability reporting and data boundaries           |
-| [Public repository guide](./docs/PUBLIC-REPOSITORY.md) | Security review and GitHub protection settings        |
-| [`.claude/agents/`](./.claude/agents)                | The guidelines reviewer for AI assistants and people  |
+| Document                                               | What it covers                                       |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| [GUIDE.md](./docs/GUIDE.md)                            | Install, permissions, widgets, per-section setup     |
+| [ARCHITECTURE.md](./ARCHITECTURE.md)                   | The modules and which way dependencies run           |
+| [CODING_GUIDELINES.md](./CODING_GUIDELINES.md)         | Code, test, and architecture rules                   |
+| [AGENTS.md](./AGENTS.md)                               | Workflow, verification, versioning, and commits      |
+| [SECURITY.md](./SECURITY.md)                           | Vulnerability reporting and data boundaries          |
+| [Public repository guide](./docs/PUBLIC-REPOSITORY.md) | Security review and GitHub protection settings       |
+| [`.claude/agents/`](./.claude/agents)                  | The guidelines reviewer for AI assistants and people |
 
 The code is written with AI assistants (Claude Code) following
 [AGENTS.md](./AGENTS.md) and [CODING_GUIDELINES.md](./CODING_GUIDELINES.md),
