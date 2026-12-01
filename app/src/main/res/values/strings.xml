@@ -42,13 +42,19 @@
     <string name="accounts_waiting">Still to set up: %1$s</string>
     <string name="about_title">About</string>
     <string name="about_author" translatable="false">Andrea Piras (Pivi)</string>
-    <string name="about_version">Version</string>
+    <string name="about_tagline">Designs and builds Pivi Widgets</string>
+    <string name="about_github" translatable="false">GitHub</string>
+    <string name="about_linktree" translatable="false">Linktree</string>
     <string name="about_source">Source code</string>
     <string name="about_source_link">Pivi Widgets on GitHub</string>
+    <string name="about_source_detail">Open source under the MIT license</string>
     <string name="about_credits">Credits</string>
-    <string name="about_credit_open_meteo">Weather data by Open-Meteo (CC BY 4.0)</string>
-    <string name="about_credit_fluent">Fluent Emoji Flat by Microsoft (MIT)</string>
-    <string name="about_credit_material">Material Symbols by Google (Apache 2.0)</string>
+    <string name="about_credit_open_meteo" translatable="false">Open-Meteo</string>
+    <string name="about_credit_open_meteo_detail">Weather data · CC BY 4.0</string>
+    <string name="about_credit_fluent" translatable="false">Fluent Emoji Flat</string>
+    <string name="about_credit_fluent_detail">Pictures by Microsoft · MIT</string>
+    <string name="about_credit_material" translatable="false">Material Symbols</string>
+    <string name="about_credit_material_detail">Controls by Google · Apache 2.0</string>
     <string name="about_opens">Open %1$s in the browser</string>
     <string name="settings_refresh">Refresh everything now</string>
 
