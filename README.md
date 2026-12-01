@@ -228,8 +228,6 @@ scripts/             The dead-code check
   trademarks of their owners. This project is independent and is not
   affiliated with or endorsed by them.
 - Third-party artwork licenses are included in [LICENSES](./LICENSES/).
-- Made by [Andrea Piras (Pivi)](https://github.com/thisispivi) ·
-  [Linktree](https://linktree.pivi.dev).
 
 ## License
 
