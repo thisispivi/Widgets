@@ -36,7 +36,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * are kept in settings.
  *
  * The local API is plain HTTP (the bridge's HTTPS certificate does not match its address), which
- * the network security config allows; it never leaves the home network.
+ * the network security config allows; use it only on a trusted local network.
  */
 internal class HueBridgeControl
 @Inject
@@ -138,6 +138,8 @@ constructor(
     withContext(io) {
       val connection = URL(url).openConnection() as HttpURLConnection
       try {
+        /* A redirect must not send the bridge key or a pairing request to another endpoint. */
+        connection.instanceFollowRedirects = false
         connection.requestMethod = method
         connection.connectTimeout = TIMEOUT_MS
         connection.readTimeout = TIMEOUT_MS
@@ -145,6 +147,10 @@ constructor(
           connection.doOutput = true
           connection.setRequestProperty("Content-Type", "application/json")
           connection.outputStream.use { it.write(body.toByteArray()) }
+        }
+        val status = connection.responseCode
+        check(status in HttpURLConnection.HTTP_OK until HttpURLConnection.HTTP_MULT_CHOICE) {
+          "Hue HTTP error $status"
         }
         Json.parseToJsonElement(connection.inputStream.bufferedReader().use { it.readText() })
       } finally {

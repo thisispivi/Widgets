@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A 2x2 grid of rounded tiles: a home screen of widgets. Drawn inside the 66dp safe zone. -->
+<!-- A P made from widget panels, inside the adaptive icon safe zone. The wallpaper supplies its accent. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M36,32h14a4,4 0,0 1,4 4v14a4,4 0,0 1,-4 4h-14a4,4 0,0 1,-4 -4v-14a4,4 0,0 1,4 -4zM62,32h10a4,4 0,0 1,4 4v14a4,4 0,0 1,-4 4h-10a4,4 0,0 1,-4 -4v-14a4,4 0,0 1,4 -4zM36,58h36a4,4 0,0 1,4 4v10a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4v-10a4,4 0,0 1,4 -4z" />
+        android:fillColor="@android:color/system_accent1_200"
+        android:pathData="M37,30h6a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-6a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5zM52,30h10a14,14 0,0 1,14 14v4a14,14 0,0 1,-14 14h-10v-10h10a4,4 0,0 0,4 -4v-4a4,4 0,0 0,-4 -4h-10z" />
 </vector>
