@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
+<svg xmlns="http://www.w3.org/2000/svg" width="1983" height="793" viewBox="0 0 1983 793">
   <defs>
     <radialGradient id="glow">
       <stop stop-color="#597A5F" stop-opacity=".42" />
       <stop offset="1" stop-color="#181D19" stop-opacity="0" />
     </radialGradient>
   </defs>
-  <rect width="1600" height="800" fill="#141A16" />
+  <rect width="1983" height="793" fill="#141A16" />
   <ellipse cx="1200.0" cy="240.0" rx="960.0" ry="720.0" fill="url(#glow)" />
   <title>Pivi Widgets</title>
   <desc>The dashboard widget beside the Pivi Widgets logo.</desc>
-  <g transform="translate(108 150) scale(1.1)">
+  <g transform="translate(180 300) scale(1.7)">
     <rect width="108" height="108" rx="25" fill="#27342B" stroke="#B8CEB8" stroke-opacity=".2" />
     <path fill="#B8CEB8" d="M37,30h6a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-6a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5zM52,30h10a14,14 0,0 1,14 14v4a14,14 0,0 1,-14 14h-10v-10h10a4,4 0,0 0,4 -4v-4a4,4 0,0 0,-4 -4h-10z" />
   </g>
-  <text x="108" y="402" font-family="Segoe UI, sans-serif" font-size="82" font-weight="650" letter-spacing="-3" fill="#EDF3EA">Pivi Widgets</text>
-  <image x="940" y="75" width="450" height="650" preserveAspectRatio="xMidYMid meet" href="../docs/screenshots/dashboard.png" />
+  <text x="410" y="423" font-family="Segoe UI, sans-serif" font-size="82" font-weight="650" letter-spacing="-3" fill="#EDF3EA">Pivi Widgets</text>
+  <image x="1370" y="75" width="450" height="650" preserveAspectRatio="xMidYMid meet" href="../docs/screenshots/dashboard.png" />
 </svg>
