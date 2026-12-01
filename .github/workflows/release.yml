@@ -34,6 +34,7 @@ jobs:
     name: Version bump
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +61,12 @@ jobs:
 
   release:
     name: Publish release
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -105,6 +111,7 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::RELEASE_KEYSTORE_BASE64 is not set; see docs/GUIDE.md"; exit 1; fi
           export RELEASE_KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$RELEASE_KEYSTORE"' EXIT
           base64 -d <<< "$KEYSTORE_BASE64" > "$RELEASE_KEYSTORE"
           # No build cache, as in CI: a restored KSP output once dropped a module's Hilt bindings.
           ./gradlew assembleRelease --no-build-cache

@@ -1,17 +1,20 @@
 <div align="center">
-  <div style="display: flex; padding-block: 40px; margin-bottom: 20px; background-color: #1f1f1f">
-    <img alt="Pivi Widgets icon" src="./logos/logo.svg" height="75">
-  </div>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./logos/logo_dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./logos/logo_light.png">
+    <img alt="Pivi Widgets" src="./logos/logo_dark.png" height="75">
+  </picture>
 </div>
 
 # [Pivi Widgets](https://github.com/thisispivi/Widgets/releases/latest)
 
-A native Android app of frosted-glass home-screen widgets, built with Kotlin,
-Jetpack Compose, and Jetpack Glance. It has two parts: the widgets themselves
-(a 6×6 dashboard with the time, weather, a light switch, a month calendar with
-each day's events, and today's activity, plus each block as its own widget),
-and an app where you browse them, link the accounts they read, and style each
-copy you place.
+![Pivi Widgets](./logos/Widgets.png)
+
+Pivi Widgets puts your clock, weather, calendar, activity and Philips Hue lights
+on the Android home screen. Use the combined dashboard or individual widgets,
+and give each copy its own theme, colors, layout and typography.
+
+Built with Kotlin, Jetpack Compose and Jetpack Glance for Android 13 and later.
 
 ![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/android-3DDC84.svg?style=for-the-badge&logo=android&logoColor=white) ![Jetpack Compose](https://img.shields.io/badge/jetpack_compose-4285F4.svg?style=for-the-badge&logo=jetpackcompose&logoColor=white) ![Material 3](https://img.shields.io/badge/material_3-757575.svg?style=for-the-badge&logo=materialdesign&logoColor=white) ![Hilt](https://img.shields.io/badge/hilt-34A853.svg?style=for-the-badge&logo=android&logoColor=white) ![Ktor](https://img.shields.io/badge/ktor-087CFA.svg?style=for-the-badge&logo=ktor&logoColor=white) ![Gradle](https://img.shields.io/badge/gradle-02303A.svg?style=for-the-badge&logo=gradle&logoColor=white) ![Philips Hue](https://img.shields.io/badge/philips_hue-0065D3.svg?style=for-the-badge&logo=philipshue&logoColor=white) ![Samsung](https://img.shields.io/badge/samsung_health-1428A0.svg?style=for-the-badge&logo=samsung&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github_actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white) ![Claude](https://img.shields.io/badge/built_with_claude-D97757.svg?style=for-the-badge&logo=claude&logoColor=white)
 
@@ -60,6 +63,28 @@ and its Add dialog show each one with sample data.
 
 Every placed widget is styled on its own: theme, accent, loading bar color,
 opacity, font, text size, corners, and which blocks it shows.
+
+### Screenshots
+
+The widgets as Android renders them in the app's gallery. The captures are cropped to the widgets and use
+fictional weather, calendar, light and activity data in a disposable emulator.
+
+| Dashboard | Clock and weather |
+| --- | --- |
+| <img src="./docs/screenshots/dashboard.png" alt="Dashboard widget with clock, weather, activity, light and month calendar" width="320"> | <img src="./docs/screenshots/clock.png" alt="Clock and weather widget in the gallery" width="320"> |
+
+| Weather | Month |
+| --- | --- |
+| <img src="./docs/screenshots/weather.png" alt="Weather widget showing Rome's sample forecast" width="320"> | <img src="./docs/screenshots/calendar.png" alt="Month widget with sample calendar events" width="320"> |
+
+| Agenda | Activity |
+| --- | --- |
+| <img src="./docs/screenshots/agenda.png" alt="Agenda widget with upcoming sample events" width="320"> | <img src="./docs/screenshots/health.png" alt="Activity widget showing sample steps, active minutes and calories" width="320"> |
+
+<img src="./docs/screenshots/light.png" alt="Living room light switch widget in the gallery" width="320">
+
+The [brand assets](./logos/README.md) include the editable banner sources and
+a matching 1920×1080 LinkTree banner.
 
 ### The app
 
@@ -119,6 +144,8 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 | [ARCHITECTURE.md](./ARCHITECTURE.md)                 | The modules and which way dependencies run            |
 | [CODING_GUIDELINES.md](./CODING_GUIDELINES.md)       | Code, test, and architecture rules                    |
 | [AGENTS.md](./AGENTS.md)                             | Workflow, verification, versioning, and commits       |
+| [SECURITY.md](./SECURITY.md)                         | Vulnerability reporting and data boundaries           |
+| [Public repository guide](./docs/PUBLIC-REPOSITORY.md) | Security review and GitHub protection settings        |
 | [`.claude/agents/`](./.claude/agents)                | The guidelines reviewer for AI assistants and people  |
 
 The code is written with AI assistants (Claude Code) following
@@ -148,6 +175,7 @@ scripts/             The dead-code check
   (MIT).
 - Controls use [Material Symbols](https://fonts.google.com/icons) by Google
   (Apache 2.0).
+- Third-party artwork licenses are included in [LICENSES](./LICENSES/).
 - Made by [Andrea Piras (Pivi)](https://github.com/thisispivi) ·
   [Linktree](https://linktree.pivi.dev).
 

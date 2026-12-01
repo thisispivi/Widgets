@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="128" viewBox="0 0 640 128">
+  <title>Pivi Widgets</title>
+  <g transform="translate(10 10)">
+    <rect width="108" height="108" rx="24" fill="#181D19" />
+    <path fill="#B8CEB8" d="M37,30h6a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-6a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5zM52,30h10a14,14 0,0 1,14 14v4a14,14 0,0 1,-14 14h-10v-10h10a4,4 0,0 0,4 -4v-4a4,4 0,0 0,-4 -4h-10z" />
+  </g>
+  <text x="142" y="81" font-family="Segoe UI, sans-serif" font-size="54" font-weight="650" fill="#B8CEB8">Pivi Widgets</text>
+</svg>
