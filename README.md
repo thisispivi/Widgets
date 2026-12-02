@@ -75,7 +75,9 @@ fictional weather, calendar, light and activity data in a disposable emulator.
 | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | <img src="./docs/screenshots/agenda.png" alt="Agenda widget with upcoming sample events" width="320"> | <img src="./docs/screenshots/health.png" alt="Activity widget showing sample steps, active minutes and calories" width="320"> |
 
-<img src="./docs/screenshots/light.png" alt="Living room light switch widget in the gallery" width="320">
+| Light switch                                                                                              |
+| --------------------------------------------------------------------------------------------------------- |
+| <img src="./docs/screenshots/light.png" alt="Living room light switch widget in the gallery" width="160"> |
 
 The [brand assets](./logos/README.md) include the editable banner sources and
 a matching 1920×1080 LinkTree banner.
