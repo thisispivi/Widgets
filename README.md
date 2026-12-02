@@ -184,15 +184,14 @@ rules for choosing the bump are in [AGENTS.md](./AGENTS.md).
 
 ## Documentation
 
-| Document                                               | What it covers                                       |
-| ------------------------------------------------------ | ---------------------------------------------------- |
-| [GUIDE.md](./docs/GUIDE.md)                            | Install, permissions, widgets, per-section setup     |
-| [ARCHITECTURE.md](./ARCHITECTURE.md)                   | The modules and which way dependencies run           |
-| [CODING_GUIDELINES.md](./CODING_GUIDELINES.md)         | Code, test, and architecture rules                   |
-| [AGENTS.md](./AGENTS.md)                               | Workflow, verification, versioning, and commits      |
-| [SECURITY.md](./SECURITY.md)                           | Vulnerability reporting and data boundaries          |
-| [Public repository guide](./docs/PUBLIC-REPOSITORY.md) | Security review and GitHub protection settings       |
-| [`.claude/agents/`](./.claude/agents)                  | The guidelines reviewer for AI assistants and people |
+| Document                                       | What it covers                                       |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| [GUIDE.md](./docs/GUIDE.md)                    | Install, permissions, widgets, per-section setup     |
+| [ARCHITECTURE.md](./ARCHITECTURE.md)           | The modules and which way dependencies run           |
+| [CODING_GUIDELINES.md](./CODING_GUIDELINES.md) | Code, test, and architecture rules                   |
+| [AGENTS.md](./AGENTS.md)                       | Workflow, verification, versioning, and commits      |
+| [SECURITY.md](./SECURITY.md)                   | Vulnerability reporting and data boundaries          |
+| [`.claude/agents/`](./.claude/agents)          | The guidelines reviewer for AI assistants and people |
 
 The code is written with AI assistants (Claude Code) following
 [AGENTS.md](./AGENTS.md) and [CODING_GUIDELINES.md](./CODING_GUIDELINES.md),
