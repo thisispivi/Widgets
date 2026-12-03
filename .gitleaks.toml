@@ -1,0 +1,8 @@
+# Extends the default rules. The Hue TLS tests serve throwaway self-signed
+# certificates; they protect nothing, so they are the only allowlisted files.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Self-signed test certificates for the Hue TLS tests"
+paths = ['''^feature/smarthome/src/test/resources/[a-z]+\.p12$''']
