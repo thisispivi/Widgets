@@ -11,6 +11,8 @@ captures/
 *.p12
 *.pfx
 *.pem
+# Throwaway self-signed certificates the Hue TLS tests serve; they protect nothing.
+!feature/smarthome/src/test/resources/*.p12
 .env
 .env.*
 !.env.example

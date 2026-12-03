@@ -60,6 +60,8 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     store.edit {
       it.putOrRemove(HueAddress, bridge?.address)
       it.putOrRemove(HueKey, bridge?.key)
+      it.putOrRemove(HueId, bridge?.id)
+      it.putOrRemove(HuePin, bridge?.pin)
     }
   }
 
@@ -89,6 +91,8 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
     val LightName = stringPreferencesKey("light_name")
     val HueAddress = stringPreferencesKey("hue_address")
     val HueKey = stringPreferencesKey("hue_key")
+    val HueId = stringPreferencesKey("hue_id")
+    val HuePin = stringPreferencesKey("hue_pin")
     val Unit = stringPreferencesKey("temperature_unit")
     val FirstDayOfWeek = stringPreferencesKey("first_day_of_week")
     val Health = stringPreferencesKey("health_provider")
@@ -109,8 +113,7 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
         calendarIds = this[CalendarIds]?.mapNotNullTo(mutableSetOf()) { it.toLongOrNull() },
         showHolidays = this[ShowHolidays] ?: false,
         light = lightId?.let { LightDevice(it, this[LightName].orEmpty()) },
-        hueBridge =
-          this[HueAddress]?.let { address -> this[HueKey]?.let { HueBridge(address, it) } },
+        hueBridge = hueBridge(),
         /* A value from a newer build that this one does not know falls back to the default. */
         temperatureUnit =
           TemperatureUnit.entries.firstOrNull { it.name == this[Unit] } ?: TemperatureUnit.Celsius,
@@ -118,6 +121,18 @@ public class SettingsRepository(private val store: DataStore<Preferences>) {
         healthProvider =
           HealthProvider.entries.firstOrNull { it.name == this[Health] } ?: HealthProvider.Auto,
       )
+    }
+
+    /*
+     * A pairing from before the bridge's certificate was pinned has no id or pin: it reads as not
+     * paired, so the owner pairs once more over TLS instead of the old key going out in cleartext.
+     */
+    fun Preferences.hueBridge(): HueBridge? {
+      val address = this[HueAddress] ?: return null
+      val key = this[HueKey] ?: return null
+      val id = this[HueId] ?: return null
+      val pin = this[HuePin] ?: return null
+      return HueBridge(address, key, id, pin)
     }
 
     fun <T> MutablePreferences.putOrRemove(key: Preferences.Key<T>, value: T?) {

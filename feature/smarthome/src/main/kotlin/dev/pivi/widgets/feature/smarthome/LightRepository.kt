@@ -7,6 +7,9 @@ import dev.pivi.widgets.core.datastore.SnapshotStore
 import dev.pivi.widgets.core.model.LightDevice
 import dev.pivi.widgets.core.model.Section
 import dev.pivi.widgets.core.model.SectionState
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
@@ -36,6 +39,18 @@ public data class LightState(
 )
 
 /**
+ * A widget tap as it was taken: the light and the paired bridge (by id and pinned certificate,
+ * never its key) it was meant for, and when. The job that sends it later drops it if any of them
+ * changed.
+ */
+internal data class Tap(
+  val deviceId: String,
+  val bridgeId: String,
+  val pin: String,
+  val at: Instant,
+)
+
+/**
  * The light in settings, through the Hue Bridge on the home network. The widget switches at once
  * (optimistic, [showToggle]); the command ([toggle]) runs with a 5-second limit in a job, and a
  * failure (away from home, bridge off) reverts the switch and marks the light unavailable.
@@ -47,6 +62,7 @@ internal constructor(
   private val control: LightControl,
   private val settings: SettingsRepository,
   private val snapshots: SnapshotStore,
+  private val clock: Clock,
 ) {
   private val checks = MutableStateFlow(0)
 
@@ -126,13 +142,17 @@ internal constructor(
 
   /**
    * Flips the light on the widget at once, before the bridge is asked: the switch the owner sees.
-   * It needs no network, so it runs in the widget tap itself. `false` when no light is chosen.
+   * It needs no network, so it runs in the widget tap itself. The tap to hand to [toggle], or
+   * `null` when no light is chosen or no bridge paired.
    */
-  public suspend fun showToggle(): Boolean {
-    val device = settings.settings.first().light ?: return false
+  internal suspend fun showToggle(): Tap? {
+    val current = settings.settings.first()
+    val device = current.light
+    val bridge = current.hueBridge
+    if (device == null || bridge == null) return null
     val shown = current(device)
     save(shown.copy(isOn = !shown.isOn, pending = true))
-    return true
+    return Tap(device.id, bridge.id, bridge.pin, clock.instant())
   }
 
   /**
@@ -140,9 +160,24 @@ internal constructor(
    * the Hue app may have switched it since the widget last looked. Without an answer it aims for
    * what [showToggle] drew. A failure (away from home, bridge off) reverts the switch and marks the
    * light unavailable.
+   *
+   * A [tap] for another light or bridge than the current ones, or older than two minutes (queued
+   * while the phone had no network), is not sent: switching a light the owner no longer means, or
+   * long after the tap, is worse than a lost tap. The widget then shows the light's real state.
    */
-  public suspend fun toggle() {
-    val device = settings.settings.first().light ?: return
+  internal suspend fun toggle(tap: Tap) {
+    val current = settings.settings.first()
+    val device = current.light
+    val bridge = current.hueBridge
+    val stale =
+      device?.id != tap.deviceId ||
+        bridge?.id != tap.bridgeId ||
+        bridge.pin != tap.pin ||
+        Duration.between(tap.at, clock.instant()) > TAP_LIFETIME
+    if (device == null || stale) {
+      refresh()
+      return
+    }
     val drawn = current(device)
     val actual =
       withTimeoutOrNull(TIMEOUT) {
@@ -181,5 +216,6 @@ internal constructor(
     val TIMEOUT = 5.seconds
     const val PAIR_ATTEMPTS = 30
     val PAIR_INTERVAL = 1.seconds
+    val TAP_LIFETIME: Duration = Duration.ofMinutes(2)
   }
 }
