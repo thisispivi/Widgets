@@ -135,11 +135,18 @@ Google's or Philips' cloud, so a tap switches it at once.
    The row says when it is waiting for it.
 3. Pick a light or a whole room (a room switches all its lights together).
 
-The app finds the bridge through Philips' discovery service and keeps the key
-the bridge issues in its private storage. Away from home the bridge cannot be
+The app finds the bridge on the Wi-Fi (or through Philips' discovery service),
+talks to it over HTTPS only, and keeps the key the bridge issues in its private
+storage. It remembers the bridge's certificate at pairing and refuses any other
+device at that address. After updating from 3.4.3 or earlier, connect once
+more: older pairings used plain HTTP and are not reused. The first, round Hue
+Bridge has no HTTPS and cannot be paired. Away from home the bridge cannot be
 reached: the bulb switches at once and switches back, crossed out, after five
 seconds. A switch from the Hue remote or app shows up within 15 minutes, or
-straight away when you tap the bulb: a tap always reads the light first. If the bridge forgets the app (a reset, or the app removed
+straight away when you tap the bulb: a tap always reads the light first. A tap
+that cannot be sent within two minutes (no network at all) is dropped rather
+than switching the light later, and a tap never reaches a light you picked
+after tapping. If the bridge forgets the app (a reset, or the app removed
 in the Hue app), the Light row asks to connect again.
 
 ## The app

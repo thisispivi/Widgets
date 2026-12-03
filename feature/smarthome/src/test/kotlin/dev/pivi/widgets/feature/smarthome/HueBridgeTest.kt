@@ -9,16 +9,6 @@ import org.junit.Test
 
 class HueBridgeTest {
   @Test
-  fun `discovery gives the first bridge's address`() {
-    val response =
-      Json.parseToJsonElement(
-        """[{"id":"ecb5fafffe096a2a","internalipaddress":"192.168.1.57","port":443}]"""
-      )
-    assertEquals("192.168.1.57", discoveredAddress(response))
-    assertNull(discoveredAddress(Json.parseToJsonElement("[]")))
-  }
-
-  @Test
   fun `pairing waits for the link button, then returns the key`() {
     val waiting =
       Json.parseToJsonElement(
@@ -56,5 +46,11 @@ class HueBridgeTest {
       ),
       parseDevices(lights, groups),
     )
+  }
+
+  @Test
+  fun `a light id without its kind is not an id`() {
+    assertEquals("groups" to "1", parseId("groups:1"))
+    assertNull(parseId("3"))
   }
 }

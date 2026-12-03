@@ -21,12 +21,18 @@ fictional data and remove bridge keys and other credentials from attachments.
 - The About screen downloads the author's avatar over HTTPS.
 - Hue discovery uses local mDNS, with Philips' HTTPS discovery service as a
   fallback. Pairing requires the bridge's physical link button.
-- Hue's local API uses **unencrypted HTTP**. Its key is stored in the app's
-  private data directory and sent to the bridge on the local network. Use it
-  only on a trusted network; the application does not provide transport
-  encryption for Hue. Never expose a bridge to the internet or forward its port.
+- The Hue Bridge is reached only over HTTPS, and cleartext traffic is disabled
+  app-wide. The bridge's certificate must name the bridge id discovery
+  announced; its public key is pinned at pairing and every later connection
+  must present the same key. Pairing is trust on first use: an attacker already
+  on the network at that moment could still impersonate the bridge. The key is
+  stored in the app's private data directory and never placed in background
+  job input. Never expose a bridge to the internet or forward its port.
   HTTP redirects are rejected rather than following an endpoint supplied by
   the bridge or discovery service.
+- When the bridge stops answering at its stored address, the app looks it up
+  again over mDNS by its id and saves the new address only after the pinned
+  key matches there.
 
 ## Repository checks
 

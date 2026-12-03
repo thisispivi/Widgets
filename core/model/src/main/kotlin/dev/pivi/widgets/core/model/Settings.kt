@@ -42,8 +42,12 @@ public data class LightDevice(val id: String, val name: String)
  * @property address its address on the home network, as discovery found it.
  * @property key the application key the bridge issued when its link button was pressed. It lets any
  *   device on the home network switch the lights, so it stays in the app's private storage.
+ * @property id the bridge id discovery announced; its certificate's common name must match it.
+ * @property pin the SHA-256 of the certificate key the bridge showed at pairing, Base64. Every
+ *   later connection must show the same key, so a device that takes over the address cannot read
+ *   the key.
  */
-public data class HueBridge(val address: String, val key: String)
+public data class HueBridge(val address: String, val key: String, val id: String, val pin: String)
 
 /**
  * Every user setting.

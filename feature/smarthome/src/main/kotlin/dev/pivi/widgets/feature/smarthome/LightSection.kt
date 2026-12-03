@@ -114,9 +114,9 @@ public class ToggleLightAction : ActionCallback {
     parameters: ActionParameters,
   ) {
     val entry = EntryPointAccessors.fromApplication<SmartHomeEntryPoint>(context)
-    if (!entry.lightRepository().showToggle()) return
+    val tap = entry.lightRepository().showToggle() ?: return
     entry.refreshWidgets().refresh()
-    ToggleLightWorker.enqueue(context)
+    ToggleLightWorker.enqueue(context, tap)
   }
 }
 

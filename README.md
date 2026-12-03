@@ -168,8 +168,10 @@ Pivi Widgets ships as a signed APK attached to every
 - Health totals and calendar data stay on the device and are excluded from
   Android cloud backup and device transfer.
 - Weather coordinates and place searches go to Open-Meteo over HTTPS.
-- Hue's local API uses unencrypted HTTP on your network, so use it only on a
-  trusted network and never expose the bridge to the internet.
+- The Hue Bridge is reached over HTTPS. Its certificate is checked against the
+  bridge id discovery announced and pinned at pairing, so a device that later
+  takes over the bridge's address cannot read its key. Pairing itself trusts
+  the home network once; never expose the bridge to the internet.
 - CI scans the Git history and the working tree for secrets.
 
 [SECURITY.md](./SECURITY.md) covers vulnerability reporting and the full data
