@@ -216,6 +216,8 @@ scripts/             The dead-code check
 
 ## Credits
 
+Made by [Andrea Piras (Pivi)](https://linktree.pivi.dev/) · [GitHub](https://github.com/thisispivi)
+
 - Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 - Weather, health and light pictures are
   [Fluent Emoji Flat](https://github.com/microsoft/fluentui-emoji) by Microsoft
