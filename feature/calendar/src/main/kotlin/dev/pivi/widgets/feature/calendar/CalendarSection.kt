@@ -243,12 +243,14 @@ private fun androidx.glance.layout.RowScope.DayCell(day: CalendarDay, zone: Zone
         fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Medium,
         textAlign = TextAlign.Center,
       )
+    /*
+     * Every day sets a background, transparent unless today: the launcher reuses the cell views on
+     * a redraw, and a day that sets none keeps the pill it had when it was today.
+     */
     val dayModifier =
-      if (day.isToday) {
-        GlanceModifier.width(26.dp).background(colors.primary).cornerRadius(13.dp)
-      } else {
-        GlanceModifier.width(26.dp)
-      }
+      GlanceModifier.width(26.dp)
+        .background(if (day.isToday) colors.primary else NoBackground)
+        .cornerRadius(13.dp)
     Text(day.date.dayOfMonth.toString(), style = number, modifier = dayModifier, maxLines = 1)
     /* As many lines as the widget's style allows; past that the last line says more are hidden. */
     val lines = LocalWidgetStyle.current.eventLines
@@ -309,6 +311,7 @@ private const val FADED = 0.3f
 /* The neighbouring months' days: the text color at low alpha, in both themes. */
 private val Faded =
   ColorProvider(day = Color.Black.copy(alpha = FADED), night = Color.White.copy(alpha = FADED))
+private val NoBackground = ColorProvider(Color.Transparent)
 private const val PAGE_BUTTON = 32
 
 /*
