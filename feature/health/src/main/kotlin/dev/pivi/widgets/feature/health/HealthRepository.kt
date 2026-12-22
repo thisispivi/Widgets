@@ -76,11 +76,12 @@ internal constructor(
       checks,
       failed,
     ) { summary, _, _, failed ->
+      val access = catchingCancellable { access() }.getOrNull()
       when {
-        access() != HealthAccess.Granted -> SectionState.NeedsSetup(Section.Health)
+        access != null && access != HealthAccess.Granted -> SectionState.NeedsSetup(Section.Health)
         summary != null && summary.date == LocalDate.now(clock).toString() ->
           SectionState.Ready(summary)
-        failed -> SectionState.Error(context.getString(R.string.health_error))
+        failed || access == null -> SectionState.Error(context.getString(R.string.health_error))
         else -> SectionState.Loading
       }
     }
@@ -126,20 +127,20 @@ internal constructor(
    * Reads today's totals and persists them; the result says whether they changed. A failure keeps
    * the last snapshot.
    */
-  public suspend fun refresh(): Result<Boolean> {
+  public suspend fun refresh(): Result<Boolean> = catchingCancellable {
     val provider = provider()
-    val source = source(provider)
-    if (source.access() != HealthAccess.Granted) return Result.success(false)
+    if (source(provider).access() == HealthAccess.Granted) save(provider) else false
+  }
+    .onSuccess { failed.value = false }
+    .onFailure { failed.value = true }
+
+  private suspend fun save(provider: HealthProvider): Boolean {
     val now = LocalDateTime.now(clock)
-    return catchingCancellable {
-      val totals = source.totals(now.toLocalDate().atStartOfDay(), now)
-      val summary =
-        summarize(now.toLocalDate(), totals)
-          .copy(healthConnect = provider == HealthProvider.HealthConnect)
-      snapshots.save(KEY, HealthSummary.serializer(), summary)
-    }
-      .onSuccess { failed.value = false }
-      .onFailure { failed.value = true }
+    val totals = source(provider).totals(now.toLocalDate().atStartOfDay(), now)
+    val summary =
+      summarize(now.toLocalDate(), totals)
+        .copy(healthConnect = provider == HealthProvider.HealthConnect)
+    return snapshots.save(KEY, HealthSummary.serializer(), summary)
   }
 
   private suspend fun source(): HealthSource = source(provider())
