@@ -42,12 +42,10 @@
     <string name="accounts_waiting">Still to set up: %1$s</string>
     <string name="about_title">About</string>
     <string name="about_author" translatable="false">Andrea Piras (Pivi)</string>
-    <string name="about_tagline">Designs and builds Pivi Widgets</string>
-    <string name="about_github" translatable="false">GitHub</string>
-    <string name="about_linktree" translatable="false">Linktree</string>
+    <string name="about_made_by">Made by %1$s</string>
     <string name="about_source">Source code</string>
-    <string name="about_source_link">Pivi Widgets on GitHub</string>
-    <string name="about_source_detail">Open source under the MIT license</string>
+    <string name="about_github_profile">GitHub profile</string>
+    <string name="about_author_link">Author</string>
     <string name="about_credits">Credits</string>
     <string name="about_credit_open_meteo" translatable="false">Open-Meteo</string>
     <string name="about_credit_open_meteo_detail">Weather data · CC BY 4.0</string>

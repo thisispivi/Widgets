@@ -18,7 +18,6 @@ fictional data and remove bridge keys and other credentials from attachments.
 - Health totals and calendar data stay on the device. App data is excluded from
   Android cloud backup and device transfer. Health data must never be logged.
 - Weather coordinates and place searches are sent to Open-Meteo over HTTPS.
-- The About screen downloads the author's avatar over HTTPS.
 - Hue discovery uses local mDNS, with Philips' HTTPS discovery service as a
   fallback. Pairing requires the bridge's physical link button.
 - The Hue Bridge is reached only over HTTPS, and cleartext traffic is disabled
