@@ -23,14 +23,24 @@ import kotlinx.coroutines.flow.first
  */
 @Singleton
 public class WeatherRepository
-@Inject
 internal constructor(
-  @param:ApplicationContext private val context: Context,
+  private val context: Context,
   private val settings: SettingsRepository,
   private val snapshots: SnapshotStore,
   private val client: OpenMeteoClient,
   private val clock: Clock,
+  private val locate: suspend (known: WeatherLocation?) -> WeatherLocation?,
 ) {
+  /* Hilt injects the phone's position; tests call the primary constructor with a fake. */
+  @Inject
+  internal constructor(
+    @ApplicationContext context: Context,
+    settings: SettingsRepository,
+    snapshots: SnapshotStore,
+    client: OpenMeteoClient,
+    clock: Clock,
+  ) : this(context, settings, snapshots, client, clock, { currentLocation(context, it) })
+
   /* In memory on purpose: after a restart the next refresh decides again. */
   private val lastError = MutableStateFlow<String?>(null)
 
@@ -56,16 +66,16 @@ internal constructor(
 
   /**
    * Fetches and persists the forecast for the current place; does nothing without one. When the
-   * place follows the phone, it first moves the place to where the phone is now.
+   * place follows the phone, the place moves with it once the forecast there has arrived, so a
+   * failed fetch keeps the last place and its forecast.
    */
   public suspend fun refresh(): Result<Unit> {
-    if (settings.settings.first().followLocation) {
-      /* A failed fix keeps the last place: the forecast is still close enough. */
-      catchingCancellable { currentLocation(context) }
-        .getOrNull()
-        ?.let { here -> if (here != settings.settings.first().location) settings.setLocation(here) }
-    }
-    val location = settings.settings.first().location ?: return Result.success(Unit)
+    val before = settings.settings.first()
+    /* A failed fix keeps the last place: the forecast is still close enough. */
+    val here =
+      if (before.followLocation) catchingCancellable { locate(before.location) }.getOrNull()
+      else null
+    val location = here ?: before.location ?: return Result.success(Unit)
     return catchingCancellable {
       val response = client.forecast(location.latitude, location.longitude)
       snapshots.save(
@@ -73,7 +83,10 @@ internal constructor(
         WeatherSnapshot.serializer(),
         response.toSnapshot(location.latitude, location.longitude, clock.instant()),
       )
-      Unit
+      /* The owner may have chosen a fixed place while the forecast loaded; that choice wins. */
+      if (location != before.location && settings.settings.first().followLocation) {
+        settings.setLocation(location)
+      }
     }
       .onSuccess { lastError.value = null }
       .onFailure { lastError.value = context.getString(R.string.weather_error) }

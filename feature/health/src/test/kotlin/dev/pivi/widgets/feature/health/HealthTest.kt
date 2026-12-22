@@ -76,6 +76,15 @@ class HealthTest {
   }
 
   @Test
+  fun `a source that cannot say where access stands is a failed read, not a crash`() = runTest {
+    val healthConnect = FakeSource(HealthAccess.Granted)
+    val repository = repository(FakeSource(HealthAccess.Unavailable), healthConnect)
+    healthConnect.broken = true
+    assertTrue(repository.refresh().isFailure)
+    assertEquals(SectionState.Error("Couldn't read health data"), repository.state.first())
+  }
+
+  @Test
   fun `the section renders all four states`() {
     render(SectionState.Loading) { onNode(hasContentDescriptionEqualTo("Loading…")).assertExists() }
     render(SectionState.NeedsSetup(Section.Health)) {
@@ -91,7 +100,12 @@ class HealthTest {
   }
 
   private class FakeSource(var access: HealthAccess) : HealthSource {
-    override suspend fun access(): HealthAccess = access
+    var broken = false
+
+    override suspend fun access(): HealthAccess {
+      check(!broken) { "The health service is not answering" }
+      return access
+    }
 
     override suspend fun requestAccess(activity: Activity) = Unit
 
