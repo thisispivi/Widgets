@@ -96,9 +96,9 @@ screens that slide and fade as you move between them:
   unlinks it.
 - **Settings**: the weather location, the calendars, public holidays, the
   light, the health source, the temperature unit and the first day of the week,
-  plus "refresh everything now" and the guide. The About section closes it: the
-  author with their links, the build (version, commit, date), the source code
-  and the credits.
+  plus "refresh everything now" and the guide. The About section closes it: the app
+  and its build (version, commit, date), the author, the source code and profile
+  links, and the credits.
 
 ## How it works
 
