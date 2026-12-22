@@ -113,6 +113,34 @@ class WeatherTest {
   }
 
   @Test
+  fun `moving without a network keeps the last place and its forecast`() = runTest {
+    val settings = SettingsRepository(FakePreferencesDataStore())
+    val snapshots = SnapshotStore(FakePreferencesDataStore())
+    val oristano = WeatherLocation("Oristano", 39.90, 8.59)
+    repository(settings, snapshots, ok = true) { cagliari }.follow(cagliari)
+
+    val offline = repository(settings, snapshots, ok = false) { oristano }
+    assertTrue(offline.refresh().isFailure)
+    assertEquals(cagliari, settings.settings.first().location)
+    assertTrue(offline.state.first() is SectionState.Ready)
+
+    val online = repository(settings, snapshots, ok = true) { oristano }
+    assertTrue(online.refresh().isSuccess)
+    assertEquals(oristano, settings.settings.first().location)
+    assertTrue(online.state.first() is SectionState.Ready)
+  }
+
+  @Test
+  fun `a place keeps its name when the geocoder gives none`() {
+    assertEquals(cagliari, namedPlace(null, 39.22, 9.12, cagliari, "Current location"))
+    assertEquals("Quartu", namedPlace("Quartu", 39.22, 9.12, cagliari, "Current location").name)
+    assertEquals(
+      "Current location",
+      namedPlace(null, 39.90, 8.59, cagliari, "Current location").name,
+    )
+  }
+
+  @Test
   fun `the header renders all four states`() {
     val report =
       WeatherReport(
@@ -155,13 +183,19 @@ class WeatherTest {
       assertions()
     }
 
-  private fun repository(settings: SettingsRepository, snapshots: SnapshotStore, ok: Boolean) =
+  private fun repository(
+    settings: SettingsRepository,
+    snapshots: SnapshotStore,
+    ok: Boolean,
+    locate: suspend (WeatherLocation?) -> WeatherLocation? = { null },
+  ) =
     WeatherRepository(
       ApplicationProvider.getApplicationContext(),
       settings,
       snapshots,
       client(ok),
       clock,
+      locate,
     )
 
   private fun client(ok: Boolean) =
