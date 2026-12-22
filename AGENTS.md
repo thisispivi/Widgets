@@ -52,6 +52,12 @@ violations introduced or exposed by the change. Behaviour on the phone (widget
 taps, permissions, refresh) is not covered by `check`; say in the pull
 request what was tried on a device and what was not.
 
+## Visual style
+
+New UI follows the app's own style (the glass components and theme roles in
+`core/designsystem`) unless the task says otherwise. A design
+borrowed from another project lends its layout, not its look.
+
 ## Versioning and releases
 
 `versionName` in `gradle.properties` holds the version, and a change to it is
